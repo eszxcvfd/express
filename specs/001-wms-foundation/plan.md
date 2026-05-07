@@ -272,10 +272,13 @@ Tasks:
 ## Dependency Map
 
 ```
-Phase 1 (infra) → Phase 2 (API) → Phase 3 (frontend shell)
-                                → Phase 4 (UI components)
-Phase 2 + Phase 4 → Phase 5 (E2E)
-Phase 5 → Phase 6 (Polish)
+Phase 1 (infra) → Phase 2 (API) ──→ Phase 3 (frontend shell) ──→ Phase 5 (E2E)
+                    │                → Phase 4 (UI components) ──→ Phase 5 (E2E)
+                    │
+                    └─ [Phase 2 includes: QStash spike (ea9) before QStash impl (dd7);
+                        auth middleware (q35) before protected routes]
+
+Phase 5 → Phase 6 (Polish + Constitution Gates)
 ```
 
-Phase 3 and Phase 4 can be parallelised once Phase 2 is complete.
+Note: Phase 3 and Phase 4 can be parallelised once Phase 2 is complete. Phase 5 requires both Phase 3 AND Phase 4 to be complete.
