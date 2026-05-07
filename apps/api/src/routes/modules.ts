@@ -114,4 +114,23 @@ router.patch('/:slug', async (c) => {
   }
 })
 
+router.delete('/:slug', async (c) => {
+  try {
+    const slug = c.req.param('slug')
+    await moduleService.deleteModule(slug)
+    return c.json({ ok: true }, 200)
+  } catch (error) {
+    if ((error as any).message === 'Không tìm thấy mô-đun') {
+      return c.json({
+        ok: false,
+        error: { code: 'NOT_FOUND', message: (error as any).message },
+      }, 404)
+    }
+    return c.json({
+      ok: false,
+      error: { code: 'INTERNAL_SERVER_ERROR', message: (error as any).message },
+    }, 500)
+  }
+})
+
 export default router

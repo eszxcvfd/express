@@ -57,13 +57,15 @@ export const Sidebar: React.FC = () => {
         )}
         <button 
           onClick={toggleSidebar}
+          aria-label={sidebarOpen ? 'Thu gọn menu' : 'Mở rộng menu'}
+          aria-expanded={sidebarOpen}
           className="p-2 rounded-md hover:bg-slate-800 transition-colors ml-auto"
         >
           {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-4 space-y-1 px-3">
+      <nav aria-label="Menu điều hướng" className="flex-1 overflow-y-auto py-4 space-y-1 px-3">
         <NavItem 
           to="/dashboard" 
           icon={LayoutDashboard} 
@@ -117,6 +119,8 @@ const NavItem: React.FC<NavItemProps> = ({ to, icon: Icon, label, collapsed, dis
   const content = (
     <NavLink
       to={disabled ? "#" : to}
+      aria-label={label}
+      aria-disabled={disabled || undefined}
       className={({ isActive }) => cn(
         "flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-200 group relative",
         isActive && !disabled ? "bg-blue-600 text-white" : "hover:bg-slate-800",

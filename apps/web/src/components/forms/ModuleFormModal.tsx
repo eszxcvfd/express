@@ -102,12 +102,13 @@ export const ModuleFormModal: React.FC<ModuleFormModalProps> = ({
             <Label htmlFor="slug">{t('module.code', 'Mã mô-đun')}</Label>
             <Input
               id="slug"
+              data-testid="field-slug"
               {...register('slug')}
               placeholder="e.g. inventory-management"
               disabled={isEdit}
             />
             {errors.slug && (
-              <p className="text-xs text-red-500">{errors.slug.message}</p>
+              <p className="text-xs text-red-500" data-testid="error-slug">{errors.slug.message}</p>
             )}
           </div>
           
@@ -115,11 +116,12 @@ export const ModuleFormModal: React.FC<ModuleFormModalProps> = ({
             <Label htmlFor="displayNameVi">{t('module.name', 'Tên hiển thị (VN)')}</Label>
             <Input
               id="displayNameVi"
+              data-testid="field-displayNameVi"
               {...register('displayNameVi')}
               placeholder="e.g. Quản lý kho"
             />
             {errors.displayNameVi && (
-              <p className="text-xs text-red-500">{errors.displayNameVi.message}</p>
+              <p className="text-xs text-red-500" data-testid="error-displayNameVi">{errors.displayNameVi.message}</p>
             )}
           </div>
 
@@ -127,11 +129,12 @@ export const ModuleFormModal: React.FC<ModuleFormModalProps> = ({
             <Label htmlFor="routePath">{t('module.route', 'Đường dẫn (Route)')}</Label>
             <Input
               id="routePath"
+              data-testid="field-routePath"
               {...register('routePath')}
               placeholder="e.g. /inventory"
             />
             {errors.routePath && (
-              <p className="text-xs text-red-500">{errors.routePath.message}</p>
+              <p className="text-xs text-red-500" data-testid="error-routePath">{errors.routePath.message}</p>
             )}
           </div>
 
@@ -173,7 +176,7 @@ export const ModuleFormModal: React.FC<ModuleFormModalProps> = ({
             <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}>
               {t('common.cancel', 'Hủy')}
             </Button>
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" data-testid="btn-submit" disabled={isLoading}>
               {isLoading ? t('common.saving', 'Đang lưu...') : t('common.save', 'Lưu thay đổi')}
             </Button>
           </DialogFooter>

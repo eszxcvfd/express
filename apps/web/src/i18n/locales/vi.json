@@ -139,5 +139,28 @@
   "filter": {
     "activeLabel": "Bộ lọc đang áp dụng"
   },
-  "comingSoon": "Tính năng đang được phát triển"
+  "comingSoon": "Tính năng đang được phát triển",
+  "seo": {
+    "siteName": "SPX Express WMS",
+    "dashboard": {
+      "title": "Bảng điều khiển | SPX Express WMS",
+      "description": "Tổng quan hoạt động kho hàng, tồn kho và các mô-đun chức năng."
+    },
+    "modules": {
+      "title": "Cấu hình hệ thống | SPX Express WMS",
+      "description": "Quản lý và thiết lập các mô-đun chức năng trong hệ thống quản lý kho."
+    },
+    "moduleDetail": {
+      "title": "Chi tiết mô-đun | SPX Express WMS",
+      "description": "Xem thông tin chi tiết và lịch sử thay đổi của mô-đun."
+    },
+    "login": {
+      "title": "Đăng nhập | SPX Express WMS",
+      "description": "Đăng nhập vào hệ thống quản lý kho SPX Express."
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang | SPX Express WMS",
+      "description": "Trang bạn đang tìm kiếm không tồn tại."
+    }
+  }
 }

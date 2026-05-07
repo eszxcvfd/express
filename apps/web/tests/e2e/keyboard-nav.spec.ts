@@ -34,7 +34,7 @@ test.describe('Keyboard Navigation (SC-009)', () => {
     // 4. Tab into DataTable and reach "Thêm mới" button
     // Note: sidebar has variable number of links, so use a large tab limit
     isFocused = false;
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 120; i++) {
       await page.keyboard.press('Tab');
       const focusedElementText = await page.evaluate(() => document.activeElement?.textContent?.trim());
       if (focusedElementText?.includes('Thêm mới')) {

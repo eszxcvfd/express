@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
@@ -80,11 +81,7 @@ const ModuleDetail: React.FC = () => {
   }
 
   const handleActionStub = (action: string) => {
-    addToast({
-      title: t(`action.${action}`, action),
-      description: t('common.feature_coming_soon', 'Tính năng này đang được phát triển.'),
-      type: 'info',
-    });
+    addToast(t(`action.${action}`, action), 'info');
   };
 
   const fields = [
@@ -98,6 +95,10 @@ const ModuleDetail: React.FC = () => {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <Helmet>
+        <title>{module.displayNameVi} | {t('seo.siteName', 'SPX Express WMS')}</title>
+        <meta name="description" content={t('seo.moduleDetail.description', 'Xem thông tin chi tiết và lịch sử thay đổi của mô-đun.')} />
+      </Helmet>
       <div className="flex flex-col gap-6">
         <Button 
           variant="ghost" 
@@ -115,15 +116,15 @@ const ModuleDetail: React.FC = () => {
           icon={<LayoutGrid className="h-6 w-6" />}
         >
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => handleActionStub('print')}>
+            <Button variant="outline" data-testid="btn-print" onClick={() => handleActionStub('print')}>
               <Printer className="h-4 w-4 mr-2" />
               {t('action.print', 'In ấn')}
             </Button>
-            <Button variant="outline" onClick={() => handleActionStub('export')}>
+            <Button variant="outline" data-testid="btn-export" onClick={() => handleActionStub('export')}>
               <Download className="h-4 w-4 mr-2" />
               {t('action.export', 'Xuất dữ liệu')}
             </Button>
-            <Button variant="outline" onClick={() => handleActionStub('barcode')}>
+            <Button variant="outline" data-testid="btn-barcode" onClick={() => handleActionStub('barcode')}>
               <QrCode className="h-4 w-4 mr-2" />
               {t('action.barcode', 'Mã vạch')}
             </Button>

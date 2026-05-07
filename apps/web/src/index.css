@@ -57,3 +57,28 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Mobile viewport: SC-005 — no horizontal scroll at 375px–768px */
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Sidebar auto-collapses to icon-only (w-20) on small screens */
+  aside {
+    min-width: 5rem;
+    max-width: 5rem;
+    width: 5rem !important;
+  }
+
+  /* Main content fills remaining space */
+  main {
+    padding: 1rem;
+  }
+
+  /* Tables scroll horizontally within container, not full page */
+  .data-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

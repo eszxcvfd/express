@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { 
   Package, 
@@ -42,6 +43,10 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
+      <Helmet>
+        <title>{t('seo.dashboard.title', 'Bảng điều khiển | SPX Express WMS')}</title>
+        <meta name="description" content={t('seo.dashboard.description', 'Tổng quan hoạt động kho hàng, tồn kho và các mô-đun chức năng.')} />
+      </Helmet>
       <PageHeader
         title={t('nav.dashboard', 'Bảng điều khiển')}
         description={t('dashboard.description', 'Tổng quan hoạt động và các mô-đun chức năng.')}

@@ -46,3 +46,23 @@ export const useUpdateModule = (id: string) => {
     },
   });
 };
+
+export const useDeleteModule = () => {
+  const queryClient = useQueryClient();
+  const { addToast } = useToastStore();
+
+  return useMutation({
+    mutationFn: async (slug: string) => {
+      const response = await apiClient.delete(`/api/v1/modules/${slug}`);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['modules'] });
+      addToast('Xóa module thành công', 'success');
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.error?.message || 'Có lỗi xảy ra khi xóa module';
+      addToast(message, 'error');
+    },
+  });
+};

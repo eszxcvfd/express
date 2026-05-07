@@ -75,6 +75,20 @@ export class ModuleService {
 
     return updatedModule
   }
+
+  async deleteModule(slug: string) {
+    const existing = await this.getModuleBySlug(slug)
+    if (!existing) {
+      throw new Error('Không tìm thấy mô-đun')
+    }
+
+    await db.delete(modules).where(eq(modules.slug, slug))
+
+    await publishEvent({
+      eventType: 'record.deleted',
+      payload: existing,
+    })
+  }
 }
 
 export const moduleService = new ModuleService()

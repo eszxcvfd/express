@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
-import { Download, Plus, LayoutGrid, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
+import { Download, Plus, LayoutGrid, MoreHorizontal, Edit, Trash2, AlertTriangle } from 'lucide-react';
 import { DataTable } from '../components/data/DataTable';
 import { FilterBar, FilterConfig } from '../components/data/FilterBar';
 import { Pagination } from '../components/data/Pagination';
@@ -11,6 +12,7 @@ import { useModulesQuery } from '../hooks/useModulesQuery';
 import { useStatuses } from '../hooks/useStatuses';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ModuleFormModal } from '../components/forms/ModuleFormModal';
+import { useDeleteModule } from '../hooks/useModuleMutations';
 
 export default function ModuleList() {
   const { t } = useTranslation();
@@ -28,6 +30,9 @@ export default function ModuleList() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedModule, setSelectedModule] = useState<any | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+
+  const deleteModule = useDeleteModule();
 
   const handleAdd = () => {
     setSelectedModule(null);
@@ -37,6 +42,13 @@ export default function ModuleList() {
   const handleEdit = (module: any) => {
     setSelectedModule(module);
     setIsModalOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!deleteTarget) return;
+    deleteModule.mutate(deleteTarget.slug, {
+      onSettled: () => setDeleteTarget(null),
+    });
   };
 
   const filterConfigs: FilterConfig[] = [
@@ -105,7 +117,10 @@ export default function ModuleList() {
                 <Edit className="h-4 w-4" />
                 {t('common.edit', 'Chỉnh sửa')}
               </DropdownMenu.Item>
-              <DropdownMenu.Item className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 outline-none data-[highlighted]:bg-red-50 cursor-pointer">
+              <DropdownMenu.Item
+                onClick={() => setDeleteTarget(info.row.original)}
+                className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 outline-none data-[highlighted]:bg-red-50 cursor-pointer"
+              >
                 <Trash2 className="h-4 w-4" />
                 {t('common.delete', 'Xóa')}
               </DropdownMenu.Item>
@@ -128,6 +143,10 @@ export default function ModuleList() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>{t('seo.modules.title', 'Cấu hình hệ thống | SPX Express WMS')}</title>
+        <meta name="description" content={t('seo.modules.description', 'Quản lý và thiết lập các mô-đun chức năng trong hệ thống quản lý kho.')} />
+      </Helmet>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-blue-600 p-2 text-white shadow-lg shadow-blue-600/20">
@@ -141,6 +160,8 @@ export default function ModuleList() {
         <div className="flex items-center gap-3">
           <button
             onClick={handleExport}
+            data-testid="btn-export"
+            aria-label={t('action.export', 'Xuất dữ liệu')}
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 active:scale-95"
           >
             <Download className="h-4 w-4" />
@@ -181,6 +202,42 @@ export default function ModuleList() {
         onClose={() => setIsModalOpen(false)}
         module={selectedModule}
       />
+
+      {/* Delete Confirm Dialog */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
+          <div className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100">
+                <AlertTriangle className="h-5 w-5 text-red-600" />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-gray-900">Xóa mô-đun</h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  Bạn có chắc muốn xóa mô-đun <span className="font-semibold text-gray-800">{deleteTarget.displayNameVi}</span>?
+                  Hành động này không thể hoàn tác.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={handleDeleteConfirm}
+                disabled={deleteModule.isPending}
+                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 transition-colors"
+              >
+                {deleteModule.isPending ? 'Đang xóa...' : 'Xóa'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
