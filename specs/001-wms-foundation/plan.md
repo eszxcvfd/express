@@ -16,11 +16,11 @@ This phase delivers: the application shell (navigation, routing), three shared l
 ## Technical Context
 
 **Language/Version**: TypeScript 5.x · Node.js ≥ 20 LTS (backend) · React 18 (frontend)  
-**Primary Dependencies**: Hono, Drizzle ORM, Zod, TanStack Query v5, Zustand, React Router v6, React Hook Form, Radix UI, Tailwind CSS, i18next, Vitest, Playwright  
+**Primary Dependencies**: Hono, Drizzle ORM, Zod, TanStack Query v5, Zustand, React Router v6, React Hook Form, Radix UI, Tailwind CSS, i18next, Vitest, Playwright, playwright-lighthouse  
 **Storage**: Neon PostgreSQL (serverless Postgres) via `@neondatabase/serverless` + Drizzle ORM  
 **Events**: Upstash QStash (durable HTTP queue) + Upstash Redis (cache/session/rate-limit)  
 **Media**: Cloudinary (signed-upload endpoint)  
-**Testing**: Vitest + Supertest (API) · Vitest + RTL + MSW (frontend) · Playwright (E2E acceptance)  
+**Testing**: Vitest + Supertest (API) · Vitest + RTL + MSW (frontend) · Playwright (E2E acceptance) · playwright-lighthouse (Lighthouse CI scores in Polish phase)  
 **Target Platform**: Browser (SPA) + Node.js server · Internal warehouse network (LAN)  
 **Project Type**: Web application (frontend + backend + shared types)  
 **Performance Goals**: List search/filter ≤ 1s · Form validation feedback ≤ 500ms · Page transitions ≤ 2s · Notifications appear ≤ 1s  
@@ -36,7 +36,7 @@ This phase delivers: the application shell (navigation, routing), three shared l
 | Gate | Criterion | Status | Notes |
 |---|---|---|---|
 | **I. Code Quality** | Static analysis clean; no dead code; complexity justified | ✅ PASS | ESLint + tsc enforced in CI. All patterns justified in research.md. Monorepo avoids duplication (shared Zod schemas). |
-| **II. Testing Standards** | ≥ 80% business logic coverage; all story acceptance tests passing | ✅ PASS | Vitest for unit/integration; Playwright for 6 user story acceptance tests. Coverage gate enforced in CI. |
+| **II. Testing Standards** | ≥ 80% business logic coverage; all story acceptance tests passing | ✅ PASS | Vitest for unit/integration; Playwright for 6 user story acceptance tests. Coverage gate enforced in CI. **Red phase required**: tests MUST be written before implementation; no bead is marked complete if tests were written after the code. |
 | **III. UX Consistency** | All text in Vietnamese; shared components used; keyboard navigable | ✅ PASS | i18next + `vi.json`; shared layout components mandated; Radix UI provides keyboard nav baseline. |
 | **IV. Performance** | All response-time budgets met on target hardware | ✅ PASS | TanStack Query debounce for search; paged API for lists; Redis cache for hot queries; budgets embedded in acceptance tests. |
 
@@ -222,7 +222,7 @@ Tasks (sequential):
 4. Implement `AppShell` (Sidebar + TopBar + outlet)  [→ 4m0]
 5. Implement `Sidebar`, `TopBar`, `NotificationBell` (polling, badge, dismiss)  [→ 4m0]
 6. Implement Zustand `ui.store` (sidebar state) + `auth.store` (token/user)  [→ 4m0]
-7. Implement Axios client with JWT interceptor + 401 redirect to login  [→ 4m0]
+7. Implement Axios client with JWT interceptor + 401 redirect to login  [→ q35]
 8. Implement `Dashboard` page + `MetricCard`, `ModuleGrid` components  [→ si7]
 9. Implement shared: `StatusBadge`, `PageHeader`, `EmptyState`  [→ si7]
 10. Implement `ModuleNotAvailable` and `NotFound` pages  [→ si7]
@@ -273,7 +273,7 @@ Tasks:
 
 Tasks:
 1. Vietnamese UI audit — scan all rendered text for non-Vietnamese strings
-2. Performance validation — run list search against 500-record fixture; assert ≤ 1s
+2. Performance validation — run list search against 500-record fixture; assert ≤ 1s; assert DOM does not render more than 100 records simultaneously (FR-018, constitution IV)
 3. Keyboard navigation audit — tab through all shared components
 4. Coverage report — verify ≥ 80% business logic coverage across `api` and `web`
 5. Static analysis gate — `pnpm lint && pnpm typecheck` must exit 0

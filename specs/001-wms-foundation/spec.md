@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-wms-foundation`  
 **Created**: 2026-05-07  
-**Status**: Draft  
+**Status**: Approved  
 **Input**: User description: "Build the foundational platform for a Vietnamese warehouse management system. This phase only creates the common application foundation, not the full warehouse workflows."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -92,7 +92,7 @@ Operational events (successful saves, warnings, background errors) surface as no
 
 ### User Story 6 - Prepare for Future Extended Capabilities (Priority: P3)
 
-A system administrator or developer can verify that the application shell is structured to accommodate future capabilities including: printing documents, exporting lists to Excel, reading QR codes or barcodes from warehouse items, and uploading or importing data files. These capabilities need not be functional in this phase, but clear entry points or placeholder hooks must exist so they can be activated in future phases without restructuring the application.
+A system administrator or developer can verify that the application shell is structured to accommodate future capabilities including: printing documents, exporting lists to Excel, barcode scanning from warehouse items, and uploading or importing data files. These capabilities need not be functional in this phase, but clear entry points or placeholder hooks must exist so they can be activated in future phases without restructuring the application.
 
 **Why this priority**: Designing extension points now prevents costly rework when future warehouse workflows require printing, barcode scanning, or bulk export operations.
 
@@ -108,12 +108,12 @@ A system administrator or developer can verify that the application shell is str
 
 ### Edge Cases
 
-- What happens when a user accesses a module that does not yet exist or is under construction? The application must show a Vietnamese "module not yet available" message rather than a blank page or error.
-- How does the system handle a very long list (thousands of records)? The list must paginate or use virtual scrolling to prevent the page from becoming unresponsive.
-- What happens when a user submits a form while offline or during a network error? The system must display a Vietnamese error message and preserve form input so no data is lost.
-- How does the application behave when an authenticated session expires mid-use? The user must be redirected to login with a Vietnamese message explaining the session ended.
-- What happens if a notification fires when another notification is already visible? Multiple notifications must stack or queue without overlapping unreadably.
-- How does the UI behave on very small screens (< 480px wide, e.g., smartphones)? The layout must remain usable rather than breaking, with the navigation collapsing into an accessible menu.
+- What happens when a user accesses a module that does not yet exist or is under construction? The application must show a Vietnamese "module not yet available" message rather than a blank page or error. *(Covered by: express-si7 ModuleNotAvailable page, express-jfq module-unavailable E2E spec.)*
+- How does the system handle a very long list (thousands of records)? The list must paginate or use virtual scrolling to prevent the page from becoming unresponsive. A single page must not render more than 100 records in the DOM simultaneously (constitution IV, performance constraint). *(Covered by: express-x3z list pagination, express-dsw performance gate.)*
+- What happens when a user submits a form while offline or during a network error? The system must display a Vietnamese error message and preserve form input so no data is lost. *(Covered by: express-enc form submission error handling.)*
+- How does the application behave when an authenticated session expires mid-use? The user must be redirected to login with a Vietnamese message explaining the session ended. *(Covered by: express-q35 JWT auth guard, express-jfq logout/session-expiry E2E spec.)*
+- What happens if a notification fires when another notification is already visible? Multiple notifications must stack or queue without overlapping unreadably. *(Covered by: express-enc Toast implementation, express-jfq 3-event notification stacking test.)*
+- How does the UI behave on very small screens (< 480px wide, e.g., smartphones)? The layout must remain usable rather than breaking, with the navigation collapsing into an accessible menu. *(Covered by: express-dsw mobile viewport check, SC-005 lower bound.)*
 
 ## Requirements *(mandatory)*
 
@@ -150,7 +150,7 @@ A system administrator or developer can verify that the application shell is str
 ### Measurable Outcomes
 
 - **SC-001**: All user-visible text on every page of the application is displayed in Vietnamese, verifiable by visual inspection of every screen state.
-- **SC-002**: A user unfamiliar with the system can locate any registered module via the navigation menu in under 30 seconds without assistance.
+- **SC-002**: A user unfamiliar with the system can locate any registered module via the navigation menu in under 30 seconds without assistance. *(Post-launch usability metric; navigation discoverability is structurally verified by express-jfq navigation smoke test — 15 module links rendered in Vietnamese with active state.)*
 - **SC-003**: Keyword search on a list containing 500+ records returns filtered results within 1 second of the user stopping typing.
 - **SC-004**: Form validation errors appear inline without page reload within 500 milliseconds of the user leaving an invalid field or attempting submission.
 - **SC-005**: The application is fully usable on screens from 768px to 1920px wide with no horizontal scrolling or element overlap.
