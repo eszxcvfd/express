@@ -1,20 +1,32 @@
 import { Hono } from 'hono'
 import { addToBlocklist, signAccessToken } from '../lib/jwt'
+import { redis } from '../lib/redis'
 
 const router = new Hono()
 
 router.post('/login', async (c) => {
   const { username, password } = await c.req.json()
   
+  // TODO: Replace with real DB authentication
   if (username === 'admin' && password === 'admin123') {
-    const token = await signAccessToken('user-123', 'Người quản trị')
+    const userId = 'user-123'
+    const fullName = 'Người quản trị'
+    const role = 'system_administrator'
+    
+    const token = await signAccessToken(userId, username, fullName, role)
+    
+    // Initialize sliding session in Redis
+    await redis.set(`session:active:${userId}`, '1', { ex: 3600 })
+
     return c.json({
       ok: true,
       data: {
         token,
         user: { 
-          id: 'user-123', 
-          name: 'Người quản trị',
+          id: userId, 
+          username,
+          fullName,
+          role,
           email: 'admin@wms.com'
         }
       }

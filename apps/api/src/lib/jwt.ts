@@ -28,20 +28,20 @@ async function loadKey(envVar: string): Promise<string> {
   }
 }
 
-export async function signAccessToken(userId: string, name: string) {
+export async function signAccessToken(userId: string, username: string, fullName: string, role: string) {
   const privateKey = await loadKey('JWT_PRIVATE_KEY_PATH')
   const alg = 'RS256'
   const jti = randomUUID()
   
   const pk = await jose.importPKCS8(privateKey, alg)
   
-  return await new jose.SignJWT({ name })
+  return await new jose.SignJWT({ username, fullName, role })
     .setProtectedHeader({ alg })
     .setIssuedAt()
     .setIssuer(issuer)
     .setSubject(userId)
     .setJti(jti)
-    .setExpirationTime('15m')
+    .setExpirationTime('1h') // Token absolute expiry (sliding window handled by Redis)
     .sign(pk)
 }
 
