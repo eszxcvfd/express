@@ -27,16 +27,16 @@
  * - express-dd7 UNBLOCKED (all 4/4 tests pass)
  */
 
-import { createHmac } from 'crypto'
-import { readFileSync } from 'fs'
+import { createHmac, timingSafeEqual } from 'crypto'
+import { readFile } from 'fs/promises'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
 
 const __dir = dirname(fileURLToPath(import.meta.url))
 const envPath = join(__dir, '.env')
 const envVars = {}
-readFileSync(envPath, 'utf8')
-  .split('\n')
+const envContent = await readFile(envPath, 'utf8')
+envContent.split('\n')
   .forEach(line => {
     const m = line.match(/^([^#=\s]+)\s*=\s*"?([^"]*)"?/)
     if (m) envVars[m[1]] = m[2]
@@ -53,22 +53,17 @@ const results = []
 // ---------------------------------------------------------------------------
 // TEST 1: QStash publish
 // ---------------------------------------------------------------------------
-console.log('\n=== TEST 1: QStash publish ===')
+console.log('\n--- TEST 1: QStash publish ---')
 const payload = JSON.stringify({
   eventType: 'module.created',
   aggregateId: 'spike-test-001',
   timestamp: new Date().toISOString(),
 })
 
-const publishRes = await fetch(`${QSTASH_URL}/v2/publish/https://httpbin.org/post`, {
-  method: 'POST',
-  headers: {
-    Authorization: `Bearer ${QSTASH_TOKEN}`,
-    'Content-Type': 'application/json',
-    'Upstash-Retries': '0',
-  },
-  body: payload,
-})
+const controller = new AbortController()
+const timeoutId = setTimeout(() => controller.abort(), 10000)
+const publishRes = await fetch(`${QSTASH_URL}/v2/publish/https://httpbin.org/post`, { signal: controller.signal, method: 'POST', headers: { Authorization: `Bearer ${QSTASH_TOKEN}`, 'Content-Type': 'application/json', 'Upstash-Retries': '0' }, body: payload })
+clearTimeout(timeoutId)
 
 const publishBody = await publishRes.json().catch(() => ({}))
 console.log(`Status: ${publishRes.status}`)
@@ -85,14 +80,19 @@ if ([200, 201, 202].includes(publishRes.status) && publishBody.messageId) {
 // ---------------------------------------------------------------------------
 // TEST 2: Signature verification
 // ---------------------------------------------------------------------------
-console.log('\n=== TEST 2: Signature verification ===')
+console.log('\n--- TEST 2: Signature verification ---')
 const testBody = JSON.stringify({ test: 'webhook-verify', id: 'spike-001' })
 const expectedSig =
   'v1:' + createHmac('sha256', QSTASH_CURRENT_SIGNING_KEY).update(testBody, 'utf8').digest('base64url')
 
 function verifySignature(key, body, sig) {
   const computed = 'v1:' + createHmac('sha256', key).update(body, 'utf8').digest('base64url')
-  return computed === sig
+  const bComputed = Buffer.from(computed)
+  const bSig = Buffer.from(sig)
+  if (bComputed.length !== bSig.length) {
+    return false
+  }
+  return timingSafeEqual(bComputed, bSig)
 }
 
 if (verifySignature(QSTASH_CURRENT_SIGNING_KEY, testBody, expectedSig)) {
@@ -106,10 +106,14 @@ if (verifySignature(QSTASH_CURRENT_SIGNING_KEY, testBody, expectedSig)) {
 // ---------------------------------------------------------------------------
 // TEST 3: DLQ check (no dead-letter messages = delivery healthy)
 // ---------------------------------------------------------------------------
-console.log('\n=== TEST 3: QStash DLQ health check ===')
+console.log('\n--- TEST 3: QStash DLQ health check ---')
+const dlqController = new AbortController()
+const dlqTimeoutId = setTimeout(() => dlqController.abort(), 10000)
 const dlqRes = await fetch(`${QSTASH_URL}/v2/dlq`, {
   headers: { Authorization: `Bearer ${QSTASH_TOKEN}` },
+  signal: dlqController.signal,
 })
+clearTimeout(dlqTimeoutId)
 const dlq = await dlqRes.json()
 if (dlq.messages && dlq.messages.length === 0) {
   console.log('✅ PASS: DLQ empty — no failed deliveries')
@@ -122,10 +126,14 @@ if (dlq.messages && dlq.messages.length === 0) {
 // ---------------------------------------------------------------------------
 // TEST 4: Upstash Redis connectivity
 // ---------------------------------------------------------------------------
-console.log('\n=== TEST 4: Upstash Redis connectivity ===')
+console.log('\n--- TEST 4: Upstash Redis connectivity ---')
+const redisController = new AbortController()
+const redisTimeoutId = setTimeout(() => redisController.abort(), 5000)
 const redisRes = await fetch(`${REDIS_URL}/ping`, {
   headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
+  signal: redisController.signal,
 }).catch(e => ({ ok: false, status: 0, _text: e.message }))
+clearTimeout(redisTimeoutId)
 
 const redisText = redisRes._text ?? await redisRes.text().catch(() => '')
 if (redisRes.status === 200) {
@@ -140,7 +148,7 @@ if (redisRes.status === 200) {
 // ---------------------------------------------------------------------------
 // SUMMARY
 // ---------------------------------------------------------------------------
-console.log('\n=== SPIKE SUMMARY ===')
+console.log('\n--- SPIKE SUMMARY ---')
 const passed = results.filter(r => r.pass).length
 results.forEach(r => console.log(`  ${r.pass ? '✅' : '❌'} ${r.test}${r.blocking ? ' [BLOCKING]' : ''}`))
 console.log(`\nPassed: ${passed}/${results.length}`)

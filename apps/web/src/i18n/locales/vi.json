@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "dashboard": "Bảng điều khiển",
+    "modules": "Cấu hình hệ thống",
+    "inventory": "Quản lý tồn kho",
+    "orders": "Quản lý đơn hàng",
+    "shipping": "Vận chuyển",
+    "receiving": "Nhập kho",
+    "locations": "Quản lý vị trí",
+    "users": "Người dùng & Phân quyền",
+    "settings": "Cài đặt chung",
+    "reports": "Báo cáo",
+    "audit": "Nhật ký hệ thống",
+    "notifications": "Thông báo",
+    "customers": "Khách hàng",
+    "suppliers": "Nhà cung cấp",
+    "products": "Sản phẩm"
+  },
+  "page": {
+    "dashboard": "Bảng điều khiển",
+    "notAvailable": "Mô-đun không khả dụng",
+    "notFound": "Không tìm thấy trang"
+  },
+  "form": {
+    "required": "Trường này là bắt buộc",
+    "invalidFormat": "Định dạng không hợp lệ",
+    "maxLength": "Vượt quá độ dài tối đa",
+    "duplicateCode": "Mã này đã tồn tại",
+    "submitSuccess": "Lưu thành công",
+    "submitError": "Lưu thất bại"
+  },
+  "notification": {
+    "success": "Thành công",
+    "warning": "Cảnh báo",
+    "error": "Lỗi"
+  },
+  "auth": {
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+  },
+  "status": {
+    "ACTIVE": "Đang hoạt động",
+    "INACTIVE": "Ngừng hoạt động",
+    "DRAFT": "Bản nháp",
+    "PENDING": "Chờ xử lý"
+  },
+  "action": {
+    "export": "Xuất dữ liệu",
+    "print": "In ấn",
+    "barcode": "Quét mã vạch",
+    "close": "Đóng"
+  },
+  "audit": {
+    "createdBy": "Người tạo",
+    "updatedBy": "Người cập nhật"
+  },
+  "pagination": {
+    "next": "Tiếp",
+    "prev": "Trước",
+    "rowsPerPage": "Số dòng mỗi trang"
+  },
+  "search": {
+    "placeholder": "Tìm kiếm..."
+  },
+  "filter": {
+    "activeLabel": "Bộ lọc đang áp dụng"
+  },
+  "comingSoon": "Tính năng đang được phát triển"
+}

@@ -1,2 +1,9 @@
+node_modules
+dist
+.env
+*.pem
+.turbo
+.DS_Store
+
 # bv (beads viewer) local config and caches
 .bv/

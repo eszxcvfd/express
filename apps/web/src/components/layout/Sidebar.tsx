@@ -1,0 +1,161 @@
+import React from 'react'
+import { NavLink } from 'react-router-dom'
+import { useModules } from '../../hooks/useModules'
+import { useUIStore } from '../../stores/ui.store'
+import { 
+  LayoutDashboard, 
+  Settings, 
+  Package, 
+  ShoppingCart, 
+  Truck, 
+  Download, 
+  MapPin, 
+  Users, 
+  History,
+  Box,
+  Factory,
+  ChevronLeft,
+  ChevronRight,
+  HelpCircle
+} from 'lucide-react'
+import { cn } from '../../lib/utils'
+import { useTranslation } from 'react-i18next'
+import * as Tooltip from '@radix-ui/react-tooltip'
+
+const iconMap: Record<string, React.ElementType> = {
+  'dashboard': LayoutDashboard,
+  'modules': Settings,
+  'inventory': Package,
+  'orders': ShoppingCart,
+  'shipping': Truck,
+  'receiving': Download,
+  'locations': MapPin,
+  'users': Users,
+  'audit': History,
+  'products': Box,
+  'suppliers': Factory,
+  'customers': Users,
+}
+
+export const Sidebar: React.FC = () => {
+  const { data: modules, isLoading } = useModules()
+  const { sidebarOpen, toggleSidebar } = useUIStore()
+  const { t } = useTranslation()
+
+  return (
+    <aside 
+      className={cn(
+        "flex flex-col bg-slate-900 text-slate-300 transition-all duration-300 ease-in-out border-r border-slate-800",
+        sidebarOpen ? "w-64" : "w-20"
+      )}
+    >
+      <div className="flex items-center justify-between p-4 h-16 border-b border-slate-800">
+        {sidebarOpen && (
+          <span className="text-xl font-bold text-white truncate">SPX Express</span>
+        )}
+        <button 
+          onClick={toggleSidebar}
+          className="p-2 rounded-md hover:bg-slate-800 transition-colors ml-auto"
+        >
+          {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto py-4 space-y-1 px-3">
+        <NavItem 
+          to="/dashboard" 
+          icon={LayoutDashboard} 
+          label={t('nav.dashboard')} 
+          collapsed={!sidebarOpen} 
+        />
+        
+        {isLoading ? (
+          <div className="py-4 flex justify-center">
+            <div className="w-5 h-5 border-2 border-slate-600 border-t-white rounded-full animate-spin" />
+          </div>
+        ) : (
+          modules?.map((module) => (
+            <NavItem 
+              key={module.id}
+              to={module.routePath}
+              icon={iconMap[module.slug] || HelpCircle}
+              label={module.displayNameVi}
+              collapsed={!sidebarOpen}
+              disabled={!module.enabled}
+              comingSoon={!module.enabled}
+            />
+          ))
+        )}
+      </nav>
+
+      <div className="p-4 border-t border-slate-800">
+        <NavItem 
+          to="/settings" 
+          icon={Settings} 
+          label={t('nav.settings')} 
+          collapsed={!sidebarOpen} 
+        />
+      </div>
+    </aside>
+  )
+}
+
+interface NavItemProps {
+  to: string
+  icon: React.ElementType
+  label: string
+  collapsed: boolean
+  disabled?: boolean
+  comingSoon?: boolean
+}
+
+const NavItem: React.FC<NavItemProps> = ({ to, icon: Icon, label, collapsed, disabled, comingSoon }) => {
+  const { t } = useTranslation()
+  
+  const content = (
+    <NavLink
+      to={disabled ? "#" : to}
+      className={({ isActive }) => cn(
+        "flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-200 group relative",
+        isActive && !disabled ? "bg-blue-600 text-white" : "hover:bg-slate-800",
+        disabled && "opacity-50 cursor-not-allowed",
+        collapsed && "justify-center px-2"
+      )}
+      onClick={(e) => disabled && e.preventDefault()}
+    >
+      <Icon size={22} className={cn("shrink-0", !collapsed && "group-hover:scale-110 transition-transform")} />
+      {!collapsed && (
+        <span className="truncate flex-1 font-medium">{label}</span>
+      )}
+      {comingSoon && !collapsed && (
+        <span className="text-[10px] bg-slate-700 text-slate-400 px-1.5 py-0.5 rounded uppercase font-bold">
+          {t('comingSoon')}
+        </span>
+      )}
+    </NavLink>
+  )
+
+  if (collapsed) {
+    return (
+      <Tooltip.Provider delayDuration={0}>
+        <Tooltip.Root>
+          <Tooltip.Trigger asChild>
+            {content}
+          </Tooltip.Trigger>
+          <Tooltip.Portal>
+            <Tooltip.Content
+              side="right"
+              sideOffset={10}
+              className="z-50 bg-slate-800 text-white px-3 py-1.5 rounded shadow-lg text-sm font-medium animate-in fade-in zoom-in-95"
+            >
+              {label} {comingSoon && `(${t('comingSoon')})`}
+              <Tooltip.Arrow className="fill-slate-800" />
+            </Tooltip.Content>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      </Tooltip.Provider>
+    )
+  }
+
+  return content
+}
