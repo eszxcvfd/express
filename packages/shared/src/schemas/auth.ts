@@ -57,11 +57,17 @@ export const ChangeRoleSchema = z.object({
   role: UserRoleSchema,
 });
 
+export const ChangePasswordSchema = z.object({
+  currentPassword: z.string().optional(),
+  newPassword: z.string().min(8),
+});
+
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type UserResponse = z.infer<typeof UserResponseSchema>;
 export type CreateUserRequest = z.infer<typeof CreateUserSchema>;
 export type UpdateUserRequest = z.infer<typeof UpdateUserSchema>;
 export type ChangeStatusRequest = z.infer<typeof ChangeStatusSchema>;
 export type ChangeRoleRequest = z.infer<typeof ChangeRoleSchema>;
+export type ChangePasswordRequest = z.infer<typeof ChangePasswordSchema>;
 export type UserRole = (typeof USER_ROLES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];

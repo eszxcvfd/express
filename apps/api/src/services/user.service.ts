@@ -17,6 +17,16 @@ export class UserService {
     })) || null;
   }
 
+  async findById(id: string): Promise<any> {
+    const { users: query } = db.query;
+    return (await query.findFirst({
+      where: and(
+        eq(users.id, id),
+        ne(users.status, 'deleted')
+      )
+    })) || null;
+  }
+
   async verifyPassword(plain: string, hash: string): Promise<boolean> {
     return await bcrypt.compare(plain, hash);
   }
@@ -175,6 +185,23 @@ export class UserService {
     const total = Number(countResult.rows[0].count);
     
     return { users: results, total };
+  }
+
+  async changePassword(id: string, plain: string, actorId: string): Promise<void> {
+    const passwordHash = await bcrypt.hash(plain, 10);
+    await db.update(users)
+      .set({ passwordHash, updatedAt: new Date() })
+      .where(eq(users.id, id));
+
+    const actor = await db.query.users.findFirst({ where: eq(users.id, actorId) });
+
+    await db.insert(auditEntries).values({
+      recordId: id,
+      recordTable: 'users',
+      actorId: actorId,
+      actorName: actor?.fullName || 'System',
+      actionType: 'password_changed'
+    });
   }
 }
 

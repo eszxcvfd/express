@@ -8,8 +8,10 @@ import { rateLimitMiddleware } from './middleware/rate-limit'
 export type Env = {
   Variables: {
     user: {
-      sub: string
-      name: string
+      id: string
+      username: string
+      fullName: string
+      role: string
       [key: string]: any
     }
     qstashPayload: any
@@ -25,7 +27,7 @@ app.onError((err, c) => {
 
 app.use('*', logger())
 app.use('*', cors({
-  origin: '*',
+  origin: (process.env.CORS_ORIGIN || 'http://localhost:5173').split(','),
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
@@ -39,6 +41,7 @@ import auditRouter from './routes/audit'
 import statusesRouter from './routes/statuses'
 import authRouter from './routes/auth'
 import mediaRouter from './routes/media'
+import usersRouter from './routes/users'
 
 import { authMiddleware } from './middleware/auth'
 import { qstashVerifyMiddleware } from './middleware/qstash-verify'
@@ -74,9 +77,9 @@ app.route('/api/v1/audit', auditRouter)
 app.route('/api/v1/statuses', statusesRouter)
 app.route('/api/v1/auth', authRouter)
 app.route('/api/v1/media', mediaRouter)
+app.route('/api/v1/users', usersRouter)
 
 app.all('*', (c) => {
-  console.log(`[404] Unmatched request: ${c.req.method} ${c.req.path}`)
   return c.json({ ok: false, message: 'Not Found' }, 404)
 })
 
