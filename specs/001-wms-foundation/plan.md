@@ -290,9 +290,9 @@ Phase 1 (infra) → Phase 2 (API) → Phase 3 (frontend + shared components)
                                         │                               ├─→ Phase 6 (Polish)
                                         └─→ Phase 5 (E2E acceptance) ──┘
 
-[Phase 2 internal: ea9 spike → dd7 QStash impl; q35 auth middleware → protected routes]
-[Phase 3 internal: dd0 scaffold → 4m0 AppShell → si7/x3z/wsi/enc pages+components]
-[Phase 5 internal: jfq setup+fixtures → k2y, 98k, n88(US4) in parallel → i8j]
+[Phase 2 internal: express-ea9 spike → express-dd7 QStash impl; express-q35 auth middleware → protected routes]
+[Phase 3 internal: express-dd0 scaffold → express-4m0 AppShell → express-si7/express-x3z/express-wsi/express-enc pages+components]
+[Phase 5 internal: express-jfq setup+fixtures → express-k2y, express-98k, express-n88 (US4) in parallel → express-i8j]
 ```
 
 Note: Phase 4 and Phase 5 can be parallelised once Phase 3 is complete.

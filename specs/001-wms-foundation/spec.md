@@ -132,7 +132,7 @@ A system administrator or developer can verify that the application shell is str
 - **FR-011**: Form submissions MUST be blocked by the application until all required fields satisfy their validation rules.
 - **FR-012**: The application MUST provide a non-blocking notification component that displays success, warning, and error messages in Vietnamese, dismisses automatically after a configurable interval, and can be manually closed by the user.
 - **FR-013**: The application MUST render correctly and remain fully usable on screens ≥ 768 pixels wide (tablet and desktop), with a gracefully degraded but usable layout on smaller screens.
-- **FR-014**: The application MUST expose clearly labelled but disabled or placeholder controls in the UI for the following future capabilities: Excel export, document printing, and QR/barcode scanning field input.
+- **FR-014**: The application MUST expose clearly labelled but disabled or placeholder controls in the UI for the following future capabilities: Excel export, document printing, and barcode scanning field input.
 - **FR-015**: The application foundation MUST be structured so that the following future modules can be registered without changes to the shell: employee accounts, access control, goods categories, suppliers, warehouses, storage locations, purchase orders, stock-in, stock-out, packing, sorting, warehouse transfer, inventory counting, and inventory reports.
 - **FR-016**: The application MUST handle unauthenticated access by redirecting users to a login screen and displaying a Vietnamese explanation.
 - **FR-017**: The application MUST handle routes to non-existent or not-yet-implemented modules by showing a Vietnamese "not available" message rather than a blank or error page.
