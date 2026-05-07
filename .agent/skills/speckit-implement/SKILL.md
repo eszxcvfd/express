@@ -1,7 +1,7 @@
 ---
 name: "speckit-implement"
-description: "Execute the implementation plan by processing and executing all tasks defined in tasks.md"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Execute the implementation plan by processing and executing all tasks via the Beads issue tracker (br/bv)"
+compatibility: "Requires spec-kit project structure with .specify/ directory and Beads CLI"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/implement.md"
@@ -54,127 +54,61 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 1. Run `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
 
-2. **Check checklists status** (if FEATURE_DIR/checklists/ exists):
-   - Scan all checklist files in the checklists/ directory
-   - For each checklist, count:
-     - Total items: All lines matching `- [ ]` or `- [X]` or `- [x]`
-     - Completed items: Lines matching `- [X]` or `- [x]`
-     - Incomplete items: Lines matching `- [ ]`
-   - Create a status table:
-
-     ```text
-     | Checklist | Total | Completed | Incomplete | Status |
-     |-----------|-------|-----------|------------|--------|
-     | ux.md     | 12    | 12        | 0          | ✓ PASS |
-     | test.md   | 8     | 5         | 3          | ✗ FAIL |
-     | security.md | 6   | 6         | 0          | ✓ PASS |
-     ```
-
-   - Calculate overall status:
-     - **PASS**: All checklists have 0 incomplete items
-     - **FAIL**: One or more checklists have incomplete items
-
-   - **If any checklist is incomplete**:
-     - Display the table with incomplete item counts
-     - **STOP** and ask: "Some checklists are incomplete. Do you want to proceed with implementation anyway? (yes/no)"
+2. **Check checklists status**:
+   - Run `br list --status=open --json` and look for beads with type `chore` or `question` related to the current feature's Spec ID.
+   - If any open checklist beads exist:
+     - Display a summary of the incomplete checklist beads.
+     - **STOP** and ask: "Some checklist/verification beads are incomplete. Do you want to proceed with implementation anyway? (yes/no)"
      - Wait for user response before continuing
      - If user says "no" or "wait" or "stop", halt execution
      - If user says "yes" or "proceed" or "continue", proceed to step 3
-
-   - **If all checklists are complete**:
-     - Display the table showing all checklists passed
+   - **If all checklist beads are complete** (or none exist):
+     - Display a message that all checklist requirements are met.
      - Automatically proceed to step 3
 
 3. Load and analyze the implementation context:
-   - **REQUIRED**: Read tasks.md for the complete task list and execution plan
+   - **REQUIRED**: Query the Beads system using `bv --robot-triage` to assess project health and identify the highest priority actionable work
    - **REQUIRED**: Read plan.md for tech stack, architecture, and file structure
+   - **REQUIRED**: Use `code-review-graph` MCP tools (e.g., `semantic_search_nodes`, `get_impact_radius`) to establish architectural boundaries and identify impact radius before editing existing code.
    - **IF EXISTS**: Read data-model.md for entities and relationships
    - **IF EXISTS**: Read contracts/ for API specifications and test requirements
    - **IF EXISTS**: Read research.md for technical decisions and constraints
    - **IF EXISTS**: Read quickstart.md for integration scenarios
 
-4. **Project Setup Verification**:
-   - **REQUIRED**: Create/verify ignore files based on actual project setup:
+4. **Beads Workflow Integration (Phase-by-Phase Execution Loop)**:
+   You MUST execute tasks strictly through the Beads issue tracking system (`br` and `bv`) ONE PHASE AT A TIME to avoid context limit errors and ensure controlled progress. Do NOT attempt to implement all beads in a single uninterrupted run.
 
-   **Detection & Creation Logic**:
-   - Check if the following command succeeds to determine if the repository is a git repo (create/verify .gitignore if so):
+   - **Determine Current Phase**: Identify the lowest phase (e.g., Phase 1, Phase 2) that has open beads.
+   - **Execute Phase Loop**:
+     - **Step A: Triage & Pick Work**: Run `bv --robot-triage` to find unblocked, high-priority issues. Choose the top recommended actionable item **that explicitly contains the current phase tag in its title (e.g., `[Phase: Phase 1]`)**.
+     - **Step B: Claim Work**: Claim the issue by running `br update <id> --status=in_progress`.
+     - **Step C: Load Context**: Read the full issue details via `br show <id>`. Review its description for the **Exit State & Verification** requirements. **CRITICAL**: Use `code-review-graph` tools to verify the blast radius of your intended changes.
+     - **Step D: Implement & Test**: Execute the required code changes, adhering strictly to the plan and project constraints. Follow TDD where applicable. Verify the exit state.
+     - **Step E: Complete & Release**: Close the issue by running `br close <id> --reason "Completed: <brief summary>"`.
+     - **Step F: Sync**: Run `br sync --flush-only` to export the database changes to JSONL.
+   - **Phase Pause**: *Repeat this loop* until there are no more actionable items for the **current phase**. Once all beads for the current phase are completed, STOP and ask the user: "I have completed all tasks for Phase X. Should I proceed to implement the tasks for Phase Y?"
+   - **Wait for Confirmation**: You MUST wait for the user's explicit confirmation before continuing to the next phase.
 
-     ```sh
-     git rev-parse --git-dir 2>/dev/null
-     ```
+5. Implementation execution rules:
+   - **Setup first**: Initialize project structure, dependencies, configuration based on foundational beads.
+   - **Tests before code**: If required by the bead, write tests for contracts and integration scenarios first.
+   - **Respect Boundaries**: Do not expand scope beyond the current bead's Exit State.
 
-   - Check if Dockerfile* exists or Docker in plan.md → create/verify .dockerignore
-   - Check if .eslintrc* exists → create/verify .eslintignore
-   - Check if eslint.config.* exists → ensure the config's `ignores` entries cover required patterns
-   - Check if .prettierrc* exists → create/verify .prettierignore
-   - Check if .npmrc or package.json exists → create/verify .npmignore (if publishing)
-   - Check if terraform files (*.tf) exist → create/verify .terraformignore
-   - Check if .helmignore needed (helm charts present) → create/verify .helmignore
+6. Progress tracking and error handling:
+   - Halt execution if a critical task fails or an assumption is invalidated.
+   - If a task is blocked by a newly discovered dependency, create a new bead (`br create`), link the dependency (`br dep add`), and switch context to unblock it.
+   - Provide clear error messages with context for debugging.
 
-   **If ignore file already exists**: Verify it contains essential patterns, append missing critical patterns only
-   **If ignore file missing**: Create with full pattern set for detected technology
+7. Completion validation:
+   - Verify all required beads for the feature are completed (`br list --status=open` should not show pending tasks for this feature).
+   - Validate that tests pass and coverage meets requirements.
+   - Confirm the implementation follows the technical plan.
+   - Report final status with a summary of completed work.
+   - Run a final `br sync --flush-only`.
 
-   **Common Patterns by Technology** (from plan.md tech stack):
-   - **Node.js/JavaScript/TypeScript**: `node_modules/`, `dist/`, `build/`, `*.log`, `.env*`
-   - **Python**: `__pycache__/`, `*.pyc`, `.venv/`, `venv/`, `dist/`, `*.egg-info/`
-   - **Java**: `target/`, `*.class`, `*.jar`, `.gradle/`, `build/`
-   - **C#/.NET**: `bin/`, `obj/`, `*.user`, `*.suo`, `packages/`
-   - **Go**: `*.exe`, `*.test`, `vendor/`, `*.out`
-   - **Ruby**: `.bundle/`, `log/`, `tmp/`, `*.gem`, `vendor/bundle/`
-   - **PHP**: `vendor/`, `*.log`, `*.cache`, `*.env`
-   - **Rust**: `target/`, `debug/`, `release/`, `*.rs.bk`, `*.rlib`, `*.prof*`, `.idea/`, `*.log`, `.env*`
-   - **Kotlin**: `build/`, `out/`, `.gradle/`, `.idea/`, `*.class`, `*.jar`, `*.iml`, `*.log`, `.env*`
-   - **C++**: `build/`, `bin/`, `obj/`, `out/`, `*.o`, `*.so`, `*.a`, `*.exe`, `*.dll`, `.idea/`, `*.log`, `.env*`
-   - **C**: `build/`, `bin/`, `obj/`, `out/`, `*.o`, `*.a`, `*.so`, `*.exe`, `*.dll`, `autom4te.cache/`, `config.status`, `config.log`, `.idea/`, `*.log`, `.env*`
-   - **Swift**: `.build/`, `DerivedData/`, `*.swiftpm/`, `Packages/`
-   - **R**: `.Rproj.user/`, `.Rhistory`, `.RData`, `.Ruserdata`, `*.Rproj`, `packrat/`, `renv/`
-   - **Universal**: `.DS_Store`, `Thumbs.db`, `*.tmp`, `*.swp`, `.vscode/`, `.idea/`
+Note: This command assumes tasks have already been generated in the Beads system. If the backlog is empty, suggest running `/speckit.tasks` first to populate the tasks via Beads.
 
-   **Tool-Specific Patterns**:
-   - **Docker**: `node_modules/`, `.git/`, `Dockerfile*`, `.dockerignore`, `*.log*`, `.env*`, `coverage/`
-   - **ESLint**: `node_modules/`, `dist/`, `build/`, `coverage/`, `*.min.js`
-   - **Prettier**: `node_modules/`, `dist/`, `build/`, `coverage/`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`
-   - **Terraform**: `.terraform/`, `*.tfstate*`, `*.tfvars`, `.terraform.lock.hcl`
-   - **Kubernetes/k8s**: `*.secret.yaml`, `secrets/`, `.kube/`, `kubeconfig*`, `*.key`, `*.crt`
-
-5. Parse tasks.md structure and extract:
-   - **Task phases**: Setup, Tests, Core, Integration, Polish
-   - **Task dependencies**: Sequential vs parallel execution rules
-   - **Task details**: ID, description, file paths, parallel markers [P]
-   - **Execution flow**: Order and dependency requirements
-
-6. Execute implementation following the task plan:
-   - **Phase-by-phase execution**: Complete each phase before moving to the next
-   - **Respect dependencies**: Run sequential tasks in order, parallel tasks [P] can run together  
-   - **Follow TDD approach**: Execute test tasks before their corresponding implementation tasks
-   - **File-based coordination**: Tasks affecting the same files must run sequentially
-   - **Validation checkpoints**: Verify each phase completion before proceeding
-
-7. Implementation execution rules:
-   - **Setup first**: Initialize project structure, dependencies, configuration
-   - **Tests before code**: If you need to write tests for contracts, entities, and integration scenarios
-   - **Core development**: Implement models, services, CLI commands, endpoints
-   - **Integration work**: Database connections, middleware, logging, external services
-   - **Polish and validation**: Unit tests, performance optimization, documentation
-
-8. Progress tracking and error handling:
-   - Report progress after each completed task
-   - Halt execution if any non-parallel task fails
-   - For parallel tasks [P], continue with successful tasks, report failed ones
-   - Provide clear error messages with context for debugging
-   - Suggest next steps if implementation cannot proceed
-   - **IMPORTANT** For completed tasks, make sure to mark the task off as [X] in the tasks file.
-
-9. Completion validation:
-   - Verify all required tasks are completed
-   - Check that implemented features match the original specification
-   - Validate that tests pass and coverage meets requirements
-   - Confirm the implementation follows the technical plan
-   - Report final status with summary of completed work
-
-Note: This command assumes a complete task breakdown exists in tasks.md. If tasks are incomplete or missing, suggest running `/speckit.tasks` first to regenerate the task list.
-
-10. **Check for extension hooks**: After completion validation, check if `.specify/extensions.yml` exists in the project root.
+8. **Check for extension hooks**: After completion validation, check if `.specify/extensions.yml` exists in the project root.
     - If it exists, read it and look for entries under the `hooks.after_implement` key
     - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
     - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.

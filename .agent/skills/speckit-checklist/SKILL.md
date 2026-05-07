@@ -73,12 +73,13 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Execution Steps
 
-1. **Setup**: Run `.specify/scripts/bash/check-prerequisites.sh --json` from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS list.
-   - All file paths must be absolute.
-   - For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Setup & Architecture Scan**: 
+   - Run `.specify/scripts/bash/check-prerequisites.sh --json` from repo root and parse JSON for FEATURE_DIR.
+   - **CRITICAL**: Use the `code-review-graph` MCP server tools (e.g., `get_minimal_context_tool`, `get_architecture_overview_tool`, `detect_changes_tool`) to understand the architectural scope, connected communities, and blast radius of the feature. This replaces guessing from file names.
+   - Use `br list --status=open --json` to load current open beads.
 
 2. **Clarify intent (dynamic)**: Derive up to THREE initial contextual clarifying questions (no pre-baked catalog). They MUST:
-   - Be generated from the user's phrasing + extracted signals from spec/plan/tasks
+   - Be generated from the user's phrasing + extracted signals from spec/plan/graph insights/beads
    - Only ask about information that materially changes checklist content
    - Be skipped individually if already unambiguous in `$ARGUMENTS`
    - Prefer precision over breadth
@@ -113,12 +114,12 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Derive checklist theme (e.g., security, review, deploy, ux)
    - Consolidate explicit must-have items mentioned by user
    - Map focus selections to category scaffolding
-   - Infer any missing context from spec/plan/tasks (do NOT hallucinate)
+   - Infer any missing context from spec/plan/graph insights (do NOT hallucinate)
 
-4. **Load feature context**: Read from FEATURE_DIR:
-   - spec.md: Feature requirements and scope
-   - plan.md (if exists): Technical details, dependencies
-   - tasks.md (if exists): Implementation tasks
+4. **Load feature context**:
+   - Read `spec.md` (Feature requirements and scope) and `plan.md` (Technical details) from FEATURE_DIR.
+   - **Code Review Graph**: Use graph tools (like `list_communities`, `get_surprising_connections_tool`) to identify hidden system boundaries or related modules that the spec might have missed.
+   - **Open Beads**: Query `br list --status=open` to see current implementation work planned.
 
    **Context Loading Strategy**:
    - Load only necessary portions relevant to active focus areas (avoid full-file dumping)
@@ -126,15 +127,15 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Use progressive disclosure: add follow-on retrieval only if gaps detected
    - If source docs are large, generate interim summary items instead of embedding raw text
 
-5. **Generate checklist** - Create "Unit Tests for Requirements":
-   - Create `FEATURE_DIR/checklists/` directory if it doesn't exist
-   - Generate unique checklist filename:
-     - Use short, descriptive name based on domain (e.g., `ux.md`, `api.md`, `security.md`)
-     - Format: `[domain].md`
-   - File handling behavior:
-     - If file does NOT exist: Create new file and number items starting from CHK001
-     - If file exists: Append new items to existing file, continuing from the last CHK ID (e.g., if last item is CHK015, start new items at CHK016)
-   - Never delete or replace existing checklist content - always preserve and append
+5. **Execute Checklist via Beads (`br`)** - Create "Unit Tests for Requirements":
+   - **No Markdown Files**: Do NOT generate markdown files in `checklists/`. We now use the Beads system (`br`) to natively track and execute checklist items.
+   - **Create Beads**: For each identified requirement quality gap or checklist item, run `br create` to spawn a tracking bead.
+     - Title: `[Check: {Domain}] {Short Question}` (e.g., `[Check: Perf] Quantify 'fast loading' metric`)
+     - Description: The full quality question, tags `[Clarity/Completeness]`, and reference `[Spec §X.Y]`.
+     - Type: `--type=question` or `--type=chore`
+     - Priority: Assign appropriate priority (e.g., `--priority=2`).
+   - **Dependency Linking**: If a checklist bead blocks a known implementation bead, use `br dep add <impl_bead_id> <check_bead_id>` so implementation cannot proceed until the requirement is clarified.
+   - **Persist**: Run `br sync --flush-only` when finished.
 
    **CORE PRINCIPLE - Test the Requirements, Not the Implementation**:
    Every checklist item MUST evaluate the REQUIREMENTS THEMSELVES for:
@@ -244,21 +245,16 @@ You **MUST** consider the user input before proceeding (if not empty).
    - ✅ "Are [edge cases/scenarios] addressed in requirements?"
    - ✅ "Does the spec define [missing aspect]?"
 
-6. **Structure Reference**: Generate the checklist following the canonical template in `.specify/templates/checklist-template.md` for title, meta section, category headings, and ID formatting. If template is unavailable, use: H1 title, purpose/created meta lines, `##` category sections containing `- [ ] CHK### <requirement item>` lines with globally incrementing IDs starting at CHK001.
+6. **Graph Analysis Check (via `bv`)**: Run `bv --robot-insights` or `bv --robot-suggest` to ensure the newly added checklist beads integrate healthily into the global priority graph and do not create cycles.
 
-7. **Report**: Output full path to checklist file, item count, and summarize whether the run created a new file or appended to an existing one. Summarize:
+7. **Report**: Output the IDs of the newly created Beads, total item count, and summarize:
    - Focus areas selected
    - Depth level
    - Actor/timing
-   - Any explicit user-specified must-have items incorporated
+   - `code-review-graph` insights utilized to discover missing edges.
+   - Any explicit user-specified must-have items incorporated.
 
-**Important**: Each `/speckit.checklist` command invocation uses a short, descriptive checklist filename and either creates a new file or appends to an existing one. This allows:
-
-- Multiple checklists of different types (e.g., `ux.md`, `test.md`, `security.md`)
-- Simple, memorable filenames that indicate checklist purpose
-- Easy identification and navigation in the `checklists/` folder
-
-To avoid clutter, use descriptive types and clean up obsolete checklists when done.
+**Important**: Because checklist items are now Beads, they participate in the global triage engine. They will show up in `bv --robot-triage` as actionable tasks to clarify requirements BEFORE engineering work begins.
 
 ## Example Checklist Types & Sample Items
 
@@ -307,22 +303,22 @@ Sample items:
 
 **❌ WRONG - These test implementation, not requirements:**
 
-```markdown
-- [ ] CHK001 - Verify landing page displays 3 episode cards [Spec §FR-001]
-- [ ] CHK002 - Test hover states work correctly on desktop [Spec §FR-003]
-- [ ] CHK003 - Confirm logo click navigates to home page [Spec §FR-010]
-- [ ] CHK004 - Check that related episodes section shows 3-5 items [Spec §FR-005]
+```bash
+# WRONG (Testing implementation behavior)
+br create --type=task --title="Verify landing page displays 3 episode cards"
+br create --type=task --title="Test hover states work correctly on desktop"
+br create --type=task --title="Confirm logo click navigates to home page"
 ```
 
-**✅ CORRECT - These test requirements quality:**
+**✅ CORRECT - These test requirements quality (via Beads):**
 
-```markdown
-- [ ] CHK001 - Are the number and layout of featured episodes explicitly specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are hover state requirements consistently defined for all interactive elements? [Consistency, Spec §FR-003]
-- [ ] CHK003 - Are navigation requirements clear for all clickable brand elements? [Clarity, Spec §FR-010]
-- [ ] CHK004 - Is the selection criteria for related episodes documented? [Gap, Spec §FR-005]
-- [ ] CHK005 - Are loading state requirements defined for asynchronous episode data? [Gap]
-- [ ] CHK006 - Can "visual hierarchy" requirements be objectively measured? [Measurability, Spec §FR-001]
+```bash
+br create --type=question --title="[Check: UX] Are the number and layout of featured episodes explicitly specified?"
+br create --type=question --title="[Check: UX] Are hover state requirements consistently defined for interactive elements?"
+br create --type=question --title="[Check: UX] Are navigation requirements clear for all clickable brand elements?"
+br create --type=question --title="[Check: Data] Is the selection criteria for related episodes documented?"
+br create --type=question --title="[Check: UX] Are loading state requirements defined for asynchronous data?"
+br create --type=question --title="[Check: UX] Can 'visual hierarchy' requirements be objectively measured?"
 ```
 
 **Key Differences:**

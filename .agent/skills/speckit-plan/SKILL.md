@@ -62,7 +62,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Evaluate gates (ERROR if violations unjustified)
    - Phase 0: Generate research.md (resolve all NEEDS CLARIFICATION)
    - Phase 1: Generate data-model.md, contracts/, quickstart.md
-   - Phase 1: Update agent context by running the agent script
+   - Phase 2: Update agent context by running the agent script and define implementation strategy
    - Re-evaluate Constitution Check post-design
 
 4. **Stop and report**: Command ends after Phase 2 planning. Report branch, IMPL_PLAN path, and generated artifacts.
@@ -107,11 +107,17 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 2. **Generate and dispatch research agents**:
 
+   **CRITICAL: Use Code Review Graph MCP Tools**:
+   Before drafting the plan, you MUST use the `code-review-graph` MCP tools to understand the existing architecture, boundaries, and dependencies.
+   - Use `semantic_search_nodes` or `query_graph` to find related existing implementations.
+   - Use `get_architecture_overview` to understand system boundaries.
+   - Use `get_impact_radius` to see how new additions will affect existing modules.
+
    ```text
    For each unknown in Technical Context:
-     Task: "Research {unknown} for {feature context}"
+     Task: "Research {unknown} for {feature context} using code-review-graph"
    For each technology choice:
-     Task: "Find best practices for {tech} in {domain}"
+     Task: "Find best practices for {tech} in {domain} and verify architectural fit"
    ```
 
 3. **Consolidate findings** in `research.md` using format:
@@ -136,14 +142,25 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Examples: public APIs for libraries, command schemas for CLI tools, endpoints for web services, grammars for parsers, UI contracts for applications
    - Skip if project is purely internal (build scripts, one-off tools, etc.)
 
-3. **Agent context update**:
+**Output**: data-model.md, /contracts/*, quickstart.md
+
+### Phase 2: Implementation Strategy
+
+**Prerequisites:** Phase 1 complete
+
+1. **Define implementation sequence** in the `Implementation Strategy` section of the plan:
+   - Break down the work into logical, independently testable phases (e.g., Setup, Core Data, API, UI).
+   - Identify dependencies between phases.
+   - Highlight any high-risk areas and how they will be mitigated.
+
+2. **Agent context update**:
    - Run `.specify/scripts/bash/update-agent-context.sh agy`
    - These scripts detect which AI agent is in use
    - Update the appropriate agent-specific context file
    - Add only new technology from current plan
    - Preserve manual additions between markers
 
-**Output**: data-model.md, /contracts/*, quickstart.md, agent-specific file
+**Output**: Completed implementation plan ready for task generation, and updated agent-specific file
 
 ## Key rules
 
