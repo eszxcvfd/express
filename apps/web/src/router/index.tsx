@@ -1,8 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { lazy } from 'react'
 import { AppShell } from '../components/layout/AppShell'
-import ModuleList from '../pages/ModuleList'
-import Dashboard from '../pages/Dashboard'
-import ModuleNotAvailable from '../pages/ModuleNotAvailable'
+const ModuleList = lazy(() => import('../pages/ModuleList'))
+const ModuleDetail = lazy(() => import('../pages/ModuleDetail'))
+const Dashboard = lazy(() => import('../pages/Dashboard'))
+const ModuleNotAvailable = lazy(() => import('../pages/ModuleNotAvailable'))
 import LoginPage from '../pages/LoginPage'
 
 /**
@@ -35,7 +37,11 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
       },
       {
         path: 'modules/:slug',
-        element: <ModuleNotAvailable />, // Fallback for all other modules in this phase
+        element: (
+          <React.Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+            <ModuleDetail />
+          </React.Suspense>
+        ),
       },
       {
         path: 'settings',

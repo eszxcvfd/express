@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
 import { Download, Plus, LayoutGrid, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import { DataTable } from '../components/data/DataTable';
@@ -13,6 +14,7 @@ import { ModuleFormModal } from '../components/forms/ModuleFormModal';
 
 export default function ModuleList() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [params, setParams] = useState({
     page: 1,
     limit: 10,
@@ -89,6 +91,13 @@ export default function ModuleList() {
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content className="z-50 min-w-[160px] overflow-hidden rounded-lg border border-gray-100 bg-white p-1 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+              <DropdownMenu.Item 
+                onClick={() => navigate(`/modules/${info.row.original.slug}`)}
+                className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 outline-none data-[highlighted]:bg-blue-50 data-[highlighted]:text-blue-700 cursor-pointer"
+              >
+                <LayoutGrid className="h-4 w-4" />
+                {t('common.view_detail', 'Xem chi tiết')}
+              </DropdownMenu.Item>
               <DropdownMenu.Item 
                 onClick={() => handleEdit(info.row.original)}
                 className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 outline-none data-[highlighted]:bg-blue-50 data-[highlighted]:text-blue-700 cursor-pointer"

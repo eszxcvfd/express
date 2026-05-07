@@ -11,8 +11,11 @@ export const AppShell: React.FC = () => {
       <div className="flex flex-col flex-1 min-w-0">
         <TopBar />
         <main className="flex-1 overflow-y-auto p-6">
-          <Outlet />
+          <React.Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-100 rounded-xl" />}>
+            <Outlet />
+          </React.Suspense>
         </main>
+      </div>
       <Toaster />
     </div>
   )

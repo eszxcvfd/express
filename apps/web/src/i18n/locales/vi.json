@@ -1,4 +1,13 @@
 {
+  "common": {
+    "edit": "Chỉnh sửa",
+    "delete": "Xóa",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "back_to_list": "Quay lại danh sách",
+    "view_detail": "Xem chi tiết",
+    "barcode": "Mã vạch"
+  },
   "nav": {
     "dashboard": "Bảng điều khiển",
     "modules": "Cấu hình hệ thống",
@@ -18,6 +27,9 @@
   },
   "page": {
     "dashboard": "Bảng điều khiển",
+    "detail_description": "Xem thông tin chi tiết và lịch sử thay đổi của mô-đun.",
+    "not_found": "Không tìm thấy mô-đun",
+    "not_found_desc": "Mô-đun bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.",
     "notAvailable": "Mô-đun không khả dụng",
     "notFound": "Không tìm thấy trang"
   },
@@ -50,8 +62,17 @@
     "close": "Đóng"
   },
   "audit": {
+    "trail_title": "Nhật ký thay đổi",
+    "empty_title": "Không có nhật ký",
+    "empty_description": "Chưa có thay đổi nào được ghi lại cho bản ghi này.",
     "createdBy": "Người tạo",
-    "updatedBy": "Người cập nhật"
+    "updatedBy": "Người cập nhật",
+    "action": {
+      "created": "Đã tạo",
+      "updated": "Đã cập nhật",
+      "deleted": "Đã xóa",
+      "restored": "Đã khôi phục"
+    }
   },
   "pagination": {
     "next": "Tiếp",

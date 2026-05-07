@@ -1,21 +1,73 @@
-import React from 'react'
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { 
+  Package, 
+  ArrowLeftRight, 
+  AlertTriangle, 
+  CheckCircle2,
+  LayoutGrid
+} from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { MetricCard } from '@/components/dashboard/MetricCard';
+import { ModuleGrid } from '@/components/dashboard/ModuleGrid';
 
 const Dashboard: React.FC = () => {
+  const { t } = useTranslation();
+
+  const metrics = [
+    {
+      title: t('dashboard.metrics.total_inventory', 'Tổng tồn kho'),
+      value: '12,480',
+      icon: <Package className="h-6 w-6" />,
+      trend: { delta: 12, direction: 'up' as const },
+    },
+    {
+      title: t('dashboard.metrics.today_transactions', 'Giao dịch hôm nay'),
+      value: '154',
+      icon: <ArrowLeftRight className="h-6 w-6" />,
+      trend: { delta: 8, direction: 'up' as const },
+    },
+    {
+      title: t('dashboard.metrics.pending_orders', 'Đơn hàng chờ xử lý'),
+      value: '23',
+      icon: <AlertTriangle className="h-6 w-6" />,
+      trend: { delta: 4, direction: 'down' as const },
+    },
+    {
+      title: t('dashboard.metrics.completed_today', 'Đã hoàn thành'),
+      value: '131',
+      icon: <CheckCircle2 className="h-6 w-6" />,
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm animate-pulse">
-            <div className="h-4 w-24 bg-slate-100 rounded mb-4" />
-            <div className="h-8 w-16 bg-slate-200 rounded" />
-          </div>
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <PageHeader
+        title={t('nav.dashboard', 'Bảng điều khiển')}
+        description={t('dashboard.description', 'Tổng quan hoạt động và các mô-đun chức năng.')}
+        icon={<LayoutGrid className="h-6 w-6" />}
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {metrics.map((metric, index) => (
+          <MetricCard
+            key={index}
+            title={metric.title}
+            value={metric.value}
+            icon={metric.icon}
+            trend={metric.trend}
+          />
         ))}
       </div>
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-64 flex items-center justify-center text-slate-400 font-medium">
-        Biểu đồ thống kê (Đang phát triển)
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-slate-900">{t('dashboard.modules_title', 'Hệ thống mô-đun')}</h2>
+        </div>
+        <ModuleGrid />
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Dashboard
+export default Dashboard;
