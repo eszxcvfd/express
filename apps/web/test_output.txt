@@ -1,0 +1,125 @@
+
+Running 3 tests using 1 worker
+
+[1A[2K[1/3] [chromium] › tests/e2e/navigation.spec.ts:4:3 › Navigation Smoke › Seed modules
+[1A[2K[chromium] › tests/e2e/navigation.spec.ts:4:3 › Navigation Smoke › Seed modules
+[SEED] Starting seeding...
+
+[1A[2K[SEED] Got token
+
+[1A[2K[SEED] Failed to seed audit_logs: Status 422, Body: {"ok":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","fields":{"slug":["Invalid"]}}}
+
+[1A[2K[SEED] Successfully seeded 12/13 modules
+
+[1A[2K  1) [chromium] › tests/e2e/navigation.spec.ts:4:3 › Navigation Smoke › Seed modules ───────────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m13[39m
+    Received: [31m12[39m
+
+      43 |     }
+      44 |     console.log(`[SEED] Successfully seeded ${successCount}/13 modules`);
+    > 45 |     expect(successCount).toBe(13);
+         |                          ^
+      46 |   });
+      47 |
+      48 |   test('Sidebar renders 15 module links in Vietnamese', async ({ authenticatedPage: page }) => {
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/navigation.spec.ts:45:26
+
+    Error Context: test-results/navigation-Navigation-Smoke-Seed-modules-chromium/error-context.md
+
+
+[1A[2K[2/3] [chromium] › tests/e2e/navigation.spec.ts:48:3 › Navigation Smoke › Sidebar renders 15 module links in Vietnamese
+[1A[2K[chromium] › tests/e2e/navigation.spec.ts:48:3 › Navigation Smoke › Sidebar renders 15 module links in Vietnamese
+BROWSER: [vite] connecting...
+
+[1A[2KBROWSER: [vite] connected.
+
+[1A[2KBROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+
+[1A[2KBROWSER: [DEBUG] Rendering root...
+
+[1A[2KBROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+[1A[2K  2) [chromium] › tests/e2e/navigation.spec.ts:48:3 › Navigation Smoke › Sidebar renders 15 module links in Vietnamese 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Quản lý tồn kho')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Quản lý tồn kho')[22m
+
+
+      48 |   test('Sidebar renders 15 module links in Vietnamese', async ({ authenticatedPage: page }) => {
+      49 |     // Wait for at least one module link to appear
+    > 50 |     await expect(page.getByText('Quản lý tồn kho')).toBeVisible();
+         |                                                     ^
+      51 |     
+      52 |     // Dashboard + 13 seeded modules + Settings = 15 total a tags in Sidebar
+      53 |     const navLinks = page.locator('aside nav a, aside div a');
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/navigation.spec.ts:50:53
+
+    Error Context: test-results/navigation-Navigation-Smok-baa81--module-links-in-Vietnamese-chromium/error-context.md
+
+
+[1A[2K[3/3] [chromium] › tests/e2e/navigation.spec.ts:62:3 › Navigation Smoke › Active state highlighted
+[1A[2K[chromium] › tests/e2e/navigation.spec.ts:62:3 › Navigation Smoke › Active state highlighted
+BROWSER: [vite] connecting...
+
+[1A[2KBROWSER: [vite] connected.
+
+[1A[2KBROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+
+[1A[2KBROWSER: [DEBUG] Rendering root...
+
+[1A[2KBROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+[1A[2KBROWSER: [vite] connecting...
+
+[1A[2KBROWSER: [vite] connected.
+
+[1A[2KBROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+
+[1A[2KBROWSER: [DEBUG] Rendering root...
+
+[1A[2KBROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+[1A[2K  3) [chromium] › tests/e2e/navigation.spec.ts:62:3 › Navigation Smoke › Active state highlighted ──
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Bảng điều khiển')
+    Expected: visible
+    Error: strict mode violation: getByText('Bảng điều khiển') resolved to 2 elements:
+        1) <span class="truncate flex-1 font-medium">Bảng điều khiển</span> aka getByRole('link', { name: 'Bảng điều khiển' })
+        2) <h1 class="text-xl font-semibold text-slate-800">Bảng điều khiển</h1> aka getByRole('heading', { name: 'Bảng điều khiển' })
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Bảng điều khiển')[22m
+
+
+      63 |     await page.goto('/dashboard');
+      64 |     // Ensure sidebar is loaded
+    > 65 |     await expect(page.getByText('Bảng điều khiển')).toBeVisible();
+         |                                                     ^
+      66 |     
+      67 |     const dashboardLink = page.locator('aside nav a').filter({ hasText: 'Bảng điều khiển' });
+      68 |     await expect(dashboardLink).toHaveClass(/bg-blue-600/);
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/navigation.spec.ts:65:53
+
+    Error Context: test-results/navigation-Navigation-Smoke-Active-state-highlighted-chromium/error-context.md
+
+
+[1A[2K  3 failed
+    [chromium] › tests/e2e/navigation.spec.ts:4:3 › Navigation Smoke › Seed modules ────────────────
+    [chromium] › tests/e2e/navigation.spec.ts:48:3 › Navigation Smoke › Sidebar renders 15 module links in Vietnamese 
+    [chromium] › tests/e2e/navigation.spec.ts:62:3 › Navigation Smoke › Active state highlighted ───
+
+  Serving HTML report at http://localhost:45149. Press Ctrl+C to quit.

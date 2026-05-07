@@ -12,9 +12,9 @@ vi.mock('../../src/lib/cloudinary', () => ({
 
 describe('MediaService', () => {
   it('should generate a signature for upload', () => {
-    process.env.CLOUDINARY_API_SECRET = 'test-secret'
-    process.env.CLOUDINARY_API_KEY = 'test-key'
-    process.env.CLOUDINARY_CLOUD_NAME = 'test-cloud'
+    process.env.CLOUDINARY_API_SECRET = 'DUMMY_SECRET'
+    process.env.CLOUDINARY_API_KEY = 'DUMMY_KEY'
+    process.env.CLOUDINARY_CLOUD_NAME = 'DUMMY_CLOUD'
 
     const result = mediaService.signUpload('test-folder', 'test-public-id')
 
@@ -23,8 +23,8 @@ describe('MediaService', () => {
       signature: 'mock-signature',
       folder: 'test-folder',
       publicId: 'test-public-id',
-      apiKey: 'test-key',
-      cloudName: 'test-cloud'
+      apiKey: 'DUMMY_KEY',
+      cloudName: 'DUMMY_CLOUD'
     })
     expect(result.timestamp).toBeDefined()
   })

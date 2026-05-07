@@ -13,6 +13,24 @@ router.get('/', async (c) => {
   })
 })
 
+router.get('/:slug', async (c) => {
+  const slug = c.req.param('slug')
+  const module = await moduleService.getModuleBySlug(slug)
+  if (!module) {
+    return c.json({
+      ok: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Không tìm thấy mô-đun',
+      },
+    }, 404)
+  }
+  return c.json({
+    ok: true,
+    data: module,
+  })
+})
+
 router.post('/', async (c) => {
   try {
     const body = await c.req.json()
@@ -48,7 +66,7 @@ router.post('/', async (c) => {
       ok: false,
       error: {
         code: 'INTERNAL_SERVER_ERROR',
-        message: 'Lỗi hệ thống',
+        message: error.message,
       },
     }, 500)
   }
@@ -90,7 +108,7 @@ router.patch('/:slug', async (c) => {
       ok: false,
       error: {
         code: 'INTERNAL_SERVER_ERROR',
-        message: 'Lỗi hệ thống',
+        message: error.message,
       },
     }, 500)
   }

@@ -21,7 +21,7 @@ export const useCreateModule = () => {
       addToast('Tạo module thành công', 'success');
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Có lỗi xảy ra khi tạo module';
+      const message = error.response?.data?.error?.message || error.response?.data?.message || 'Có lỗi xảy ra khi tạo module';
       addToast(message, 'error');
     },
   });
@@ -41,7 +41,7 @@ export const useUpdateModule = (id: string) => {
       addToast('Cập nhật module thành công', 'success');
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Có lỗi xảy ra khi cập nhật module';
+      const message = error.response?.data?.error?.message || error.response?.data?.message || 'Có lỗi xảy ra khi cập nhật module';
       addToast(message, 'error');
     },
   });

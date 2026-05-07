@@ -21,7 +21,7 @@ describe('apiClient', () => {
   it('should include Authorization header if token exists', async () => {
     // Mock store
     vi.spyOn(useAuthStore, 'getState').mockReturnValue({
-      accessToken: 'test-token',
+      accessToken: 'DUMMY_TEST_TOKEN',
       user: null,
       setAuth: vi.fn(),
       clearAuth: vi.fn(),
@@ -35,13 +35,13 @@ describe('apiClient', () => {
     const requestInterceptor = (apiClient.interceptors.request as any).handlers[0]
     const config = await requestInterceptor.fulfilled({ headers: {} })
     
-    expect(config.headers.Authorization).toBe('Bearer test-token')
+    expect(config.headers.Authorization).toBe('Bearer DUMMY_TEST_TOKEN')
   })
 
   it('should clear auth and redirect on 401', async () => {
     const clearAuth = vi.fn()
     vi.spyOn(useAuthStore, 'getState').mockReturnValue({
-      accessToken: 'test-token',
+      accessToken: 'DUMMY_TEST_TOKEN',
       user: null,
       setAuth: vi.fn(),
       clearAuth,

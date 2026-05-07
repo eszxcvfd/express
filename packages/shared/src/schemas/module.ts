@@ -5,7 +5,11 @@ export const ModuleSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   displayNameVi: z.string(),
   navOrder: z.number(),
-  enabled: z.boolean(),
+  enabled: z.preprocess((val) => {
+    if (typeof val === 'number') return val === 1;
+    if (typeof val === 'string') return val === '1' || val === 'true';
+    return val;
+  }, z.boolean()),
   routePath: z.string(),
   createdAt: z.union([z.string().datetime(), z.date()]),
 })

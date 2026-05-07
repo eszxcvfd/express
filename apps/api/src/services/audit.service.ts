@@ -4,7 +4,8 @@ import { eq, and, asc } from 'drizzle-orm'
 
 export class AuditService {
   async listAuditEntries(table: string, recordId: string) {
-    return await db.query.auditEntries.findMany({
+    const { auditEntries: query } = db.query
+    return await query.findMany({
       where: and(
         eq(auditEntries.recordTable, table),
         eq(auditEntries.recordId, recordId)

@@ -20,8 +20,10 @@ addEventListener('activate', function (event) {
   event.waitUntil(self.clients.claim())
 })
 
-addEventListener('message', async function (event) {
-  const clientId = Reflect.get(event.source || {}, 'id')
+addEventListener('message', (event) => {
+  void (async () => {
+    try {
+      const clientId = Reflect.get(event.source || {}, 'id')
 
   if (!clientId || !self.clients) {
     return
@@ -85,7 +87,10 @@ addEventListener('message', async function (event) {
 
       break
     }
-  }
+    }
+  })().catch((error) => {
+    console.error('[MSW] Message event handler failed:', error)
+  })
 })
 
 addEventListener('fetch', function (event) {
@@ -235,7 +240,9 @@ async function getResponse(event, client, requestId, requestInterceptedAt) {
       }
     }
 
-    return fetch(requestClone, { headers })
+    const controller = new AbortController()
+    const signal = AbortSignal.timeout?.(30000) || controller.signal
+    return fetch(requestClone, { headers, signal })
   }
 
   // Bypass mocking when the client is not active.

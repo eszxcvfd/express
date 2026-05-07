@@ -1,5 +1,5 @@
-ℹ Scan size after ignores: 13MB (limit 1000MB)
-ℹ Created filtered scan workspace at /tmp/tmp.NYoh2pmZJ4/scan
+ℹ Scan size after ignores: 16MB (limit 1000MB)
+ℹ Created filtered scan workspace at /tmp/tmp.yMg1eDQkIh/scan
 
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  ██╗   ██╗██╗  ████████╗██╗███╗   ███╗ █████╗ ████████╗███████╗              ║
@@ -35,7 +35,7 @@
 ║                     “We see bugs before you do.”                             ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
-UBS Meta-Runner v5.2.61  2026-05-07 16:21:43
+UBS Meta-Runner v5.2.61  2026-05-07 16:45:12
 Project: /home/trung/Documents/data/2026/schools/express
 Format:  text
 Detected: js
@@ -81,8 +81,8 @@ Finished js (4s)
 ╚═══════════════════════════════════════════════════════════════════╝
 
 Project:  /home/trung/Documents/data/2026/schools/express
-Started:  2026-05-07 16:21:43
-Files:    112 source files (js,jsx,ts,tsx,mjs,cjs)
+Started:  2026-05-07 16:45:12
+Files:    128 source files (js,jsx,ts,tsx,mjs,cjs)
 Focus areas include NULL SAFETY, SECURITY VULNERABILITIES, Lightweight taint analysis, async pitfalls, and resource lifecycle.
 
 ✓ ast-grep available (/home/trung/.cargo/bin/ast-grep) - full AST analysis enabled
@@ -105,15 +105,15 @@ These bugs cause 'Cannot read property of null/undefined' runtime crashes
 • Nullish coalescing opportunities (??)
 
 • Accessing nested properties without guards
-  ⚠ Warning (24 found)
+  ⚠ Warning (31 found)
     Deep property access - high crash risk
     Consider obj?.prop1?.prop2?.prop3 or explicit guards
-      /home/trung/Documents/data/2026/schools/express/apps/api/src/index.ts:53
-      if (c.req.path.includes('/webhooks/')) {
       /home/trung/Documents/data/2026/schools/express/apps/api/src/services/audit.service.ts:7
       return await db.query.auditEntries.findMany({
-      /home/trung/Documents/data/2026/schools/express/apps/web/src/api/client.ts:12
-      apiClient.interceptors.request.use(
+      /home/trung/Documents/data/2026/schools/express/apps/api/src/services/module.service.ts:13
+      return await db.query.modules.findMany({
+      /home/trung/Documents/data/2026/schools/express/apps/api/src/services/module.service.ts:19
+      return await db.query.modules.findFirst({
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 2. MATH & ARITHMETIC PITFALLS
@@ -185,7 +185,7 @@ JavaScript's type coercion causes subtle bugs that are hard to debug
 
 ▓▓▓ Detects: Missing await, unhandled rejections, race conditions
 Async bugs cause unpredictable behavior, crashes, and data corruption
-  ℹ Info (96 found)
+  ℹ Info (112 found)
     Async functions found
     Verifying proper await/error handling...
 
@@ -286,7 +286,7 @@ Security bugs expose users to attacks and data breaches
   ⚠ Warning (1 found)
     unvalidated redirect from URL/query/header data
     Validate redirect targets against same-origin relative paths or an explicit allowlist before navigation
-      apps/web/src/api/client.ts:35
+      apps/web/src/api/client.ts:36
       window.location.href = '/dang-nhap'
 
 • fetch without AbortSignal cancellation
@@ -320,11 +320,6 @@ Security bugs expose users to attacks and data breaches
 • Secret/token comparisons without timing-safe equality
 
 • Security tokens generated with Math.random
-  ⚠ Warning (1 found)
-    Security token generated with Math.random
-    Use crypto.randomUUID(), crypto.randomBytes(), crypto.getRandomValues(), or crypto.randomInt() for security-sensitive tokens
-      apps/web/src/stores/toast.store.ts:20
-      const id = Math.random().toString(36).substring(2, 9);
 
 • Disabled TLS certificate verification
 
@@ -354,7 +349,7 @@ Function bugs cause incorrect results and memory leaks
 • Functions with high parameter count (>5)
 
 • Arrow functions with implicit return confusion
-  ℹ Info (187 found)
+  ℹ Info (254 found)
     Arrow functions with { } - verify return intent
     () => {x:1} returns undefined; wrap object: () => ({x:1})
 
@@ -372,25 +367,18 @@ Function bugs cause incorrect results and memory leaks
 Parsing bugs cause data corruption and incorrect calculations
 
 • parseInt without radix parameter
-  ℹ Info (2 found)
-    parseInt without explicit radix
-    Specify base (e.g., parseInt(x, 10)) for clarity
-      /home/trung/Documents/data/2026/schools/express/apps/web/src/msw/handlers.ts:9
-          const page = parseInt(url.searchParams.get('page') || '1');
-      /home/trung/Documents/data/2026/schools/express/apps/web/src/msw/handlers.ts:10
-          const limit = parseInt(url.searchParams.get('limit') || '10');
+  ✓ OK All parseInt calls specify radix
 
 • JSON.parse without try/catch
-  ⚠ Warning (2 found)
+  ⚠ Warning (1 found)
     JSON.parse without error handling
     Wrap in try/catch or validate input first
     apps/api/tests/integration/audit.test.ts:40  expect(body.data).toEqual(JSON.parse(JSON.stringify(mockEntries)))
-    apps/api/tests/integration/webhooks.test.ts:15  c.set('qstashPayload', JSON.parse(c.req.header('X-Mock-Payload') || '{}'))
 
 • parseFloat precision issues
 
 • new Date() without validation
-  ℹ Info (24 found)
+  ℹ Info (28 found)
     Date construction - verify input validation
     new Date('invalid') → Invalid Date
 
@@ -475,7 +463,7 @@ Scope bugs cause hard-to-debug variable conflicts
   ✓ OK Using const appropriately
 
 • Unused variables (heuristic)
-  ℹ Info (454 found)
+  ℹ Info (491 found)
     Many variable declarations - check for unused vars
     Use ESLint no-unused-vars for precision
 
@@ -515,7 +503,7 @@ Regex bugs cause performance issues and security vulnerabilities
 DOM bugs cause crashes and performance issues
 
 • querySelector/getElementById calls
-  ℹ Info (3 found)
+  ℹ Info (5 found)
     DOM queries found
     Ensure all queries have null checks before property access
 
@@ -576,10 +564,10 @@ AST-GREP RULE PACK FINDINGS
 ═══════════════════════════════════════════════════════════════════════════
 
 Summary Statistics:
-  Files scanned:    112
+  Files scanned:    128
   Critical issues:  8
-  Warning issues:   48
-  Info items:       862
+  Warning issues:   53
+  Info items:       986
 
 Priority Actions:
   🔥 FIX CRITICAL ISSUES IMMEDIATELY
@@ -589,14 +577,14 @@ Priority Actions:
   ℹ Consider INFO suggestions
   Code quality improvements and best practices
 
-Scan completed at: 2026-05-07 16:21:47
+Scan completed at: 2026-05-07 16:45:16
 
 Tip: Run with -v/--verbose for more code samples per finding.
 Add to pre-commit: ./ubs --ci --fail-on-warning . > bug-scan-report.txt
 
 
 ──────── Combined Summary ────────
-Files: 112
+Files: 128
 Critical: 8
-Warning: 48
-Info: 862
+Warning: 53
+Info: 986

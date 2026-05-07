@@ -5,7 +5,7 @@ export const modules = pgTable('modules', {
   slug: varchar('slug', { length: 64 }).unique().notNull(),
   displayNameVi: varchar('display_name_vi', { length: 128 }).notNull(),
   navOrder: integer('nav_order').default(0).notNull(),
-  enabled: boolean('enabled').default(true).notNull(),
+  enabled: integer('enabled').default(1).notNull(),
   routePath: varchar('route_path', { length: 256 }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
@@ -26,7 +26,7 @@ export const notifications = pgTable('notifications', {
   severity: varchar('severity', { length: 16 }).notNull(),
   messageVi: text('message_vi').notNull(),
   targetUserId: varchar('target_user_id', { length: 128 }),
-  dismissed: boolean('dismissed').default(false).notNull(),
+  dismissed: integer('dismissed').default(0).notNull(),
   autoDismissMs: integer('auto_dismiss_ms').default(5000).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })

@@ -56,6 +56,8 @@
   },
   "page": {
     "dashboard": "Bảng điều khiển",
+    "modules": "Cấu hình hệ thống",
+    "settings": "Cài đặt chung",
     "notAvailable": "Mô-đun không khả dụng",
     "notFound": "Không tìm thấy trang"
   },
@@ -76,7 +78,9 @@
     "create_title": "Thêm mô-đun mới",
     "edit_title": "Chỉnh sửa mô-đun",
     "form_description": "Nhập thông tin chi tiết cho mô-đun hệ thống.",
-    "coming_soon": "Sắp ra mắt"
+    "coming_soon": "Sắp ra mắt",
+    "forbidden": "Không có quyền truy cập",
+    "forbidden_desc": "Mô-đun này hiện đang tạm dừng hoạt động."
   },
   "form": {
     "required": "Trường này là bắt buộc",

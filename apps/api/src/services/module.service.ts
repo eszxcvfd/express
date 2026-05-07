@@ -10,13 +10,15 @@ export type UpdateModuleInput = z.infer<typeof UpdateModuleSchema>
 
 export class ModuleService {
   async listModules() {
-    return await db.query.modules.findMany({
+    const { modules: query } = db.query
+    return await query.findMany({
       orderBy: [asc(modules.navOrder)],
     })
   }
 
   async getModuleBySlug(slug: string) {
-    return await db.query.modules.findFirst({
+    const { modules: query } = db.query
+    return await query.findFirst({
       where: eq(modules.slug, slug),
     })
   }
@@ -34,7 +36,7 @@ export class ModuleService {
       .insert(modules)
       .values({
         ...data,
-        enabled: true,
+        enabled: data.enabled ? 1 : 0,
       })
       .returning()
 
@@ -55,7 +57,10 @@ export class ModuleService {
 
     const [updatedModule] = await db
       .update(modules)
-      .set(data)
+      .set({
+        ...data,
+        enabled: typeof data.enabled !== 'undefined' ? (data.enabled ? 1 : 0) : undefined
+      })
       .where(eq(modules.slug, slug))
       .returning()
 

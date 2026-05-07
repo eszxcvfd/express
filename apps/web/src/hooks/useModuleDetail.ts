@@ -8,8 +8,10 @@ export const useModuleDetail = (slug: string) => {
     queryKey: ['module', slug],
     queryFn: async () => {
       const { data } = await apiClient.get(`/api/v1/modules/${slug}`);
-      return ModuleSchema.parse(data);
+      return ModuleSchema.parse(data.data);
     },
     enabled: !!slug,
+    refetchOnMount: 'always',
+    staleTime: 0,
   });
 };

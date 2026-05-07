@@ -37,7 +37,10 @@ describe('Audit API Integration', () => {
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.ok).toBe(true)
-      expect(body.data).toEqual(JSON.parse(JSON.stringify(mockEntries)))
+      expect(body.data).toEqual(mockEntries.map(e => ({
+        ...e,
+        createdAt: e.createdAt.toISOString()
+      })))
       expect(auditService.listAuditEntries).toHaveBeenCalledWith('modules', 'r1')
     })
   })

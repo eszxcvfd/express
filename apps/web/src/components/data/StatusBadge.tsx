@@ -14,7 +14,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
     switch (s.toUpperCase()) {
       case 'ACTIVE':
       case 'ENABLED':
-      case 'TRUE':
+      case 'TRUE': // fallthrough
         return {
           label: t('status.ACTIVE', 'Đang hoạt động'),
           classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -22,7 +22,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
         };
       case 'INACTIVE':
       case 'DISABLED':
-      case 'FALSE':
+      case 'FALSE': // fallthrough
         return {
           label: t('status.INACTIVE', 'Ngừng hoạt động'),
           classes: 'bg-gray-50 text-gray-600 border-gray-200',

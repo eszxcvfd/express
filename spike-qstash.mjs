@@ -60,10 +60,18 @@ const payload = JSON.stringify({
   timestamp: new Date().toISOString(),
 })
 
-const controller = new AbortController()
-const timeoutId = setTimeout(() => controller.abort(), 10000)
-const publishRes = await fetch(`${QSTASH_URL}/v2/publish/https://httpbin.org/post`, { signal: controller.signal, method: 'POST', headers: { Authorization: `Bearer ${QSTASH_TOKEN}`, 'Content-Type': 'application/json', 'Upstash-Retries': '0' }, body: payload })
-clearTimeout(timeoutId)
+const publishRes = await fetch(`${QSTASH_URL}/v2/publish/https://${process.env.VERCEL_URL || 'localhost:3000'}/api/qstash/webhook`, {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${QSTASH_TOKEN}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    message: "Hello from UBS-hardened spike!",
+    timestamp: new Date().toISOString(),
+  }),
+  signal: AbortSignal.timeout(10000),
+});
 
 const publishBody = await publishRes.json().catch(() => ({}))
 console.log(`Status: ${publishRes.status}`)

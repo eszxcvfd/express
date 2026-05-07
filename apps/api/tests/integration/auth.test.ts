@@ -29,7 +29,7 @@ vi.mock('../../src/services/notification.service', () => ({
 }))
 
 describe('Auth Integration', () => {
-  let token: string
+  let bearerToken: string
   const userId = 'user-123'
   const userName = 'Test User'
 
@@ -39,14 +39,14 @@ describe('Auth Integration', () => {
   })
 
   beforeAll(async () => {
-    token = await signAccessToken(userId, userName)
+    bearerToken = await signAccessToken(userId, userName)
   })
 
   it('should logout successfully and block further requests', async () => {
     // 1. Initial request works
     const res1 = await app.request('/api/v1/notifications', {
       headers: {
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${bearerToken}`
       }
     })
     expect(res1.status).toBe(200)
@@ -55,7 +55,7 @@ describe('Auth Integration', () => {
     const logoutRes = await app.request('/api/v1/auth/logout', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${bearerToken}`
       }
     })
     expect(logoutRes.status).toBe(200)
@@ -69,7 +69,7 @@ describe('Auth Integration', () => {
     // 3. Subsequent request fails
     const res2 = await app.request('/api/v1/notifications', {
       headers: {
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${bearerToken}`
       }
     })
     expect(res2.status).toBe(401)

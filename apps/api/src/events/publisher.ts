@@ -2,6 +2,7 @@ import { db } from '../db'
 import { qstashEvents } from '../db/schema'
 import { qstashClient } from '../lib/qstash'
 import { v4 as uuidv4 } from 'uuid'
+import { eq } from 'drizzle-orm'
 
 export interface PublishEventOptions {
   eventType: string
@@ -51,7 +52,7 @@ export async function publishEvent({ eventType, payload }: PublishEventOptions) 
         qstashMessageId: result.messageId,
         status: 'published',
       })
-      .where({ id: eventRecord.id })
+      .where(eq(qstashEvents.id, eventRecord.id))
 
     return { success: true, messageId: result.messageId }
   } catch (error) {
@@ -63,7 +64,7 @@ export async function publishEvent({ eventType, payload }: PublishEventOptions) 
       .set({
         status: 'failed',
       })
-      .where({ id: eventRecord.id })
+      .where(eq(qstashEvents.id, eventRecord.id))
 
     throw error
   }

@@ -10,7 +10,7 @@ const PaginatedModulesSchema = z.object({
     page: z.number(),
     limit: z.number(),
     totalPages: z.number(),
-  }),
+  }).optional(),
 });
 
 export type PaginatedModules = z.infer<typeof PaginatedModulesSchema>;
@@ -36,7 +36,8 @@ export const useModulesQuery = (params: UseModulesQueryParams) => {
           isActive: params.isActive === undefined ? '' : params.isActive,
         },
       });
-      return PaginatedModulesSchema.parse(data);
+      // API returns { ok: true, data: [...] } - parse the inner data array
+      return PaginatedModulesSchema.parse({ data: data.data, meta: data.meta });
     },
   });
 };

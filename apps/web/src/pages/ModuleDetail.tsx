@@ -61,6 +61,24 @@ const ModuleDetail: React.FC = () => {
     );
   }
 
+  if (!module.enabled) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] text-center">
+        <div className="rounded-full bg-yellow-50 p-4 text-yellow-500 mb-4">
+          <LayoutGrid className="h-12 w-12" />
+        </div>
+        <h2 className="text-2xl font-bold text-slate-900">{t('module.forbidden', 'Không có quyền truy cập')}</h2>
+        <p className="text-slate-500 mt-2 max-w-sm">
+          {t('module.forbidden_desc', 'Mô-đun này hiện đang tạm dừng hoạt động.')}
+        </p>
+        <Button onClick={() => navigate('/modules')} className="mt-6" variant="outline">
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          {t('common.back_to_list', 'Quay lại danh sách')}
+        </Button>
+      </div>
+    );
+  }
+
   const handleActionStub = (action: string) => {
     addToast({
       title: t(`action.${action}`, action),

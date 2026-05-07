@@ -42,6 +42,8 @@ export const Sidebar: React.FC = () => {
   const { sidebarOpen, toggleSidebar } = useUIStore()
   const { t } = useTranslation()
 
+  console.log('[Sidebar] State:', { sidebarOpen, modulesCount: modules?.length, isLoading })
+
   return (
     <aside 
       className={cn(

@@ -3,8 +3,16 @@ import { Outlet } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { Toaster } from '../ui/Toaster'
+import { useAuthStore } from '../../stores/auth.store'
+import { Navigate } from 'react-router-dom'
 
 export const AppShell: React.FC = () => {
+  const accessToken = useAuthStore((state) => state.accessToken)
+
+  if (!accessToken) {
+    return <Navigate to="/dang-nhap" replace />
+  }
+
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
       <Sidebar />

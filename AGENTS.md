@@ -9,6 +9,7 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
 Before implementing:
+
 - State your assumptions explicitly. If uncertain, ask.
 - If multiple interpretations exist, present them - don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
@@ -31,12 +32,14 @@ Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, sim
 **Touch only what you must. Clean up only your own mess.**
 
 When editing existing code:
+
 - Don't "improve" adjacent code, comments, or formatting.
 - Don't refactor things that aren't broken.
 - Match existing style, even if you'd do it differently.
 - If you notice unrelated dead code, mention it - don't delete it.
 
 When your changes create orphans:
+
 - Remove imports/variables/functions that YOUR changes made unused.
 - Don't remove pre-existing dead code unless asked.
 
@@ -47,11 +50,13 @@ The test: Every changed line should trace directly to the user's request.
 **Define success criteria. Loop until verified.**
 
 Transform tasks into verifiable goals:
+
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
 
 For multi-step tasks, state a brief plan:
+
 ```
 1. [Step] → verify: [check]
 2. [Step] → verify: [check]
@@ -63,7 +68,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
 ## Approach
+
 - Read existing files before writing. Don't re-read unless changed.
 - Thorough in reasoning, concise in output.
 - Skip files over 100KB unless required.
@@ -72,6 +79,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Do not guess APIs, versions, flags, commit SHAs, or package names. Verify by reading code or docs before asserting.
 
 ---
+
 ## Caveman
 
 ### Description
@@ -141,6 +149,7 @@ RTK is used to reduce token usage from noisy shell commands. It filters, compres
 ### When to Use
 
 Use RTK for noisy commands such as:
+
 - Test commands.
 - Build commands.
 - Type-check commands.
@@ -150,6 +159,7 @@ Use RTK for noisy commands such as:
 - Large file or directory inspection.
 
 Use RTK especially when running:
+
 - `npm test`
 - `pnpm test`
 - `npm run build`
@@ -198,12 +208,14 @@ cats large-file.txt
 ```
 
 ### If a command fails:
-* Report only the failing file.
-* Report only the failing test.
-* Report only the actionable error.
-* Do not paste the full log unless the user asks.
+
+- Report only the failing file.
+- Report only the failing test.
+- Report only the actionable error.
+- Do not paste the full log unless the user asks.
 
 ### Workflow:
+
 **Before editing:**
 a. Use RTK to inspect status and relevant files.
 d. During verification:
@@ -214,13 +226,15 @@ f. Run `rtk gain` only when the user asks to inspect token savings.
 'thank you.
 
 ## Active Technologies
+
 - TypeScript 5.x for web and API; SQL for PostgreSQL + Node.js LTS runtime, React, Vite, modular monolith API layers in TypeScript, PostgreSQL access layer, Cloudinary media SDK, shared schema validation for contracts (001-web-api-structure)
 - PostgreSQL for relational and workflow data; Cloudinary for image binaries and transformed image delivery; media metadata persisted in PostgreSQL (001-web-api-structure)
 
 ## Recent Changes
+
 - 001-web-api-structure: Added TypeScript 5.x for web and API; SQL for PostgreSQL + Node.js LTS runtime, React, Vite, modular monolith API layers in TypeScript, PostgreSQL access layer, Cloudinary media SDK, shared schema validation for contracts
 
---- 
+---
 
 ## Code Review Graph MCP
 
@@ -351,6 +365,234 @@ If the task requires understanding structure, dependencies, callers, callees, or
 
 ---
 
+# STITCH -Stitch design
+
+---
+
+## 0. Mandatory Rules
+
+1. Do not edit or delete designs carelessly before understanding the request.
+2. Always inspect existing projects, screens, and design systems before creating anything new.
+3. Do not create duplicate projects, screens, or design systems if a suitable one already exists.
+4. When editing a screen, modify only the requested scope.
+5. If the request is ambiguous, create a draft or variant instead of overwriting the main design.
+6. Always report: tools used, affected project/screen, key changes, and remaining risks.
+
+---
+
+## 1. Standard Workflow
+
+### Step 1 — Inspect
+
+Use list/get tools first:
+
+- `mcp_stitch_list_projects`
+- `mcp_stitch_get_project`
+- `mcp_stitch_list_screens`
+- `mcp_stitch_get_screen`
+- `mcp_stitch_list_design_systems`
+
+Goals:
+
+- Identify the active project.
+- Identify the screen to create or edit.
+- Identify whether an existing design system should be applied.
+
+### Step 2 — Create or Select a Design System
+
+If no suitable design system exists:
+
+- `mcp_stitch_create_design_system`
+
+If an existing design system needs updates:
+
+- `mcp_stitch_update_design_system`
+
+If a design system should be applied to a project or screen:
+
+- `mcp_stitch_apply_design_system`
+
+Do not randomly change colors, typography, spacing, or component styles if the design system already defines them.
+
+### Step 3 — Create a Project If Needed
+
+Only use this when no suitable project exists:
+
+- `mcp_stitch_create_project`
+
+Use a clear domain-oriented project name, for example:
+
+```text
+Warehouse Management UI
+Runner Event Admin Portal
+Photo Album Organizer
+```
+
+### Step 4 — Generate a Screen from Text
+
+Use this when creating a new screen:
+
+- `mcp_stitch_generate_screen_from_text`
+
+The screen prompt must include:
+
+- Screen goal
+- Primary user
+- Required UI elements
+- Loading, empty, error, and success states if relevant
+- Responsive constraints
+- Design system to apply, if available
+
+### Step 5 — Edit Existing Screens
+
+Use this when a screen already exists and needs changes:
+
+- `mcp_stitch_edit_screens`
+
+Rules:
+
+- Make the smallest valid change.
+- Preserve the current layout and visual hierarchy unless a redesign is requested.
+- Do not remove important components unless explicitly requested.
+- If the change is large or risky, create a variant first.
+
+### Step 6 — Generate Variants
+
+Use this when multiple design directions are useful:
+
+- `mcp_stitch_generate_variants`
+
+Good candidates for variants:
+
+- Landing pages
+- Dashboards
+- Complex forms
+- Mobile layouts
+- Unclear or experimental flows
+
+Do not use variants to avoid making the requested direct edit.
+
+---
+
+## 2. Tool Mapping by Task
+
+| Task                        | Preferred Tool                         |
+| --------------------------- | -------------------------------------- |
+| List projects               | `mcp_stitch_list_projects`             |
+| Get project details         | `mcp_stitch_get_project`               |
+| Create a new project        | `mcp_stitch_create_project`            |
+| List screens                | `mcp_stitch_list_screens`              |
+| Get screen details          | `mcp_stitch_get_screen`                |
+| Generate a screen from text | `mcp_stitch_generate_screen_from_text` |
+| Edit screens                | `mcp_stitch_edit_screens`              |
+| Generate UI variants        | `mcp_stitch_generate_variants`         |
+| List design systems         | `mcp_stitch_list_design_systems`       |
+| Create a design system      | `mcp_stitch_create_design_system`      |
+| Update a design system      | `mcp_stitch_update_design_system`      |
+| Apply a design system       | `mcp_stitch_apply_design_system`       |
+
+---
+
+## 3. Prompt Templates for Agents
+
+### Create a New Screen
+
+```text
+Use Stitch MCP to create a new screen.
+
+First inspect existing projects, screens, and design systems. Do not create duplicates.
+Create a screen for: [business/domain description].
+Required UI: [components].
+States: loading, empty, error, success.
+Apply the existing design system if available.
+Final report: project id/name, screen id/name, tool calls used, and remaining risks.
+```
+
+### Edit an Existing Screen
+
+```text
+Use Stitch MCP to edit the existing screen: [screen name/id].
+
+First get the current screen and inspect its structure.
+Make only the requested changes:
+- [change 1]
+- [change 2]
+
+Do not redesign unrelated areas.
+Do not remove existing important UI.
+If a change is risky, create a variant instead of overwriting.
+Final report: exact edits, affected screen, and unresolved ambiguity.
+```
+
+### Create a Design System
+
+```text
+Use Stitch MCP to create a design system for [project/domain].
+
+Include:
+- colors
+- typography
+- spacing
+- buttons
+- form fields
+- cards
+- tables
+- navigation
+- status/error/success states
+
+Then apply it to the target project/screens if appropriate.
+Do not overwrite an existing design system without checking first.
+```
+
+---
+
+## 4. UI Quality Checklist
+
+Every screen must be checked for:
+
+- Clear screen goal.
+- Clear primary CTA.
+- Loading, empty, and error states for dynamic data.
+- Clear hierarchy: title → filters/actions → content → footer/secondary actions.
+- Forms with labels, validation, and helper text.
+- Tables/lists with empty states and primary actions.
+- Dashboards with meaningful metrics and no card overload.
+- Responsive/mobile layout that does not break.
+- UI copy that matches the product language.
+
+---
+
+## 5. Forbidden Actions
+
+Do not:
+
+- Create a new project if the project already exists.
+- Overwrite a design system before inspecting it.
+- Redesign the entire screen when only a small edit was requested.
+- Delete important sections or components without explanation.
+- Generate too many unnecessary variants.
+- Use random colors or fonts that conflict with the design system.
+- Claim completion without clearly stating which project/screen was affected.
+
+---
+
+## 6. Required Final Report
+
+After every Stitch task, provide a short report:
+
+```text
+Stitch report:
+- Project:
+- Screens changed/created:
+- Design system used/created:
+- Tools used:
+- Main changes:
+- Validation:
+- Risks / needs review:
+```
+
+---
+
 ## Beads (br) — Dependency-Aware Issue Tracking
 
 Beads provides a lightweight, dependency-aware issue database and CLI (`br` - beads_rust) for selecting "ready work," setting priorities, and tracking status.
@@ -366,16 +608,19 @@ Beads provides a lightweight, dependency-aware issue database and CLI (`br` - be
 ### Typical Agent Flow
 
 1. **Pick ready work (Beads):**
+
    ```bash
    br ready --json  # Choose highest priority, no blockers
    ```
 
 2. **Reserve edit surface (Mail):**
+
    ```
    file_reservation_paths(project_key, agent_name, ["src/**"], ttl_seconds=3600, exclusive=true, reason="br-123")
    ```
 
 3. **Announce start (Mail):**
+
    ```
    send_message(..., thread_id="br-123", subject="[br-123] Start: <title>", ack_required=true)
    ```
@@ -394,12 +639,12 @@ Beads provides a lightweight, dependency-aware issue database and CLI (`br` - be
 
 ### Mapping Cheat Sheet
 
-| Concept | Value |
-|---------|-------|
-| Mail `thread_id` | `br-###` |
-| Mail subject | `[br-###] ...` |
-| File reservation `reason` | `br-###` |
-| Commit messages | Include `br-###` for traceability |
+| Concept                   | Value                             |
+| ------------------------- | --------------------------------- |
+| Mail `thread_id`          | `br-###`                          |
+| Mail subject              | `[br-###] ...`                    |
+| File reservation `reason` | `br-###`                          |
+| Commit messages           | Include `br-###` for traceability |
 
 ---
 
@@ -407,13 +652,14 @@ Beads provides a lightweight, dependency-aware issue database and CLI (`br` - be
 
 bv is a graph-aware triage engine for Beads projects (`.beads/beads.jsonl`). It computes PageRank, betweenness, critical path, cycles, HITS, eigenvector, and k-core metrics deterministically.
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning).
+**Scope boundary:** bv handles _what to work on_ (triage, priority, planning).
 
 **CRITICAL: Use ONLY `--robot-*` flags. Bare `bv` launches an interactive TUI that blocks your session.**
 
 ### The Workflow: Start With Triage
 
 **`bv --robot-triage` is your single entry point.** It returns:
+
 - `quick_ref`: at-a-glance counts + top 3 picks
 - `recommendations`: ranked actionable items with scores, reasons, unblock info
 - `quick_wins`: low-effort high-impact items
@@ -472,11 +718,13 @@ bv --robot-triage --robot-triage-by-label    # Group by domain
 ### Understanding Robot Output
 
 **All robot JSON includes:**
+
 - `data_hash` — Fingerprint of source beads.jsonl
 - `status` — Per-metric state: `computed|approx|timeout|skipped` + elapsed ms
 - `as_of` / `as_of_commit` — Present when using `--as-of`
 
 **Two-phase analysis:**
+
 - **Phase 1 (instant):** degree, topo sort, density
 - **Phase 2 (async, 500ms timeout):** PageRank, betweenness, HITS, eigenvector, cycles
 
@@ -575,13 +823,14 @@ This project uses [beads_rust](https://github.com/Dicklesworthstone/beads_rust) 
 
 bv is a graph-aware triage engine for Beads projects (.beads/beads.jsonl). Instead of parsing JSONL or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning). `br` handles creating, modifying, and closing beads.
+**Scope boundary:** bv handles _what to work on_ (triage, priority, planning). `br` handles creating, modifying, and closing beads.
 
-**CRITICAL: Use ONLY --robot-* flags. Bare bv launches an interactive TUI that blocks your session.**
+**CRITICAL: Use ONLY --robot-\* flags. Bare bv launches an interactive TUI that blocks your session.**
 
 #### The Workflow: Start With Triage
 
 **`bv --robot-triage` is your single entry point.** It returns everything you need in one call:
+
 - `quick_ref`: at-a-glance counts + top 3 picks
 - `recommendations`: ranked actionable items with scores, reasons, unblock info
 - `quick_wins`: low-effort high-impact items
@@ -599,15 +848,15 @@ bv --robot-triage --format toon
 
 #### Other bv Commands
 
-| Command | Returns |
-|---------|---------|
-| `--robot-plan` | Parallel execution tracks with unblocks lists |
-| `--robot-priority` | Priority misalignment detection with confidence |
-| `--robot-insights` | Full metrics: PageRank, betweenness, HITS, eigenvector, critical path, cycles, k-core |
-| `--robot-alerts` | Stale issues, blocking cascades, priority mismatches |
-| `--robot-suggest` | Hygiene: duplicates, missing deps, label suggestions, cycle breaks |
-| `--robot-diff --diff-since <ref>` | Changes since ref: new/closed/modified issues |
-| `--robot-graph [--graph-format=json\|dot\|mermaid]` | Dependency graph export |
+| Command                                             | Returns                                                                               |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--robot-plan`                                      | Parallel execution tracks with unblocks lists                                         |
+| `--robot-priority`                                  | Priority misalignment detection with confidence                                       |
+| `--robot-insights`                                  | Full metrics: PageRank, betweenness, HITS, eigenvector, critical path, cycles, k-core |
+| `--robot-alerts`                                    | Stale issues, blocking cascades, priority mismatches                                  |
+| `--robot-suggest`                                   | Hygiene: duplicates, missing deps, label suggestions, cycle breaks                    |
+| `--robot-diff --diff-since <ref>`                   | Changes since ref: new/closed/modified issues                                         |
+| `--robot-graph [--graph-format=json\|dot\|mermaid]` | Dependency graph export                                                               |
 
 #### Scoping & Filtering
 
@@ -659,6 +908,7 @@ git push                # Push to remote
 <!-- end-bv-agent-instructions -->
 
 <!-- code-review-graph MCP tools -->
+
 ## MCP Tools: code-review-graph
 
 **IMPORTANT: This project has a knowledge graph. ALWAYS use the
@@ -679,16 +929,16 @@ Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
 
 ### Key Tools
 
-| Tool | Use when |
-|------|----------|
-| `detect_changes` | Reviewing code changes — gives risk-scored analysis |
-| `get_review_context` | Need source snippets for review — token-efficient |
-| `get_impact_radius` | Understanding blast radius of a change |
-| `get_affected_flows` | Finding which execution paths are impacted |
-| `query_graph` | Tracing callers, callees, imports, tests, dependencies |
-| `semantic_search_nodes` | Finding functions/classes by name or keyword |
-| `get_architecture_overview` | Understanding high-level codebase structure |
-| `refactor_tool` | Planning renames, finding dead code |
+| Tool                        | Use when                                               |
+| --------------------------- | ------------------------------------------------------ |
+| `detect_changes`            | Reviewing code changes — gives risk-scored analysis    |
+| `get_review_context`        | Need source snippets for review — token-efficient      |
+| `get_impact_radius`         | Understanding blast radius of a change                 |
+| `get_affected_flows`        | Finding which execution paths are impacted             |
+| `query_graph`               | Tracing callers, callees, imports, tests, dependencies |
+| `semantic_search_nodes`     | Finding functions/classes by name or keyword           |
+| `get_architecture_overview` | Understanding high-level codebase structure            |
+| `refactor_tool`             | Planning renames, finding dead code                    |
 
 ### Workflow
 
@@ -770,8 +1020,6 @@ Treat cass as a way to avoid re-solving problems other agents already handled.
 
 ---
 
-
-
 <!-- bv-agent-instructions-v2 -->
 
 ---
@@ -784,13 +1032,14 @@ This project uses [beads_rust](https://github.com/Dicklesworthstone/beads_rust) 
 
 bv is a graph-aware triage engine for Beads projects (.beads/beads.jsonl). Instead of parsing JSONL or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning). `br` handles creating, modifying, and closing beads.
+**Scope boundary:** bv handles _what to work on_ (triage, priority, planning). `br` handles creating, modifying, and closing beads.
 
-**CRITICAL: Use ONLY --robot-* flags. Bare bv launches an interactive TUI that blocks your session.**
+**CRITICAL: Use ONLY --robot-\* flags. Bare bv launches an interactive TUI that blocks your session.**
 
 #### The Workflow: Start With Triage
 
 **`bv --robot-triage` is your single entry point.** It returns everything you need in one call:
+
 - `quick_ref`: at-a-glance counts + top 3 picks
 - `recommendations`: ranked actionable items with scores, reasons, unblock info
 - `quick_wins`: low-effort high-impact items
@@ -808,15 +1057,15 @@ bv --robot-triage --format toon
 
 #### Other bv Commands
 
-| Command | Returns |
-|---------|---------|
-| `--robot-plan` | Parallel execution tracks with unblocks lists |
-| `--robot-priority` | Priority misalignment detection with confidence |
-| `--robot-insights` | Full metrics: PageRank, betweenness, HITS, eigenvector, critical path, cycles, k-core |
-| `--robot-alerts` | Stale issues, blocking cascades, priority mismatches |
-| `--robot-suggest` | Hygiene: duplicates, missing deps, label suggestions, cycle breaks |
-| `--robot-diff --diff-since <ref>` | Changes since ref: new/closed/modified issues |
-| `--robot-graph [--graph-format=json\|dot\|mermaid]` | Dependency graph export |
+| Command                                             | Returns                                                                               |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--robot-plan`                                      | Parallel execution tracks with unblocks lists                                         |
+| `--robot-priority`                                  | Priority misalignment detection with confidence                                       |
+| `--robot-insights`                                  | Full metrics: PageRank, betweenness, HITS, eigenvector, critical path, cycles, k-core |
+| `--robot-alerts`                                    | Stale issues, blocking cascades, priority mismatches                                  |
+| `--robot-suggest`                                   | Hygiene: duplicates, missing deps, label suggestions, cycle breaks                    |
+| `--robot-diff --diff-since <ref>`                   | Changes since ref: new/closed/modified issues                                         |
+| `--robot-graph [--graph-format=json\|dot\|mermaid]` | Dependency graph export                                                               |
 
 #### Scoping & Filtering
 

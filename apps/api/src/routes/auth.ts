@@ -1,7 +1,32 @@
 import { Hono } from 'hono'
-import { addToBlocklist } from '../lib/jwt'
+import { addToBlocklist, signAccessToken } from '../lib/jwt'
 
 const router = new Hono()
+
+router.post('/login', async (c) => {
+  const { username, password } = await c.req.json()
+  
+  if (username === 'admin' && password === 'admin123') {
+    const token = await signAccessToken('user-123', 'Người quản trị')
+    return c.json({
+      ok: true,
+      data: {
+        token,
+        user: { 
+          id: 'user-123', 
+          name: 'Người quản trị',
+          email: 'admin@wms.com'
+        }
+      }
+    })
+  }
+  
+  return c.json({ 
+    ok: false, 
+    message: 'Tên đăng nhập hoặc mật khẩu không chính xác' 
+  }, 401)
+})
+
 
 router.post('/logout', async (c) => {
   const user = c.get('user')

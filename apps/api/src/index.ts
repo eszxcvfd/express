@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import './env'
 import { Hono } from 'hono'
 import { serve } from '@hono/node-server'
 import { cors } from 'hono/cors'
@@ -18,8 +18,18 @@ export type Env = {
 
 const app = new Hono<Env>()
 
+app.onError((err, c) => {
+  console.error('SERVER_ERROR:', err)
+  return c.json({ ok: false, error: { code: 'INTERNAL_SERVER_ERROR', message: err.message } }, 500)
+})
+
 app.use('*', logger())
-app.use('*', cors())
+app.use('*', cors({
+  origin: '*',
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+}))
 
 import modulesRouter from './routes/modules'
 import auditWebhookRouter from './routes/webhooks/audit'
@@ -48,9 +58,9 @@ app.use('/api/*', rateLimitMiddleware)
 // Apply QStash signature verification to webhooks
 app.use('/api/v1/webhooks/*', qstashVerifyMiddleware)
 
-// Apply auth guard to all v1 routes except webhooks
+// Apply auth guard to all v1 routes except webhooks and login
 app.use('/api/v1/*', async (c, next) => {
-  if (c.req.path?.includes('/webhooks/')) {
+  if (c.req.path?.includes('/webhooks/') || c.req.path?.endsWith('/auth/login')) {
     return await next()
   }
   return await authMiddleware(c, next)
@@ -64,5 +74,10 @@ app.route('/api/v1/audit', auditRouter)
 app.route('/api/v1/statuses', statusesRouter)
 app.route('/api/v1/auth', authRouter)
 app.route('/api/v1/media', mediaRouter)
+
+app.all('*', (c) => {
+  console.log(`[404] Unmatched request: ${c.req.method} ${c.req.path}`)
+  return c.json({ ok: false, message: 'Not Found' }, 404)
+})
 
 export default app

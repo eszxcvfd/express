@@ -7,7 +7,7 @@ export class NotificationService {
     const offset = (page - 1) * limit
 
     const whereClause = and(
-      eq(notifications.dismissed, false),
+      eq(notifications.dismissed, 0),
       or(
         eq(notifications.targetUserId, userId),
         isNull(notifications.targetUserId)
@@ -21,12 +21,13 @@ export class NotificationService {
     
     const total = Number(totalResult.value)
 
-    const items = await db.query.notifications.findMany({
-      where: whereClause,
-      orderBy: [desc(notifications.createdAt)],
-      limit,
-      offset,
-    })
+    const items = await db
+      .select()
+      .from(notifications)
+      .where(whereClause)
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit)
+      .offset(offset)
 
     return {
       items,
@@ -37,7 +38,7 @@ export class NotificationService {
   async dismissNotification(id: string, userId: string) {
     const [updated] = await db
       .update(notifications)
-      .set({ dismissed: true })
+      .set({ dismissed: 1 })
       .where(
         and(
           eq(notifications.id, id),
@@ -59,10 +60,10 @@ export class NotificationService {
   async dismissAll(userId: string) {
     const result = await db
       .update(notifications)
-      .set({ dismissed: true })
+      .set({ dismissed: 1 })
       .where(
         and(
-          eq(notifications.dismissed, false),
+          eq(notifications.dismissed, 0),
           or(
             eq(notifications.targetUserId, userId),
             isNull(notifications.targetUserId)

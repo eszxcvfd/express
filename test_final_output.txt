@@ -1,0 +1,184 @@
+
+Running 5 tests using 1 worker
+
+[SEED] Successfully seeded 13/13 modules
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+  ✘  1 [chromium] › tests/e2e/navigation.spec.ts:15:3 › Navigation Smoke › Sidebar renders 15 module links in Vietnamese (5.4s)
+[SEED] Successfully seeded 13/13 modules
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+BROWSER: Failed to load resource: the server responded with a status of 404 (Not Found)
+BROWSER: Failed to load resource: the server responded with a status of 404 (Not Found)
+BROWSER: Failed to load resource: the server responded with a status of 404 (Not Found)
+  ✘  2 [chromium] › tests/e2e/navigation.spec.ts:29:3 › Navigation Smoke › Active state highlighted (5.4s)
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+  ✘  3 [chromium] › tests/e2e/notification-stacking.spec.ts:4:3 › Notification Stacking › Notifications stack when multiple events occur (30.0s)
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+  ✘  4 [chromium] › tests/e2e/notification-stacking.spec.ts:29:3 › Notification Stacking › Notifications fade out after 5 seconds (30.0s)
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+BROWSER: [vite] connecting...
+BROWSER: [vite] connected.
+BROWSER: %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+BROWSER: [DEBUG] Rendering root...
+BROWSER: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+  ✘  5 [chromium] › tests/e2e/notification-stacking.spec.ts:46:3 › Notification Stacking › Manual dismiss works immediately (30.0s)
+
+
+  1) [chromium] › tests/e2e/navigation.spec.ts:15:3 › Navigation Smoke › Sidebar renders 15 module links in Vietnamese 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('aside').getByText('Quản lý tồn kho')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('aside').getByText('Quản lý tồn kho')[22m
+
+
+      15 |   test('Sidebar renders 15 module links in Vietnamese', async ({ authenticatedPage: page }) => {
+      16 |     // Wait for at least one module link to appear in sidebar
+    > 17 |     await expect(page.locator('aside').getByText('Quản lý tồn kho')).toBeVisible();
+         |                                                                      ^
+      18 |     
+      19 |     // Dashboard + 13 seeded modules + Settings = 15 total a tags in Sidebar
+      20 |     const navLinks = page.locator('aside nav a, aside div a');
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/navigation.spec.ts:17:70
+
+    Error Context: test-results/navigation-Navigation-Smok-baa81--module-links-in-Vietnamese-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/navigation.spec.ts:29:3 › Navigation Smoke › Active state highlighted ──
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('aside').getByText('Quản lý tồn kho')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('aside').getByText('Quản lý tồn kho')[22m
+
+
+      36 |     
+      37 |     await page.goto('/modules/inventory');
+    > 38 |     await expect(page.locator('aside').getByText('Quản lý tồn kho')).toBeVisible();
+         |                                                                      ^
+      39 |     
+      40 |     const inventoryLink = page.locator('aside nav a').filter({ hasText: 'Quản lý tồn kho' });
+      41 |     await expect(inventoryLink).toHaveClass(/bg-blue-600/);
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/navigation.spec.ts:38:70
+
+    Error Context: test-results/navigation-Navigation-Smoke-Active-state-highlighted-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/notification-stacking.spec.ts:4:3 › Notification Stacking › Notifications stack when multiple events occur 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Lưu thay đổi' })[22m
+
+
+      14 |     
+      15 |     // Click 3 times, waiting for each to finish (since button is disabled during loading)
+    > 16 |     await saveButton.click();
+         |                      ^
+      17 |     await expect(saveButton).toBeEnabled();
+      18 |     await saveButton.click();
+      19 |     await expect(saveButton).toBeEnabled();
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/notification-stacking.spec.ts:16:22
+
+    Error Context: test-results/notification-stacking-Noti-566a6--when-multiple-events-occur-chromium/error-context.md
+
+  4) [chromium] › tests/e2e/notification-stacking.spec.ts:29:3 › Notification Stacking › Notifications fade out after 5 seconds 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Lưu thay đổi' })[22m
+
+
+      32 |     await page.getByRole('button', { name: 'Thêm mới' }).click();
+      33 |     await page.locator('#slug').fill('inventory');
+    > 34 |     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+         |                                                              ^
+      35 |     
+      36 |     // Verify toast is there
+      37 |     await expect(page.getByText('Mã mô-đun đã tồn tại')).toBeVisible();
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/notification-stacking.spec.ts:34:62
+
+    Error Context: test-results/notification-stacking-Noti-0dcdc-ns-fade-out-after-5-seconds-chromium/error-context.md
+
+  5) [chromium] › tests/e2e/notification-stacking.spec.ts:46:3 › Notification Stacking › Manual dismiss works immediately 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Lưu thay đổi' })[22m
+
+
+      49 |     await page.getByRole('button', { name: 'Thêm mới' }).click();
+      50 |     await page.locator('#slug').fill('inventory');
+    > 51 |     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+         |                                                              ^
+      52 |     
+      53 |     // Click close button on the toast
+      54 |     // ToastClose has toast-close attribute
+        at /home/trung/Documents/data/2026/schools/express/apps/web/tests/e2e/notification-stacking.spec.ts:51:62
+
+    Error Context: test-results/notification-stacking-Noti-454c4-l-dismiss-works-immediately-chromium/error-context.md
+
+  5 failed
+    [chromium] › tests/e2e/navigation.spec.ts:15:3 › Navigation Smoke › Sidebar renders 15 module links in Vietnamese 
+    [chromium] › tests/e2e/navigation.spec.ts:29:3 › Navigation Smoke › Active state highlighted ───
+    [chromium] › tests/e2e/notification-stacking.spec.ts:4:3 › Notification Stacking › Notifications stack when multiple events occur 
+    [chromium] › tests/e2e/notification-stacking.spec.ts:29:3 › Notification Stacking › Notifications fade out after 5 seconds 
+    [chromium] › tests/e2e/notification-stacking.spec.ts:46:3 › Notification Stacking › Manual dismiss works immediately 
+undefined
+/home/trung/Documents/data/2026/schools/express/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test tests/e2e/navigation.spec.ts tests/e2e/notification-stacking.spec.ts --reporter=list --workers=1

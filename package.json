@@ -7,16 +7,20 @@
     "test": "pnpm --filter \"*\" test",
     "typecheck": "pnpm --filter \"*\" typecheck",
     "lint": "pnpm --filter \"*\" lint",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "e2e": "pnpm --filter @wms/web exec playwright test"
   },
   "devDependencies": {
-    "prettier": "^3.2.5",
-    "typescript": "^5.4.5",
-    "eslint": "^8.57.0",
+    "@electric-sql/pglite": "^0.4.5",
+    "@playwright/test": "^1.59.1",
     "@typescript-eslint/eslint-plugin": "^7.8.0",
     "@typescript-eslint/parser": "^7.8.0",
+    "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.2",
-    "eslint-plugin-react-refresh": "^0.4.6"
+    "eslint-plugin-react-refresh": "^0.4.6",
+    "prettier": "^3.2.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.4.5"
   },
   "msw": {
     "workerDirectory": [
