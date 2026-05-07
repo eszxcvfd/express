@@ -1,6 +1,6 @@
 # Feature Specification: Vietnamese WMS Application Foundation
 
-**Feature Branch**: `002-wms-foundation`  
+**Feature Branch**: `001-wms-foundation`  
 **Created**: 2026-05-07  
 **Status**: Draft  
 **Input**: User description: "Build the foundational platform for a Vietnamese warehouse management system. This phase only creates the common application foundation, not the full warehouse workflows."
