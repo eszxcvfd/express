@@ -209,37 +209,49 @@ Tasks (sequential):
 
 **Test deliverable**: Integration test for each endpoint (≥ 1 happy + 1 error path). Coverage gate enforced.
 
-### Phase 3 — Frontend Foundation (Web)
+### Phase 3 — Frontend Foundation & Shared UI Components (Web)
 
-**Goal**: Working SPA with Vietnamese navigation, routing, and shared layout components.
-
-Tasks (sequential):
-1. Scaffold `apps/web`: Vite + React 18, TypeScript, Tailwind CSS, Radix UI
-2. Configure i18next with `vi.json` seed (all strings from spec FR-001)
-3. Implement React Router v6 module-registry-driven routing
-4. Implement `AppShell` (Sidebar + TopBar + outlet)
-5. Implement `Sidebar` with module list from API, active highlight, keyboard nav
-6. Implement `Dashboard` landing page (Vietnamese headings, key stats placeholders)
-7. Implement `ModuleNotAvailable` and `NotFound` pages (Vietnamese messages)
-8. Implement Zustand `ui.store` (sidebar state) + `auth.store` (token/user)
-9. Implement Axios client with JWT interceptor + 401 redirect to login
-
-**Test deliverable**: RTL tests for navigation, sidebar, and 401 redirect behaviour.
-
-### Phase 4 — Shared UI Components (Web)
-
-**Goal**: Reusable list, detail, form, badge, audit, and notification components.
+**Goal**: Working SPA with Vietnamese navigation, routing, shared layout templates, and all
+reusable UI components (list, detail, form, badge, audit, notification) built alongside the
+pages that consume them.
 
 Tasks (sequential):
-1. `StatusBadge`: colour-coded, labelled, accessible (WCAG AA contrast)
-2. `ListLayout`: search bar (debounced), filter controls, sort (newest-first), pagination, virtual scroll guard
-3. `DetailLayout`: field display, AuditTrail sub-component, back-navigation (preserves scroll + filters)
-4. `FormLayout`: React Hook Form + Zod resolver, field-level Vietnamese error messages, submit guard
-5. `NotificationToast`: severity-typed (success/warning/error), auto-dismiss (5s), manual close, stack support
-6. `AuditTrail`: creator name, creation date, last modifier, last modification date
-7. `PlaceholderControls`: disabled export, print, barcode buttons with Vietnamese labels
+1. Scaffold `apps/web`: Vite + React 18, TypeScript, Tailwind CSS, Radix UI  [→ dd0]
+2. Configure i18next with `vi.json` seed (all strings from spec FR-001)  [→ dd0]
+3. Implement React Router v6 module-registry-driven routing  [→ 4m0]
+4. Implement `AppShell` (Sidebar + TopBar + outlet)  [→ 4m0]
+5. Implement `Sidebar`, `TopBar`, `NotificationBell` (polling, badge, dismiss)  [→ 4m0]
+6. Implement Zustand `ui.store` (sidebar state) + `auth.store` (token/user)  [→ 4m0]
+7. Implement Axios client with JWT interceptor + 401 redirect to login  [→ 4m0]
+8. Implement `Dashboard` page + `MetricCard`, `ModuleGrid` components  [→ si7]
+9. Implement shared: `StatusBadge`, `PageHeader`, `EmptyState`  [→ si7]
+10. Implement `ModuleNotAvailable` and `NotFound` pages  [→ si7]
+11. Implement `PlaceholderControls` (export, print, barcode stubs)  [→ si7]
+12. Implement `DataTable`, `FilterBar`, `Pagination` (ListLayout pattern)  [→ x3z]
+13. Implement `Module List` page composing ListLayout components  [→ x3z]
+14. Implement `AuditTrail`, `RecordDetailGrid` (DetailLayout pattern)  [→ wsi]
+15. Implement `Module Detail` page composing DetailLayout components  [→ wsi]
+16. Implement `Toast.tsx` + `toast.store` (NotificationToast pattern)  [→ enc]
+17. Implement `ModuleFormModal` with React Hook Form + Zod (FormLayout pattern)  [→ enc]
 
-**Test deliverable**: RTL tests for each component covering: Vietnamese text presence, keyboard interaction, status badge colours, auto-dismiss timing.
+**Test deliverable**: RTL tests per component (Vietnamese text, keyboard nav, badge colours,
+auto-dismiss timing) enforced by coverage gate in Phase 4 (express-qm7).
+
+### Phase 4 — Test Coverage Gates
+
+**Goal**: All Phase 2 API routes and all Phase 3 UI components reach ≥ 80% test coverage.
+
+> **Note**: Shared UI components (StatusBadge, DataTable/FilterBar/Pagination, AuditTrail,
+> RecordDetailGrid, Toast, ModuleFormModal, PlaceholderControls) are built in Phase 3 beads
+> alongside the pages that consume them. Phase 4 enforces the coverage threshold across all
+> of them. There are no additional build tasks in this phase.
+
+Tasks:
+1. API integration test suite: all Phase 2 routes, happy + error paths  [→ loz]
+2. Frontend unit + component coverage gate: all Phase 3 components  [→ qm7]
+
+**Test deliverable**: `pnpm --filter api test:coverage` and `pnpm --filter web test:coverage`
+both exit 0 with ≥ 80% across lines, branches, and functions.
 
 ### Phase 5 — Integration & Acceptance (E2E)
 
@@ -272,13 +284,17 @@ Tasks:
 ## Dependency Map
 
 ```
-Phase 1 (infra) → Phase 2 (API) ──→ Phase 3 (frontend shell) ──→ Phase 5 (E2E)
-                    │                → Phase 4 (UI components) ──→ Phase 5 (E2E)
-                    │
-                    └─ [Phase 2 includes: QStash spike (ea9) before QStash impl (dd7);
-                        auth middleware (q35) before protected routes]
+Phase 1 (infra) → Phase 2 (API) → Phase 3 (frontend + shared components)
+                                        │
+                                        ├─→ Phase 4 (coverage gates) ──┐
+                                        │                               ├─→ Phase 6 (Polish)
+                                        └─→ Phase 5 (E2E acceptance) ──┘
 
-Phase 5 → Phase 6 (Polish + Constitution Gates)
+[Phase 2 internal: ea9 spike → dd7 QStash impl; q35 auth middleware → protected routes]
+[Phase 3 internal: dd0 scaffold → 4m0 AppShell → si7/x3z/wsi/enc pages+components]
+[Phase 5 internal: jfq setup+fixtures → k2y, 98k, n88(US4) in parallel → i8j]
 ```
 
-Note: Phase 3 and Phase 4 can be parallelised once Phase 2 is complete. Phase 5 requires both Phase 3 AND Phase 4 to be complete.
+Note: Phase 4 and Phase 5 can be parallelised once Phase 3 is complete.
+Phase 6 requires both Phase 4 AND Phase 5 to be complete.
+
