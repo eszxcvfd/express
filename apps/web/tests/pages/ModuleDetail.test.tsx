@@ -15,6 +15,7 @@ describe('ModuleDetail Page', () => {
     );
     
     await waitFor(() => {
+      // module.displayNameVi is 'Cấu hình hệ thống' for slug 'modules'
       expect(screen.getAllByText('Cấu hình hệ thống').length).toBeGreaterThan(0);
       expect(screen.getByText('modules')).toBeInTheDocument();
       expect(screen.getByText('/modules')).toBeInTheDocument();
@@ -31,9 +32,9 @@ describe('ModuleDetail Page', () => {
     );
     
     await waitFor(() => {
-      expect(screen.getAllByText(/chỉnh sửa/i).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/in ấn/i).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/xuất dữ liệu/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText('common.edit').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('action.print').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('action.export').length).toBeGreaterThan(0);
     });
   });
 
@@ -47,7 +48,7 @@ describe('ModuleDetail Page', () => {
     );
     
     await waitFor(() => {
-      expect(screen.getByText('Không tìm thấy mô-đun')).toBeInTheDocument();
+      expect(screen.getByText('module.not_found')).toBeInTheDocument();
     });
   });
 });

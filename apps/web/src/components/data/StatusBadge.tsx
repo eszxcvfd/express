@@ -36,7 +36,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
         };
       default:
         return {
-          label: s,
+          label: t(`status.${s.toUpperCase()}`, s),
           classes: 'bg-gray-50 text-gray-600 border-gray-200',
           dot: 'bg-gray-400',
         };

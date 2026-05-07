@@ -14,10 +14,9 @@ describe('AuditTrail Component', () => {
     render(<AuditTrail table="modules" recordId="00000000-0000-0000-0000-000000000002" />);
     
     await waitFor(() => {
-      // In mockData.ts, audit entries have actionType 'created' or 'updated'
-      // Translations in vi.json: created -> Đã tạo, updated -> Đã cập nhật
-      expect(screen.getByText('Đã tạo')).toBeInTheDocument();
-      expect(screen.getByText('Đã cập nhật')).toBeInTheDocument();
+      // In cimode, t('key') returns 'key'
+      expect(screen.getByText('audit.action.created')).toBeInTheDocument();
+      expect(screen.getByText('audit.action.updated')).toBeInTheDocument();
       expect(screen.getAllByText('Quản trị viên').length).toBeGreaterThan(0);
     });
   });
@@ -27,7 +26,7 @@ describe('AuditTrail Component', () => {
     render(<AuditTrail table="modules" recordId="record-not-found" />);
     
     await waitFor(() => {
-      expect(screen.getByText('Không có nhật ký')).toBeInTheDocument();
+      expect(screen.getByText('audit.empty_title')).toBeInTheDocument();
     });
   });
 });

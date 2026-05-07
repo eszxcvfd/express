@@ -33,7 +33,7 @@ export const NotificationBell: React.FC = () => {
           <div className="flex items-center justify-between border-b border-slate-100 p-4">
             <h3 className="font-semibold text-slate-900">{t('nav.notifications')}</h3>
             <button className="text-xs text-blue-600 hover:underline font-medium">
-              Đánh dấu tất cả là đã đọc
+              {t('notification.mark_all_read', 'Đánh dấu tất cả là đã đọc')}
             </button>
           </div>
 
@@ -44,7 +44,7 @@ export const NotificationBell: React.FC = () => {
               </div>
             ) : notifications.length === 0 ? (
               <div className="p-8 text-center text-slate-500 text-sm">
-                Không có thông báo nào
+                {t('notification.no_notifications', 'Không có thông báo nào')}
               </div>
             ) : (
               <div className="divide-y divide-slate-50">
@@ -73,7 +73,7 @@ export const NotificationBell: React.FC = () => {
 
           <div className="border-t border-slate-100 p-2 text-center">
             <button className="w-full py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 rounded transition-colors">
-              Xem tất cả thông báo
+              {t('notification.view_all', 'Xem tất cả thông báo')}
             </button>
           </div>
           <Popover.Arrow className="fill-white" />

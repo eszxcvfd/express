@@ -50,7 +50,7 @@ app.use('/api/v1/webhooks/*', qstashVerifyMiddleware)
 
 // Apply auth guard to all v1 routes except webhooks
 app.use('/api/v1/*', async (c, next) => {
-  if (c.req.path.includes('/webhooks/')) {
+  if (c.req.path?.includes('/webhooks/')) {
     return await next()
   }
   return await authMiddleware(c, next)

@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   History
 } from 'lucide-react';
+import { format } from 'date-fns';
 import { useModuleDetail } from '@/hooks/useModuleDetail';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
@@ -74,7 +75,7 @@ const ModuleDetail: React.FC = () => {
     { label: t('module.route', 'Đường dẫn (Route)'), value: module.routePath },
     { label: t('module.order', 'Thứ tự hiển thị'), value: module.navOrder },
     { label: t('module.status', 'Trạng thái'), value: <StatusBadge status={module.enabled ? 'ACTIVE' : 'INACTIVE'} /> },
-    { label: t('common.created_at', 'Ngày tạo'), value: module.createdAt ? new Date(module.createdAt).toLocaleDateString('vi-VN') : 'N/A' },
+    { label: t('common.created_at', 'Ngày tạo'), value: module.createdAt ? format(new Date(module.createdAt), 'dd/MM/yyyy HH:mm') : 'N/A' },
   ];
 
   return (

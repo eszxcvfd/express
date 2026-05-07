@@ -1,0 +1,602 @@
+ℹ Scan size after ignores: 13MB (limit 1000MB)
+ℹ Created filtered scan workspace at /tmp/tmp.NYoh2pmZJ4/scan
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  ██╗   ██╗██╗  ████████╗██╗███╗   ███╗ █████╗ ████████╗███████╗              ║
+║  ██║   ██║██║  ╚══██╔══╝██║████╗ ████║██╔══██╗╚══██╔══╝██╔════╝              ║
+║  ██║   ██║██║     ██║   ██║██╔████╔██║███████║   ██║   █████╗                ║
+║  ██║   ██║██║     ██║   ██║██║╚██╔╝██║██╔══██║   ██║   ██╔══╝                ║
+║  ╚██████╔╝███████╗██║   ██║██║ ╚═╝ ██║██║  ██║   ██║   ███████╗              ║
+║   ╚═════╝ ╚══════╝╚═╝   ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝   ╚══════╝              ║
+║                                                                              ║
+║  ██████╗ ██╗   ██╗ ██████╗         __       __                               ║
+║  ██╔══██╗██║   ██║██╔════╝         \ `-'"-'` /                               ║
+║  ██████╔╝██║   ██║██║  ███╗        / \_   _/ \                               ║
+║  ██╔══██╗██║   ██║██║   ██║        |  d\_/b  |                               ║
+║  ██████╔╝╚██████╔╝╚██████╔╝       .'\   V   /'.                              ║
+║  ╚═════╝  ╚═════╝  ╚═════╝        /   '-...-'   \                            ║
+║                                  | /         \ |                             ║
+║                                  \/\         /\/                             ║
+║                                  ==(||)---(||)==                             ║
+║                                                                              ║
+║  ███████╗  ██████╗   █████╗ ███╗   ██╗███╗   ██╗███████╗██████╗              ║
+║  ██╔════╝  ██╔═══╝  ██╔══██╗████╗  ██║████╗  ██║██╔════╝██╔══██╗             ║
+║  ███████╗  ██║      ███████║██╔██╗ ██║██╔██╗ ██║█████╗  ██████╔╝             ║
+║  ╚════██║  ██║      ██╔══██║██║╚██╗██║██║╚██╗██║██╔══╝  ██╔══██╗             ║
+║  ███████║  ██████╗  ██║  ██║██║ ╚████║██║ ╚████║███████╗██║  ██║             ║
+║  ╚══════╝  ╚═════╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝                  ║
+║                                                                              ║
+║   JS / TS • PYTHON • C / C++ • RUST • GO • JAVA • RUBY                       ║
+║   SWIFT • C# • ELIXIR                                                        ║
+║                    UBS: ULTIMATE BUG SCANNER • SARIF FUSION ☄️               ║
+║                                                                              ║
+║                                                                              ║
+║                     Night Owl QA                                             ║
+║                     “We see bugs before you do.”                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+UBS Meta-Runner v5.2.61  2026-05-07 16:21:43
+Project: /home/trung/Documents/data/2026/schools/express
+Format:  text
+Detected: js
+ℹ ast-grep (path): /home/trung/.cargo/bin/ast-grep
+Scanning js...
+Finished js (4s)
+
+──────── js ────────
+
+╔═══════════════════════════════════════════════════════════════════╗
+║  ██╗   ██╗██╗  ████████╗██╗███╗   ███╗ █████╗ ████████╗███████╗   ║
+║  ██║   ██║██║  ╚══██╔══╝██║████╗ ████║██╔══██╗╚══██╔══╝██╔════╝   ║
+║  ██║   ██║██║     ██║   ██║██╔████╔██║███████║   ██║   █████╗     ║
+║  ██║   ██║██║     ██║   ██║██║╚██╔╝██║██╔══██║   ██║   ██╔══╝     ║
+║  ╚██████╔╝███████╗██║   ██║██║ ╚═╝ ██║██║  ██║   ██║   ███████╗   ║
+║   ╚═════╝ ╚══════╝╚═╝   ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝   ╚══════╝   ║
+║                                                                   ║
+║  ██████╗ ██╗   ██╗ ██████╗          ████████████████████████      ║
+║  ██╔══██╗██║   ██║██╔════╝          ████████████████████████      ║
+║  ██████╔╝██║   ██║██║  ███╗         ████████████████████████      ║
+║  ██╔══██╗██║   ██║██║   ██║         ██████████  ████    ████      ║
+║  ██████╔╝╚██████╔╝╚██████╔╝         ██████████  ██  ████████      ║
+║  ╚═════╝  ╚═════╝  ╚═════╝          ██████████  ████    ████      ║
+║                                     ██████████  ████████  ██      ║
+║                                     ██████████  ██  ████  ██      ║
+║                                     ██████    ██████    ████      ║
+║                                     ████████████████████████      ║
+║                                                                   ║
+║  ███████╗  ██████╗   █████╗ ███╗   ██╗███╗   ██╗███████╗██████╗   ║
+║  ██╔════╝  ██╔═══╝  ██╔══██╗████╗  ██║████╗  ██║██╔════╝██╔══██╗  ║
+║  ███████╗  ██║      ███████║██╔██╗ ██║██╔██╗ ██║█████╗  ██████╔╝  ║
+║  ╚════██║  ██║      ██╔══██║██║╚██╗██║██║╚██╗██║██╔══╝  ██╔══██╗  ║
+║  ███████║  ██████╗  ██║  ██║██║ ╚████║██║ ╚████║███████╗██║  ██║  ║
+║  ╚══════╝  ╚═════╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝       ║
+║                                                                   ║
+║  JavaScript/TypeScript sentinel • DOM, async, security heuristics ║
+║  UBS module: js • AST-grep signal • multi-agent guardrail ready   ║
+║  ASCII homage: aemkei hexagon JS logo                             ║
+║  Run standalone: modules/ubs-js.sh --help                         ║
+║                                                                   ║
+║  Night Owl QA                                                     ║
+║  “We see bugs before you do.”                                     ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+Project:  /home/trung/Documents/data/2026/schools/express
+Started:  2026-05-07 16:21:43
+Files:    112 source files (js,jsx,ts,tsx,mjs,cjs)
+Focus areas include NULL SAFETY, SECURITY VULNERABILITIES, Lightweight taint analysis, async pitfalls, and resource lifecycle.
+
+✓ ast-grep available (/home/trung/.cargo/bin/ast-grep) - full AST analysis enabled
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. NULL SAFETY & DEFENSIVE PROGRAMMING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Null pointer dereferences, missing guards, unsafe property access
+These bugs cause 'Cannot read property of null/undefined' runtime crashes
+
+• Unguarded property access after getElementById/querySelector
+  ℹ Info (2 found)
+    Some DOM queries may need null checks
+    Review each to ensure the element is guaranteed to exist
+
+• Optional chaining opportunities (?.)
+  ✓ OK Minimal optional chaining opportunities
+
+• Nullish coalescing opportunities (??)
+
+• Accessing nested properties without guards
+  ⚠ Warning (24 found)
+    Deep property access - high crash risk
+    Consider obj?.prop1?.prop2?.prop3 or explicit guards
+      /home/trung/Documents/data/2026/schools/express/apps/api/src/index.ts:53
+      if (c.req.path.includes('/webhooks/')) {
+      /home/trung/Documents/data/2026/schools/express/apps/api/src/services/audit.service.ts:7
+      return await db.query.auditEntries.findMany({
+      /home/trung/Documents/data/2026/schools/express/apps/web/src/api/client.ts:12
+      apiClient.interceptors.request.use(
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. MATH & ARITHMETIC PITFALLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Division by zero, NaN propagation, floating-point equality
+Mathematical bugs that produce silent errors or Infinity/NaN values
+
+• Division operations (potential ÷0)
+  ℹ Info (3 found)
+    Division operations found
+
+• Incorrect NaN checks (== NaN instead of Number.isNaN)
+  ✓ OK No direct NaN comparisons
+
+• isNaN() instead of Number.isNaN()
+  ✓ OK All NaN checks use Number.isNaN()
+
+• Floating-point equality (===)
+
+• Modulo by variable (verify non-zero)
+
+• Bitwise operations on non-integers
+  ℹ Info (6 found)
+    Bitwise operations detected - ensure integer inputs
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. ARRAY & COLLECTION SAFETY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Index out of bounds, mutation bugs, unsafe iteration
+Array bugs cause undefined access, incorrect results, or crashes
+
+• Array access with arithmetic offsets (bounds risk)
+  ℹ Info (1 found)
+    Array offset access - review bounds checking
+
+• Array.length used in arithmetic without validation
+
+• Mutation of array during iteration
+
+• Array holes (sparse arrays)
+
+• Missing array existence checks before .length
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. TYPE COERCION & COMPARISON TRAPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Loose equality, type confusion, implicit conversions
+JavaScript's type coercion causes subtle bugs that are hard to debug
+
+• Loose equality (== instead of ===)
+  ✓ OK All comparisons use strict equality
+
+• Comparing different types
+  ℹ Info (21 found)
+    Type comparisons - verify both sides match
+
+• typeof checks with wrong string literals
+
+• Truthy/falsy confusion in conditions
+
+• Implicit string concatenation with +
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. ASYNC/AWAIT & PROMISE PITFALLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Missing await, unhandled rejections, race conditions
+Async bugs cause unpredictable behavior, crashes, and data corruption
+  ℹ Info (96 found)
+    Async functions found
+    Verifying proper await/error handling...
+
+• Race conditions with Promise.race/any
+
+• async React effect callbacks
+
+• async callbacks passed to forEach
+
+• awaited async map callback results
+
+• ignored async map callback results
+
+• async callbacks passed to flatMap
+
+• async callbacks passed to reduce
+
+• Promise.all over forEach results
+
+• Promise.all map callbacks without return
+
+• async callbacks passed to array predicates
+
+• async comparators passed to sort
+
+• async callbacks passed to timers
+
+• async callbacks passed to event listeners
+  ⚠ Warning (1 found)
+    async event listener callback is not awaited
+    Wrap the async body in void run().catch(...) or handle rejections inside the listener callback
+      apps/web/public/mockServiceWorker.js:23
+      addEventListener('message', async function (event) {
+
+• async callbacks passed to JSX event handlers
+
+• async callbacks passed to EventEmitter listeners
+
+• async Promise executors
+
+• Async error path coverage
+  ℹ Info (0 found)
+    Async rule checks
+    ast-grep scan failed
+  ℹ Info (0 found)
+    Async fallback disabled
+    Run with --fail-on-warning to surface missing .catch()/try blocks when ast-grep is unavailable
+
+• React hooks dependency analysis
+  ✓ OK Hooks dependency arrays look accurate
+
+• Type narrowing validation
+  ℹ Info (0 found)
+    TypeScript compiler not detected
+    Install the 'typescript' npm package to enable structural type narrowing validation
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. ERROR HANDLING ANTI-PATTERNS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Swallowed errors, missing cleanup, poor error messages
+Bad error handling makes debugging impossible and causes production failures
+
+• Error handling best practices
+  ℹ Info (0 found)
+    Error handling AST rules
+    ast-grep scan failed
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. SECURITY VULNERABILITIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Code injection, XSS, prototype pollution, timing attacks
+Security bugs expose users to attacks and data breaches
+
+• eval() usage (CRITICAL SECURITY RISK)
+  ✓ OK No eval() detected
+
+• new Function() (eval equivalent)
+
+• innerHTML with potential XSS risk
+
+• dangerouslySetInnerHTML without sanitizer
+
+• document.write (deprecated & dangerous)
+
+• Prototype pollution vulnerability
+
+• window.open(_blank) without noopener
+
+• JSX target=_blank without noopener
+
+• postMessage wildcard target origin
+
+• message event listener without origin check
+
+• unvalidated client redirects
+  ⚠ Warning (1 found)
+    unvalidated redirect from URL/query/header data
+    Validate redirect targets against same-origin relative paths or an explicit allowlist before navigation
+      apps/web/src/api/client.ts:35
+      window.location.href = '/dang-nhap'
+
+• fetch without AbortSignal cancellation
+  ⚠ Warning (2 found)
+    fetch() without AbortSignal cancellation
+    Pass a signal from AbortSignal.timeout() or an AbortController so callers can bound stalled requests
+      spike-qstash.mjs:65
+      const publishRes = await fetch(`${QSTASH_URL}/v2/publish/https:
+      apps/web/public/mockServiceWorker.js:238
+      return fetch(requestClone, { headers })
+
+• SSRF-prone outbound request targets
+  ⚠ Warning (1 found)
+    Request-derived URL reaches outbound HTTP client
+    Validate outbound URLs with an allow-list and block private/link-local hosts before fetching
+      apps/web/src/msw/handlers.ts:5
+      http.get('*/api/v1/modules', ({ request }) => {
+
+• HTTP response header injection
+
+• Request-derived filesystem paths
+
+• Archive/upload entry paths joined into destinations
+
+• JWT decode or verification bypass
+
+• CORS credentials with permissive origins
+
+• Insecure auth/session cookie settings
+
+• Secret/token comparisons without timing-safe equality
+
+• Security tokens generated with Math.random
+  ⚠ Warning (1 found)
+    Security token generated with Math.random
+    Use crypto.randomUUID(), crypto.randomBytes(), crypto.getRandomValues(), or crypto.randomInt() for security-sensitive tokens
+      apps/web/src/stores/toast.store.ts:20
+      const id = Math.random().toString(36).substring(2, 9);
+
+• Disabled TLS certificate verification
+
+• Hardcoded secrets/credentials
+  🔥 CRITICAL (8 found)
+    Possible hardcoded secrets
+    Use environment variables or secret managers; do not keep literal fallbacks for secret env vars
+      apps/web/tests/api/client.test.ts:21
+      it('should include Authorization header if token exists', async () => {
+      apps/web/tests/api/client.test.ts:24
+      accessToken: 'test-token',
+      apps/web/tests/api/client.test.ts:44
+      accessToken: 'test-token',
+
+• RegExp denial of service (ReDoS) risk
+
+• Lightweight taint analysis
+  ✓ OK No tainted sources reach dangerous sinks
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. FUNCTION & SCOPE ISSUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Missing return, callback hell, closure leaks
+Function bugs cause incorrect results and memory leaks
+
+• Functions with high parameter count (>5)
+
+• Arrow functions with implicit return confusion
+  ℹ Info (187 found)
+    Arrow functions with { } - verify return intent
+    () => {x:1} returns undefined; wrap object: () => ({x:1})
+
+• Nested callbacks (callback hell)
+
+• Function declarations inside blocks
+
+• Missing return in functions
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. PARSING & TYPE CONVERSION BUGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: parseInt errors, JSON parsing, date issues
+Parsing bugs cause data corruption and incorrect calculations
+
+• parseInt without radix parameter
+  ℹ Info (2 found)
+    parseInt without explicit radix
+    Specify base (e.g., parseInt(x, 10)) for clarity
+      /home/trung/Documents/data/2026/schools/express/apps/web/src/msw/handlers.ts:9
+          const page = parseInt(url.searchParams.get('page') || '1');
+      /home/trung/Documents/data/2026/schools/express/apps/web/src/msw/handlers.ts:10
+          const limit = parseInt(url.searchParams.get('limit') || '10');
+
+• JSON.parse without try/catch
+  ⚠ Warning (2 found)
+    JSON.parse without error handling
+    Wrap in try/catch or validate input first
+    apps/api/tests/integration/audit.test.ts:40  expect(body.data).toEqual(JSON.parse(JSON.stringify(mockEntries)))
+    apps/api/tests/integration/webhooks.test.ts:15  c.set('qstashPayload', JSON.parse(c.req.header('X-Mock-Payload') || '{}'))
+
+• parseFloat precision issues
+
+• new Date() without validation
+  ℹ Info (24 found)
+    Date construction - verify input validation
+    new Date('invalid') → Invalid Date
+
+• Implicit numeric conversion via unary +
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. CONTROL FLOW GOTCHAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Missing breaks, unreachable code, confusing conditions
+Control flow bugs cause logic errors and unexpected behavior
+
+• Switch cases without break/return
+  ⚠ Warning (16 found)
+    Switch cases may be missing break
+    Add break or /* falls through */
+
+• Switch without default case
+
+• Nested ternaries (readability nightmare)
+
+• Unreachable code after return
+
+• Empty if/else blocks
+
+• Yoda conditions (confusing style)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. DEBUGGING & PRODUCTION CODE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: console.log, debugger, dead code
+Debug code left in production affects performance and leaks info
+  ℹ Info (30 found)
+    console.* statements found
+
+• debugger statements (MUST REMOVE)
+  ✓ OK No debugger statements
+
+• alert/confirm/prompt (blocking UI)
+
+• console.log with sensitive data
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+12. MEMORY LEAKS & PERFORMANCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Event listener leaks, closures, heavy operations
+Performance bugs cause slowdowns, crashes, and poor user experience
+  ℹ Info (5 found)
+    Event listeners attached
+  ℹ Info (1 found)
+    Event listeners removed
+
+• setInterval without clearInterval
+
+• setTimeout without clearTimeout
+
+• Object URLs without revokeObjectURL
+
+• Large inline arrays/objects (memory waste)
+
+• Synchronous operations in loops
+
+• String concatenation in loops
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+13. VARIABLE & SCOPE ISSUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: var usage, global pollution, shadowing
+Scope bugs cause hard-to-debug variable conflicts
+
+• var declarations (use let/const)
+  ✓ OK No var declarations (using let/const)
+
+• Global variable pollution
+
+• Variable shadowing
+
+• const reassignment attempts
+  ✓ OK Using const appropriately
+
+• Unused variables (heuristic)
+  ℹ Info (454 found)
+    Many variable declarations - check for unused vars
+    Use ESLint no-unused-vars for precision
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+14. CODE QUALITY MARKERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: TODO, FIXME, HACK, XXX comments
+Technical debt markers indicate incomplete or problematic code
+  ℹ Info (1 found)
+    Minimal technical debt
+
+  Breakdown:
+    TODO:  1
+    NOTE:  3
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+15. REGEX & STRING SAFETY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: ReDoS, regex injection, string escaping issues
+Regex bugs cause performance issues and security vulnerabilities
+
+• ReDoS vulnerable patterns
+
+• RegExp with user input (injection risk)
+
+• Missing string escaping in regex
+
+• Case-insensitive regex without /i flag
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+16. DOM MANIPULATION SAFETY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Missing null checks, inefficient queries, event leaks
+DOM bugs cause crashes and performance issues
+
+• querySelector/getElementById calls
+  ℹ Info (3 found)
+    DOM queries found
+    Ensure all queries have null checks before property access
+
+• Uncached DOM queries in loops
+
+• Direct style manipulation
+
+• Missing event delegation opportunities
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+17. TYPESCRIPT STRICTNESS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: any usage, non-null assertions, implicit any
+Looser types reduce safety and increase runtime failures
+
+• Explicit any annotations
+  ℹ Info (24 found)
+    Explicit any types present
+    Prefer unknown or generics
+
+• Non-null assertion operator (!)
+  ℹ Info (2 found)
+    Non-null assertions used
+    Audit for potential NPE at runtime
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+18. NODE.JS I/O & MODULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: sync filesystem calls, dynamic require(), JSON.parse(file) without try
+Sync I/O blocks event loop; dynamic requires hinder bundling and caching
+
+• Synchronous fs operations
+
+• Dynamic require()
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+19. RESOURCE LIFECYCLE CORRELATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▓▓▓ Detects: Acquire/release imbalances for listeners, timers, observers
+Unreleased resources leak memory, CPU, and event handlers across renders
+
+• Resource lifecycle correlation
+  ℹ Info (0 found)
+    Resource lifecycle checks
+    ast-grep scan failed
+  ✓ OK All tracked resource acquisitions have matching cleanups
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AST-GREP RULE PACK FINDINGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠ ast-grep scan subcommand unavailable; rule-pack mode skipped.
+
+═══════════════════════════════════════════════════════════════════════════
+                    🎯 SCAN COMPLETE 🎯                                  
+═══════════════════════════════════════════════════════════════════════════
+
+Summary Statistics:
+  Files scanned:    112
+  Critical issues:  8
+  Warning issues:   48
+  Info items:       862
+
+Priority Actions:
+  🔥 FIX CRITICAL ISSUES IMMEDIATELY
+  These cause crashes, security vulnerabilities, or data corruption
+  ⚠ Review and fix WARNING items
+  These cause bugs, performance issues, or maintenance problems
+  ℹ Consider INFO suggestions
+  Code quality improvements and best practices
+
+Scan completed at: 2026-05-07 16:21:47
+
+Tip: Run with -v/--verbose for more code samples per finding.
+Add to pre-commit: ./ubs --ci --fail-on-warning . > bug-scan-report.txt
+
+
+──────── Combined Summary ────────
+Files: 112
+Critical: 8
+Warning: 48
+Info: 862

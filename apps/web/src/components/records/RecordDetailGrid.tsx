@@ -23,7 +23,7 @@ export const RecordDetailGrid: React.FC<RecordDetailGridProps> = ({
             {field.label}
           </span>
           <div className="text-base font-semibold text-slate-900 border-b border-slate-100 pb-2">
-            {field.value || <span className="text-slate-300 italic">N/A</span>}
+            {(field.value !== null && field.value !== undefined && field.value !== '') ? field.value : <span className="text-slate-300 italic">N/A</span>}
           </div>
         </div>
       ))}

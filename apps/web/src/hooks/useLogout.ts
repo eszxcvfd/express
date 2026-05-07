@@ -9,7 +9,7 @@ export const useLogout = () => {
 
   return useMutation({
     mutationFn: async () => {
-      await apiClient.post('/auth/logout')
+      await apiClient.post('/api/v1/auth/logout');
     },
     onSettled: () => {
       clearAuth()

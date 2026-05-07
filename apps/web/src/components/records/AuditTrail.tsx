@@ -42,7 +42,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({ table, recordId }) => {
   }
 
   return (
-    <div className="relative space-y-0 before:absolute before:left-[1.2rem] before:top-4 before:bottom-4 before:w-0.5 before:bg-slate-100">
+    <div className="relative space-y-0 before:absolute before:left-[1.25rem] before:top-4 before:bottom-4 before:w-0.5 before:bg-slate-100">
       {auditEntries.map((entry, index) => (
         <div key={entry.id} className="relative flex gap-6 pb-8 last:pb-0">
           <div className="z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white border-2 border-slate-100 text-slate-400 shadow-sm">
@@ -69,8 +69,11 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({ table, recordId }) => {
               <div className="mt-2 rounded-lg border border-slate-100 bg-slate-50/50 p-3 text-xs text-slate-600">
                 <ul className="space-y-1">
                   {Object.entries(entry.diff).map(([key, value]) => (
-                    <li key={key}>
-                      <span className="font-semibold">{key}:</span> {JSON.stringify(value)}
+                    <li key={key} className="flex gap-1.5">
+                      <span className="font-semibold text-slate-500">{key}:</span>
+                      <span className="text-blue-700">
+                        {typeof value === 'object' ? JSON.stringify(value) : String(value)}
+                      </span>
                     </li>
                   ))}
                 </ul>

@@ -1,0 +1,292 @@
+
+> @wms/web@1.0.0 test /home/trung/Documents/data/2026/schools/express/apps/web
+> vitest run
+
+
+ RUN  v1.6.1 /home/trung/Documents/data/2026/schools/express/apps/web
+
+ ✓ tests/api/client.test.ts  (2 tests) 7ms
+ ✓ tests/components/DataTable.test.tsx  (4 tests) 54ms
+stderr | tests/components/DataTable.test.tsx > DataTable > renders table headers correctly
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ❯ tests/pages/Dashboard.test.tsx  (3 tests | 3 failed) 46ms
+   ❯ tests/pages/Dashboard.test.tsx > Dashboard Page > renders metrics cards with correct labels
+     → You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+   ❯ tests/pages/Dashboard.test.tsx > Dashboard Page > renders module grid with data from MSW
+     → You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+   ❯ tests/pages/Dashboard.test.tsx > Dashboard Page > shows coming soon badge for disabled modules
+     → You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+stderr | tests/pages/Dashboard.test.tsx > Dashboard Page > renders metrics cards with correct labels
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+The above error occurred in the <Router> component:
+
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at BrowserRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router-dom@6.30.3_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:695:7)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:20:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/Dashboard.test.tsx > Dashboard Page > renders module grid with data from MSW
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+The above error occurred in the <Router> component:
+
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at BrowserRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router-dom@6.30.3_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:695:7)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:20:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/Dashboard.test.tsx > Dashboard Page > shows coming soon badge for disabled modules
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+The above error occurred in the <Router> component:
+
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at BrowserRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router-dom@6.30.3_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:695:7)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:20:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/ModuleList.test.tsx > ModuleList Page > renders page title and description
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/components/ModuleFormModal.test.tsx  (4 tests) 243ms
+stderr | tests/components/ModuleFormModal.test.tsx > ModuleFormModal > renders create title when no module is provided
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/pages/ModuleList.test.tsx  (4 tests) 276ms
+stderr | VirtualConsole.forward (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/virtual-console.js:28:20)
+Not implemented: navigation to another Document
+
+stderr | tests/components/AuditTrail.test.tsx > AuditTrail Component > renders loading state
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/components/AuditTrail.test.tsx  (3 tests) 94ms
+ ❯ tests/pages/ModuleDetail.test.tsx  (3 tests | 3 failed) 33ms
+   ❯ tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > renders module details from MSW
+     → You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+   ❯ tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > renders action buttons
+     → You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+   ❯ tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > shows error state for non-existent module
+     → You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+stderr | tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > renders module details from MSW
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+The above error occurred in the <Router> component:
+
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:20:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > renders action buttons
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+The above error occurred in the <Router> component:
+
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:20:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > shows error state for non-existent module
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+    at invokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:3)
+    at HTMLUnknownElementImpl._dispatch (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:243:9)
+The above error occurred in the <Router> component:
+
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at Router (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1207:17)
+    at MemoryRouter (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/dist/umd/react-router.development.js:1101:7)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:20:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/pages/Dashboard.test.tsx > Dashboard Page > renders metrics cards with correct labels
+ FAIL  tests/pages/Dashboard.test.tsx > Dashboard Page > renders module grid with data from MSW
+ FAIL  tests/pages/Dashboard.test.tsx > Dashboard Page > shows coming soon badge for disabled modules
+ FAIL  tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > renders module details from MSW
+ FAIL  tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > renders action buttons
+ FAIL  tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > shows error state for non-existent module
+Error: You cannot render a <Router> inside another <Router>. You should never have more than one in your app.
+ ❯ Object.invariant [as UNSAFE_invariant] ../../node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11
+ ❯ Router ../../node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/components.tsx:429:3
+ ❯ renderWithHooks ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ mountIndeterminateComponent ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13
+ ❯ beginWork ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16
+ ❯ beginWork$1 ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:25889:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  6 failed | 17 passed (23)
+   Start at  16:24:17
+   Duration  2.21s (transform 405ms, setup 745ms, collect 3.55s, tests 753ms, environment 3.76s, prepare 941ms)
+
+/home/trung/Documents/data/2026/schools/express/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wms/web@1.0.0 test: `vitest run`
+Exit status 1

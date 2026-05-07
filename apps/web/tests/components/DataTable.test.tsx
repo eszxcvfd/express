@@ -47,6 +47,6 @@ describe('DataTable', () => {
 
   it('shows empty state when no data', () => {
     render(<DataTable columns={columns} data={[]} />);
-    expect(screen.getByText('Không có dữ liệu')).toBeInTheDocument();
+    expect(screen.getByText('common.no_data')).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
 interface MetricCardProps {
@@ -20,6 +21,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   trend,
   className,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className={cn('bg-white p-6 rounded-xl border border-slate-200 shadow-sm transition-all hover:shadow-md', className)}>
       <div className="flex items-start justify-between">
@@ -36,7 +38,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
                 {trend.direction === 'up' ? <TrendingUp className="h-3 w-3 mr-0.5" /> : <TrendingDown className="h-3 w-3 mr-0.5" />}
                 {trend.delta}%
               </span>
-              <span className="text-xs text-slate-400">so với tháng trước</span>
+              <span className="text-xs text-slate-400">{t('dashboard.vs_last_month', 'so với tháng trước')}</span>
             </div>
           )}
         </div>

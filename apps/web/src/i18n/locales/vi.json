@@ -6,7 +6,22 @@
     "cancel": "Hủy",
     "back_to_list": "Quay lại danh sách",
     "view_detail": "Xem chi tiết",
-    "barcode": "Mã vạch"
+    "barcode": "Mã vạch",
+    "created_at": "Ngày tạo",
+    "basic_info": "Thông tin cơ bản",
+    "back": "Quay lại",
+    "feature_coming_soon": "Tính năng này đang được phát triển.",
+    "add_new": "Thêm mới",
+    "active": "Kích hoạt",
+    "inactive": "Vô hiệu",
+    "saving": "Đang lưu...",
+    "select_status": "Chọn trạng thái",
+    "access": "Truy cập",
+    "locked": "Khóa",
+    "search_placeholder": "Tìm kiếm...",
+    "select_all": "Tất cả",
+    "all": "Tất cả",
+    "clear_filters": "Xóa bộ lọc"
   },
   "nav": {
     "dashboard": "Bảng điều khiển",
@@ -25,13 +40,43 @@
     "suppliers": "Nhà cung cấp",
     "products": "Sản phẩm"
   },
+  "dashboard": {
+    "vs_last_month": "so với tháng trước",
+    "total_modules": "Tổng số mô-đun",
+    "active_modules": "Mô-đun hoạt động",
+    "recent_activity": "Hoạt động gần đây",
+    "description": "Tổng quan hoạt động và các mô-đun chức năng.",
+    "modules_title": "Hệ thống mô-đun",
+    "metrics": {
+      "total_inventory": "Tổng tồn kho",
+      "today_transactions": "Giao dịch hôm nay",
+      "pending_orders": "Đơn hàng chờ xử lý",
+      "completed_today": "Đã hoàn thành"
+    }
+  },
   "page": {
     "dashboard": "Bảng điều khiển",
+    "notAvailable": "Mô-đun không khả dụng",
+    "notFound": "Không tìm thấy trang"
+  },
+  "module": {
+    "code": "Mã mô-đun",
+    "name": "Tên mô-đun",
+    "route": "Đường dẫn (Route)",
+    "order": "Thứ tự hiển thị",
+    "status": "Trạng thái",
+    "active": "Kích hoạt",
+    "description": "Quản lý và thiết lập các mô-đun chức năng trong hệ thống.",
     "detail_description": "Xem thông tin chi tiết và lịch sử thay đổi của mô-đun.",
     "not_found": "Không tìm thấy mô-đun",
     "not_found_desc": "Mô-đun bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.",
-    "notAvailable": "Mô-đun không khả dụng",
-    "notFound": "Không tìm thấy trang"
+    "quick_actions": "Thao tác nhanh",
+    "quick_actions_desc": "Cập nhật trạng thái hoặc cấu hình mô-đun.",
+    "edit_config": "Cấu hình mô-đun",
+    "create_title": "Thêm mô-đun mới",
+    "edit_title": "Chỉnh sửa mô-đun",
+    "form_description": "Nhập thông tin chi tiết cho mô-đun hệ thống.",
+    "coming_soon": "Sắp ra mắt"
   },
   "form": {
     "required": "Trường này là bắt buộc",
@@ -44,10 +89,15 @@
   "notification": {
     "success": "Thành công",
     "warning": "Cảnh báo",
-    "error": "Lỗi"
+    "error": "Lỗi",
+    "mark_all_read": "Đánh dấu tất cả là đã đọc",
+    "no_notifications": "Không có thông báo nào",
+    "view_all": "Xem tất cả thông báo"
   },
   "auth": {
-    "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "profile": "Thông tin cá nhân",
+    "logout": "Đăng xuất"
   },
   "status": {
     "ACTIVE": "Đang hoạt động",

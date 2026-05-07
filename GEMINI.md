@@ -176,7 +176,7 @@ Use RTK especially when running:
 
 ### How to Use
 
-Prefer RTK-wrapped commands:
+**MANDATORY:** You MUST use RTK-wrapped commands for ALL shell operations to minimize token usage. Direct execution of noisy commands is prohibited.
 
 ```bash
 rtk git status

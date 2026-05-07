@@ -12,10 +12,10 @@ describe('Dashboard Page', () => {
       </BrowserRouter>
     );
     
-    expect(screen.getByText('Tổng tồn kho')).toBeInTheDocument();
-    expect(screen.getByText('Giao dịch hôm nay')).toBeInTheDocument();
-    expect(screen.getByText('Đơn hàng chờ xử lý')).toBeInTheDocument();
-    expect(screen.getByText('Đã hoàn thành')).toBeInTheDocument();
+    expect(screen.getByText('dashboard.metrics.total_inventory')).toBeInTheDocument();
+    expect(screen.getByText('dashboard.metrics.today_transactions')).toBeInTheDocument();
+    expect(screen.getByText('dashboard.metrics.pending_orders')).toBeInTheDocument();
+    expect(screen.getByText('dashboard.metrics.completed_today')).toBeInTheDocument();
   });
 
   it('renders module grid with data from MSW', async () => {
@@ -27,8 +27,10 @@ describe('Dashboard Page', () => {
     
     // Wait for the modules to load from MSW
     await waitFor(() => {
-      const titles = screen.getAllByText('Bảng điều khiển');
-      expect(titles.length).toBeGreaterThan(0);
+      // nav.dashboard is the header
+      expect(screen.getByText('nav.dashboard')).toBeInTheDocument();
+      // Bảng điều khiển is the module name (from mockData.ts)
+      expect(screen.getByText('Bảng điều khiển')).toBeInTheDocument();
       expect(screen.getByText('Cấu hình hệ thống')).toBeInTheDocument();
     });
   });
@@ -43,7 +45,7 @@ describe('Dashboard Page', () => {
     await waitFor(() => {
       // 'Quản lý tồn kho' is disabled in mockData.ts
       expect(screen.getByText('Quản lý tồn kho')).toBeInTheDocument();
-      const comingSoonBadges = screen.getAllByText('Sắp ra mắt');
+      const comingSoonBadges = screen.getAllByText('module.coming_soon');
       expect(comingSoonBadges.length).toBeGreaterThan(0);
     });
   });

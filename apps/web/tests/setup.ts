@@ -33,5 +33,10 @@ class ResizeObserverMock {
   disconnect() {}
 }
 
+import i18n from '../src/i18n';
+
+// Force cimode for all tests
+i18n.changeLanguage('cimode');
+
 window.ResizeObserver = window.ResizeObserver || ResizeObserverMock;
 

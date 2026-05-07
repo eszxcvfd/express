@@ -12,7 +12,11 @@ vi.mock('../../src/middleware/auth', () => ({
 vi.mock('../../src/middleware/qstash-verify', () => ({
   qstashVerifyMiddleware: async (c: any, next: any) => {
     // Set mock payload
-    c.set('qstashPayload', JSON.parse(c.req.header('X-Mock-Payload') || '{}'))
+    try {
+      c.set('qstashPayload', JSON.parse(c.req.header('X-Mock-Payload') || '{}'))
+    } catch (e) {
+      c.set('qstashPayload', {})
+    }
     await next()
   },
 }))

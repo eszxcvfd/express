@@ -82,7 +82,7 @@ export default function ModuleList() {
     },
     {
       id: 'actions',
-      cell: () => (
+      cell: (info) => (
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">

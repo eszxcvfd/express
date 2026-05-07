@@ -1,5 +1,5 @@
+import React, { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { lazy } from 'react'
 import { AppShell } from '../components/layout/AppShell'
 const ModuleList = lazy(() => import('../pages/ModuleList'))
 const ModuleDetail = lazy(() => import('../pages/ModuleDetail'))
@@ -29,18 +29,26 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
       },
       {
         path: 'dashboard',
-        element: <Dashboard />,
+        element: (
+          <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+            <Dashboard />
+          </Suspense>
+        ),
       },
       {
         path: 'modules',
-        element: <ModuleList />,
+        element: (
+          <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+            <ModuleList />
+          </Suspense>
+        ),
       },
       {
         path: 'modules/:slug',
         element: (
-          <React.Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+          <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
             <ModuleDetail />
-          </React.Suspense>
+          </Suspense>
         ),
       },
       {

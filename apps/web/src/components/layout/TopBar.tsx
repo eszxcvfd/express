@@ -67,7 +67,7 @@ export const TopBar: React.FC = () => {
             >
               <DropdownMenu.Item className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded cursor-pointer outline-none">
                 <User size={16} />
-                <span>Thông tin cá nhân</span>
+                <span>{t('auth.profile', 'Thông tin cá nhân')}</span>
               </DropdownMenu.Item>
               
               <DropdownMenu.Separator className="h-[1px] bg-slate-100 my-1" />
@@ -77,7 +77,7 @@ export const TopBar: React.FC = () => {
                 className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded cursor-pointer outline-none"
               >
                 <LogOut size={16} />
-                <span>Đăng xuất</span>
+                <span>{t('auth.logout', 'Đăng xuất')}</span>
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>

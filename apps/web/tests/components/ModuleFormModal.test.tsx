@@ -12,7 +12,7 @@ describe('ModuleFormModal', () => {
 
   it('renders create title when no module is provided', () => {
     render(<ModuleFormModal isOpen={true} onClose={mockOnClose} />);
-    expect(screen.getByText('Thêm mô-đun mới')).toBeInTheDocument();
+    expect(screen.getByText('module.create_title')).toBeInTheDocument();
   });
 
   it('renders edit title when module is provided', () => {
@@ -26,7 +26,7 @@ describe('ModuleFormModal', () => {
       createdAt: new Date().toISOString(),
     };
     render(<ModuleFormModal isOpen={true} onClose={mockOnClose} module={mockModule} />);
-    expect(screen.getByText('Chỉnh sửa mô-đun')).toBeInTheDocument();
+    expect(screen.getByText('module.edit_title')).toBeInTheDocument();
   });
 
   it('populates form with module data', () => {
@@ -49,7 +49,7 @@ describe('ModuleFormModal', () => {
 
   it('calls onClose when cancel button is clicked', () => {
     render(<ModuleFormModal isOpen={true} onClose={mockOnClose} />);
-    const cancelButton = screen.getByText('Hủy');
+    const cancelButton = screen.getByText('common.cancel');
     fireEvent.click(cancelButton);
     expect(mockOnClose).toHaveBeenCalled();
   });

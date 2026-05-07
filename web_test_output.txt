@@ -1,0 +1,197 @@
+
+> @wms/web@1.0.0 test /home/trung/Documents/data/2026/schools/express/apps/web
+> vitest run
+
+
+ RUN  v1.6.1 /home/trung/Documents/data/2026/schools/express/apps/web
+
+ ✓ tests/api/client.test.ts  (2 tests) 6ms
+ ✓ tests/components/DataTable.test.tsx  (4 tests) 62ms
+stderr | tests/pages/Dashboard.test.tsx > Dashboard Page > renders metrics cards with correct labels
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/pages/ModuleList.test.tsx > ModuleList Page > renders page title and description
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+The above error occurred in the <ModuleList> component:
+
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:28:39)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:18:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/ModuleList.test.tsx > ModuleList Page > renders data from MSW mock
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+The above error occurred in the <ModuleList> component:
+
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:28:39)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:18:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/ModuleList.test.tsx > ModuleList Page > updates results when search is used
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+The above error occurred in the <ModuleList> component:
+
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:28:39)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:18:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | tests/pages/ModuleList.test.tsx > ModuleList Page > triggers export when button is clicked
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46)
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:17:20)
+    at renderWithHooks (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:360:16)
+The above error occurred in the <ModuleList> component:
+
+    at ModuleList (/home/trung/Documents/data/2026/schools/express/apps/web/src/pages/ModuleList.tsx:28:39)
+    at I18nextProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/react-i18next@14.1.3_i18next@23.16.8_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-i18next/dist/es/I18nextProvider.js:5:5)
+    at QueryClientProvider (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@tanstack+react-query@5.100.9_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at AllTheProviders (/home/trung/Documents/data/2026/schools/express/apps/web/tests/utils.tsx:18:28)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+ ❯ tests/pages/ModuleList.test.tsx  (4 tests | 4 failed) 36ms
+   ❯ tests/pages/ModuleList.test.tsx > ModuleList Page > renders page title and description
+     → useNavigate() may be used only in the context of a <Router> component.
+   ❯ tests/pages/ModuleList.test.tsx > ModuleList Page > renders data from MSW mock
+     → useNavigate() may be used only in the context of a <Router> component.
+   ❯ tests/pages/ModuleList.test.tsx > ModuleList Page > updates results when search is used
+     → useNavigate() may be used only in the context of a <Router> component.
+   ❯ tests/pages/ModuleList.test.tsx > ModuleList Page > triggers export when button is clicked
+     → useNavigate() may be used only in the context of a <Router> component.
+ ✓ tests/pages/Dashboard.test.tsx  (3 tests) 154ms
+ ✓ tests/components/ModuleFormModal.test.tsx  (4 tests) 254ms
+stderr | tests/pages/ModuleDetail.test.tsx > ModuleDetail Page > renders module details from MSW
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/components/AuditTrail.test.tsx  (3 tests) 85ms
+ ✓ tests/pages/ModuleDetail.test.tsx  (3 tests) 121ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/pages/ModuleList.test.tsx > ModuleList Page > renders page title and description
+ FAIL  tests/pages/ModuleList.test.tsx > ModuleList Page > renders data from MSW mock
+ FAIL  tests/pages/ModuleList.test.tsx > ModuleList Page > updates results when search is used
+ FAIL  tests/pages/ModuleList.test.tsx > ModuleList Page > triggers export when button is clicked
+Error: useNavigate() may be used only in the context of a <Router> component.
+ ❯ Object.invariant [as UNSAFE_invariant] ../../node_modules/.pnpm/@remix-run+router@1.23.2/node_modules/@remix-run/router/history.ts:494:11
+ ❯ useNavigateUnstable ../../node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:189:3
+ ❯ Proxy.useNavigate ../../node_modules/.pnpm/react-router@6.30.3_react@18.3.1/node_modules/react-router/lib/hooks.tsx:185:46
+ ❯ ModuleList src/pages/ModuleList.tsx:17:20
+     15| export default function ModuleList() {
+     16|   const { t } = useTranslation();
+     17|   const navigate = useNavigate();
+       |                    ^
+     18|   const [params, setParams] = useState({
+     19|     page: 1,
+ ❯ renderWithHooks ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ mountIndeterminateComponent ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:20103:13
+ ❯ beginWork ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:21626:16
+ ❯ beginWork$1 ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync ../../node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/cjs/react-dom.development.js:26505:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  4 failed | 19 passed (23)
+   Start at  16:23:42
+   Duration  2.41s (transform 422ms, setup 959ms, collect 3.72s, tests 718ms, environment 4.01s, prepare 932ms)
+
+/home/trung/Documents/data/2026/schools/express/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wms/web@1.0.0 test: `vitest run`
+Exit status 1
