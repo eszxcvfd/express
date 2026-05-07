@@ -1,0 +1,181 @@
+import { db } from '../db';
+import { users, auditEntries } from '../db/schema';
+import { eq, and, ne } from 'drizzle-orm';
+import { CreateUserRequest, UpdateUserRequest, UserRole, UserStatus } from '@wms/shared';
+import bcrypt from 'bcryptjs';
+
+import { sql } from 'drizzle-orm';
+
+export class UserService {
+  async findByUsername(username: string): Promise<any> {
+    const { users: query } = db.query;
+    return (await query.findFirst({
+      where: and(
+        eq(users.username, username),
+        ne(users.status, 'deleted')
+      )
+    })) || null;
+  }
+
+  async verifyPassword(plain: string, hash: string): Promise<boolean> {
+    return await bcrypt.compare(plain, hash);
+  }
+
+  async createUser(data: CreateUserRequest): Promise<any> {
+    // Check duplicate username
+    const existingUsername = await db.query.users.findFirst({
+      where: eq(users.username, data.username)
+    });
+    if (existingUsername) {
+      const error = new Error('Tên đăng nhập đã tồn tại');
+      (error as any).code = 'USERNAME_EXISTS';
+      throw error;
+    }
+
+    // Check duplicate employee code
+    const existingCode = await db.query.users.findFirst({
+      where: eq(users.employeeCode, data.employeeCode)
+    });
+    if (existingCode) {
+      const error = new Error('Mã nhân viên đã tồn tại');
+      (error as any).code = 'EMPLOYEE_CODE_EXISTS';
+      throw error;
+    }
+
+    const passwordHash = await bcrypt.hash(data.password, 10);
+    
+    const [newUser] = await db.insert(users).values({
+      username: data.username,
+      passwordHash,
+      fullName: data.fullName,
+      employeeCode: data.employeeCode,
+      role: data.role,
+      email: data.email,
+      status: 'active'
+    }).returning();
+
+    await db.insert(auditEntries).values({
+      recordId: newUser.id,
+      recordTable: 'users',
+      actorId: newUser.id,
+      actorName: newUser.fullName,
+      actionType: 'user_created'
+    });
+
+    return newUser;
+  }
+
+  async updateUser(id: string, data: UpdateUserRequest, actorId: string): Promise<any> {
+    const existing = await db.query.users.findFirst({ where: eq(users.id, id) });
+    if (!existing) throw new Error('Không tìm thấy người dùng');
+
+    const [updated] = await db.update(users)
+      .set({
+        ...data,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, id))
+      .returning();
+
+    const actor = await db.query.users.findFirst({ where: eq(users.id, actorId) });
+
+    await db.insert(auditEntries).values({
+      recordId: id,
+      recordTable: 'users',
+      actorId: actorId,
+      actorName: actor?.fullName || 'System',
+      actionType: 'user_updated',
+      diff: { before: existing, after: updated }
+    });
+
+    return updated;
+  }
+
+  async changeStatus(id: string, status: UserStatus, actorId: string): Promise<void> {
+    if (status === 'deleted' && id === actorId) {
+      throw new Error('Bạn không thể tự xóa tài khoản của chính mình');
+    }
+
+    const existing = await db.query.users.findFirst({ where: eq(users.id, id) });
+    if (!existing) throw new Error('Không tìm thấy người dùng');
+
+    const actionType = status === 'locked' ? 'user_locked' : 
+                      status === 'active' ? 'user_unlocked' : 
+                      status === 'inactive' ? 'user_deactivated' : 
+                      status === 'deleted' ? 'user_deleted' : 'user_updated';
+
+    await db.update(users)
+      .set({ 
+        status, 
+        updatedAt: new Date(),
+        deletedAt: status === 'deleted' ? new Date() : null
+      })
+      .where(eq(users.id, id));
+
+    const actor = await db.query.users.findFirst({ where: eq(users.id, actorId) });
+
+    await db.insert(auditEntries).values({
+      recordId: id,
+      recordTable: 'users',
+      actorId: actorId,
+      actorName: actor?.fullName || 'System',
+      actionType
+    });
+  }
+
+  async changeRole(id: string, role: UserRole, actorId: string): Promise<void> {
+    const existing = await db.query.users.findFirst({ where: eq(users.id, id) });
+    if (!existing) throw new Error('Không tìm thấy người dùng');
+
+    await db.update(users)
+      .set({ role, updatedAt: new Date() })
+      .where(eq(users.id, id));
+
+    const actor = await db.query.users.findFirst({ where: eq(users.id, actorId) });
+
+    await db.insert(auditEntries).values({
+      recordId: id,
+      recordTable: 'users',
+      actorId: actorId,
+      actorName: actor?.fullName || 'System',
+      actionType: 'role_changed',
+      diff: { before: existing.role, after: role }
+    });
+  }
+
+  async listUsers(filters: { 
+    status?: UserStatus; 
+    search?: string; 
+    limit?: number; 
+    offset?: number; 
+  }): Promise<{ users: any[]; total: number }> {
+    const { status, search, limit = 50, offset = 0 } = filters;
+    
+    let whereClause: any = ne(users.status, 'deleted');
+    if (status) {
+      whereClause = eq(users.status, status);
+    }
+
+    if (search) {
+      // Basic search logic for simplicity
+      whereClause = and(
+        whereClause,
+        sql`(${users.username} = ${search} OR ${users.fullName} = ${search} OR ${users.employeeCode} = ${search})`
+      );
+    }
+
+    const results = await db.query.users.findMany({
+      where: whereClause,
+      limit,
+      offset,
+      orderBy: [users.createdAt]
+    });
+
+    const countResult = await db.execute(sql`SELECT count(*) FROM users WHERE ${whereClause}`);
+    const total = Number(countResult.rows[0].count);
+    
+    return { users: results, total };
+  }
+}
+
+export const userService = new UserService();
