@@ -3,9 +3,9 @@
  * 
  * Run: node spike-qstash.mjs
  * 
- * RESULTS SUMMARY (run 2026-05-07):
- * ✅ TEST 1: QStash publish → HTTP 201 (message delivered immediately, not queued)
- *    messageId: msg_7YoJxFpwkEy5zBp1ysedmZaz9YqsHhb1uo6tteFXurcN215Uj31fD
+ * RESULTS SUMMARY (run 2026-05-07, re-verified after Redis instance replacement):
+ * ✅ TEST 1: QStash publish → HTTP 201
+ *    messageId: msg_26hZCxZCuWyyTWPmSVBrNC1RACFpbeSQciJvGqzCfm96reQx9pe9TbcXERrmyQB
  *    DLQ: empty → no delivery failure
  *    Conclusion: QStash token valid, publish API working, EU-Central endpoint reachable
  *
@@ -13,15 +13,18 @@
  *    HMAC-SHA256(body, QSTASH_CURRENT_SIGNING_KEY) with base64url encoding → verified
  *    Webhook consumer implementation pattern confirmed
  *
- * ❌ TEST 3: Upstash Redis DNS failure
- *    Host: suitable-molly-80010.upstash.io → NXDOMAIN
- *    Root cause: Redis instance in .env may have been deleted or URL is incorrect
- *    Action: Create new Upstash Redis instance and update UPSTASH_REDIS_REST_URL
- *    Impact: Redis-dependent features (JWT blocklist, rate limiting) BLOCKED until fixed
+ * ✅ TEST 3: QStash DLQ health check
+ *    DLQ empty — no failed deliveries
+ *
+ * ✅ TEST 4: Upstash Redis connectivity
+ *    Host: star-skink-117029.upstash.io → PONG {"result":"PONG"}
+ *    Root cause of prior failure: old instance (suitable-molly-80010) was deleted
+ *    Fix applied: .env updated to star-skink-117029.upstash.io instance
  *
  * ARCHITECTURE VERDICT:
  * - QStash EDA: ✅ FEASIBLE — token works, publish confirmed, signature algorithm confirmed
- * - Redis: ⚠️  BLOCKED — credentials invalid, needs new instance
+ * - Redis: ✅ LIVE — star-skink-117029.upstash.io responding, credentials valid
+ * - express-dd7 UNBLOCKED (all 4/4 tests pass)
  */
 
 import { createHmac } from 'crypto'
