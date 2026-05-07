@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
+import ModuleList from '../pages/ModuleList'
 import Dashboard from '../pages/Dashboard'
 import ModuleNotAvailable from '../pages/ModuleNotAvailable'
 import LoginPage from '../pages/LoginPage'
@@ -29,8 +30,12 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
         element: <Dashboard />,
       },
       {
+        path: 'modules',
+        element: <ModuleList />,
+      },
+      {
         path: 'modules/:slug',
-        element: <ModuleNotAvailable />, // Fallback for all modules in this phase
+        element: <ModuleNotAvailable />, // Fallback for all other modules in this phase
       },
       {
         path: 'settings',

@@ -2,6 +2,7 @@ import React from 'react'
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
+import { Toaster } from '../ui/Toaster'
 
 export const AppShell: React.FC = () => {
   return (
@@ -12,7 +13,7 @@ export const AppShell: React.FC = () => {
         <main className="flex-1 overflow-y-auto p-6">
           <Outlet />
         </main>
-      </div>
+      <Toaster />
     </div>
   )
 }

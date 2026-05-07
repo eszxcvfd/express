@@ -12,7 +12,6 @@ export const ModuleSchema = z.object({
 
 export const CreateModuleSchema = ModuleSchema.omit({ 
   id: true, 
-  enabled: true, 
   createdAt: true 
 })
 

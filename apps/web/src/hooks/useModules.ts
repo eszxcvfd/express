@@ -10,7 +10,7 @@ export const useModules = () => {
   return useQuery({
     queryKey: ['modules'],
     queryFn: async () => {
-      const { data } = await apiClient.get('/modules')
+      const { data } = await apiClient.get('/api/v1/modules')
       return ModulesResponseSchema.parse(data)
     },
     select: (data) => [...data].sort((a, b) => a.navOrder - b.navOrder),
