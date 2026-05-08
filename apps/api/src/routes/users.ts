@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { userService } from '../services/user.service';
 import { requirePermission } from '../middleware/rbac';
 import { redis } from '../lib/redis';
-import { CreateUserSchema, UpdateUserSchema, ChangeStatusSchema, ChangePasswordSchema } from '@wms/shared';
+import { CreateUserSchema, UpdateUserSchema, ChangeStatusSchema, ChangePasswordSchema, ChangeRoleSchema } from '@wms/shared';
 import { z } from 'zod';
 import { Env } from '../index';
 
@@ -112,6 +112,29 @@ router.patch('/:id/status', requirePermission('users:status'), async (c) => {
     }
 
     return c.json({ ok: true, message: 'Cập nhật trạng thái thành công' });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      return c.json({ ok: false, error: { code: 'VALIDATION_ERROR', message: 'Dữ liệu không hợp lệ', fields: error.flatten().fieldErrors } }, 422);
+    }
+    return c.json({ ok: false, error: { code: 'BAD_REQUEST', message: error.message } }, 400);
+  }
+});
+
+// PATCH /api/v1/users/:id/role - Change user role
+router.patch('/:id/role', requirePermission('users:role'), async (c) => {
+  const id = c.req.param('id');
+  const user = c.get('user');
+
+  try {
+    const body = await c.req.json();
+    const { role } = ChangeRoleSchema.parse(body);
+
+    await userService.changeRole(id, role, user.id);
+    
+    // Invalidate session to force re-login with new role
+    await redis.del(`session:active:${id}`);
+
+    return c.json({ ok: true, message: 'Cập nhật vai trò thành công' });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
       return c.json({ ok: false, error: { code: 'VALIDATION_ERROR', message: 'Dữ liệu không hợp lệ', fields: error.flatten().fieldErrors } }, 422);

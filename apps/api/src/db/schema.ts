@@ -47,3 +47,17 @@ export const qstashEvents = pgTable('qstash_events', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   processedAt: timestamp('processed_at', { withTimezone: true }),
 })
+
+export const users = pgTable('users', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  username: varchar('username', { length: 64 }).unique().notNull(),
+  passwordHash: varchar('password_hash', { length: 256 }).notNull(),
+  fullName: varchar('full_name', { length: 256 }).notNull(),
+  employeeCode: varchar('employee_code', { length: 32 }).unique().notNull(),
+  email: varchar('email', { length: 256 }),
+  role: varchar('role', { length: 64 }).notNull(),
+  status: varchar('status', { length: 16 }).default('active').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+})

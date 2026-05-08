@@ -12,9 +12,6 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
   hr_manager: [
     'users:view',
     'users:create',
-    'users:update',
-    'users:status',
-    'users:role',
     'audit:view',
   ],
   warehouse_director: [

@@ -5,14 +5,10 @@ const ModuleList = lazy(() => import('../pages/ModuleList'))
 const ModuleDetail = lazy(() => import('../pages/ModuleDetail'))
 const Dashboard = lazy(() => import('../pages/Dashboard'))
 const ModuleNotAvailable = lazy(() => import('../pages/ModuleNotAvailable'))
+const UserManagement = lazy(() => import('../pages/UserManagementPage'))
+const AuditLog = lazy(() => import('../pages/AuditLogPage'))
 import LoginPage from '../pages/LoginPage'
-
-/**
- * FR-015: Data-driven router.
- * We do not hardcode the 15 module slugs.
- * Instead, we use a catch-all route /modules/:slug which will eventually load the module component.
- * If a module slug is not recognized by the specific routes we build later, it falls back to ModuleNotAvailable.
- */
+import PrivateRoute from '../components/PrivateRoute'
 
 export const router: ReturnType<typeof createBrowserRouter> = createBrowserRouter([
   {
@@ -21,7 +17,11 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
   },
   {
     path: '/',
-    element: <AppShell />,
+    element: (
+      <PrivateRoute>
+        <AppShell />
+      </PrivateRoute>
+    ),
     children: [
       {
         index: true,
@@ -52,6 +52,26 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
         ),
       },
       {
+        path: 'users',
+        element: (
+          <PrivateRoute requiredRoles={['system_administrator']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <UserManagement />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: 'audit-logs',
+        element: (
+          <PrivateRoute requiredRoles={['system_administrator', 'hr_manager', 'warehouse_director']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <AuditLog />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
         path: 'settings',
         element: <ModuleNotAvailable />, // Placeholder for settings
       },
@@ -62,3 +82,4 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
     ],
   },
 ])
+

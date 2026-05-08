@@ -45,8 +45,10 @@ export default function ModuleList() {
   };
 
   const handleDeleteConfirm = () => {
-    if (!deleteTarget) return;
-    deleteModule.mutate(deleteTarget.slug, {
+    const slug = deleteTarget?.slug;
+    if (typeof slug !== 'string') return;
+
+    deleteModule.mutate(slug, {
       onSettled: () => setDeleteTarget(null),
     });
   };

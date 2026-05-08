@@ -236,7 +236,7 @@ f. Run `rtk gain` only when the user asks to inspect token savings.
 
 ---
 
-## Code Review Graph MCP
+## Code Review Graph CLI
 
 ## Description
 
@@ -252,116 +252,74 @@ Use Code Review Graph for:
 
 - Understanding repository architecture.
 - Finding relevant modules before editing.
-- Tracing callers and callees.
-- Finding dependencies between files.
 - Reviewing changed files and affected code paths.
 - Understanding service/module boundaries.
 - Checking whether a change affects API contracts, tests, database access, UI, or shared packages.
-- Planning implementation in a large codebase.
-- Reviewing pull-request-like diffs.
-- Avoiding random full-repo scanning.
 - Identifying ownership and impact area.
-- Finding related tests.
+- Reviewing current git diff.
 
 Use Code Review Graph especially for tasks like:
 
-- “Find where this feature is implemented.”
-- “Where should this new API/module/component go?”
-- “Review this change.”
-- “What files are affected by this function?”
-- “What tests should be updated?”
 - “Explain this repo architecture.”
-- “Plan implementation for this feature.”
-- “Check if this change breaks dependencies.”
-- “Find all callers of this function.”
-- “Find related modules for this domain.”
 - “Review current git diff.”
-- “Check whether this refactor is safe.”
+- “Check if this change breaks dependencies.”
+- “Detect impact radius of changes.”
 
 ### How to Use
 
-Prefer Code Review Graph MCP tools before broad manual exploration:
+Use `code-review-graph` CLI commands for all operations:
 
-```text
-Use Code Review Graph to inspect project architecture.
-Use Code Review Graph to find relevant files, symbols, modules, callers, and callees.
-Use Code Review Graph to review affected dependency edges before editing.
-Use Code Review Graph to identify tests related to changed code.
-Use Code Review Graph before scanning the whole repository manually.
+```bash
+code-review-graph build          # Full graph build (re-parse all files)
+code-review-graph update         # Incremental update (only changed files)
+code-review-graph status         # Show graph statistics and status
+code-review-graph detect-changes # Analyze change impact and risk
+code-review-graph wiki           # Generate markdown wiki from communities
+code-review-graph visualize      # Generate interactive HTML visualization
 ```
 
 Example agent behavior:
 
-```text
-Before editing a feature, use Code Review Graph to find related modules and dependency edges.
-Before changing a function, use Code Review Graph to inspect callers and callees.
-Before reviewing a diff, use Code Review Graph to inspect affected files and related tests.
-Before planning implementation, use Code Review Graph to identify boundaries and ownership.
-```
+- Before editing, run `code-review-graph update` to ensure the graph reflects current state.
+- Before reviewing a diff, use `code-review-graph detect-changes --base <ref>`.
+- Use `code-review-graph status` to check graph health.
 
 Avoid:
-
-- Reading the whole repository manually.
-- Guessing file locations from names only.
-- Editing files without checking callers/callees.
-- Reviewing only changed files while ignoring dependent modules.
-- Running broad grep/search when graph context is more precise.
-- Changing shared contracts without checking dependents.
+- Relying on stale graphs (run `update` if files changed).
+- Scanning the whole repository manually when `detect-changes` can pinpoint impact.
 
 ### Project Build Requirement
 
-Build or refresh the graph for each project when needed:
+**MANDATORY: ALWAYS build or refresh the graph using the CLI command.** 
 
 ```bash
 code-review-graph build
 ```
 
 Run this:
-
 - After cloning a project.
 - After switching to a large branch.
 - After pulling or merging large changes.
 - After adding/removing many files.
-- After changing architecture/module boundaries.
 - Before large implementation or review tasks.
-- When graph results appear stale.
-
-Do not rebuild after every tiny edit unless the graph appears stale.
 
 ### Workflow
 
 **Before editing:**
 
-1. Use Code Review Graph to identify relevant modules, files, symbols, and dependencies.
-2. Check callers/callees for functions or classes that may be affected.
-3. Identify related tests before implementation.
-4. Plan changes based on graph context, not guesswork.
-5. Respect existing module boundaries.
-
-**During implementation:**
-
-1. Keep edits within the correct module boundaries.
-2. Update related tests and contracts discovered from the graph.
-3. Re-check dependency edges if changing shared code, API contracts, database models, or core utilities.
-4. Avoid broad unrelated edits.
+1. Run `code-review-graph update` to ensure graph is current.
+2. Run `code-review-graph detect-changes` (if changes exist) to identify affected areas.
+3. Use the generated wiki (`.code-review-graph/wiki/`) or visualization if needed for deep understanding.
 
 **During review:**
 
-1. Use Code Review Graph to inspect the current diff.
-2. Review changed files plus affected callers/callees.
-3. Check whether tests cover affected code paths.
-4. Look for broken boundaries, missing tests, API mismatches, and hidden dependency risks.
+1. Use `code-review-graph detect-changes --base <ref>` to inspect impact and risk.
+2. Check whether tests cover the hotspots reported by the CLI.
 
 **Before finishing:**
 
-1. Summarize changed files.
-2. Summarize affected modules.
-3. Summarize tests/verification.
-4. Mention remaining risks.
+1. Run `code-review-graph update` then `code-review-graph status` to verify graph consistency.
 
-### Rule
-
-If the task requires understanding structure, dependencies, callers, callees, or impact area, use Code Review Graph first.
 
 ---
 
@@ -906,46 +864,6 @@ git push                # Push to remote
 ```
 
 <!-- end-bv-agent-instructions -->
-
-<!-- code-review-graph MCP tools -->
-
-## MCP Tools: code-review-graph
-
-**IMPORTANT: This project has a knowledge graph. ALWAYS use the
-code-review-graph MCP tools BEFORE using Grep/Glob/Read to explore
-the codebase.** The graph is faster, cheaper (fewer tokens), and gives
-you structural context (callers, dependents, test coverage) that file
-scanning cannot.
-
-### When to use graph tools FIRST
-
-- **Exploring code**: `semantic_search_nodes` or `query_graph` instead of Grep
-- **Understanding impact**: `get_impact_radius` instead of manually tracing imports
-- **Code review**: `detect_changes` + `get_review_context` instead of reading entire files
-- **Finding relationships**: `query_graph` with callers_of/callees_of/imports_of/tests_for
-- **Architecture questions**: `get_architecture_overview` + `list_communities`
-
-Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
-
-### Key Tools
-
-| Tool                        | Use when                                               |
-| --------------------------- | ------------------------------------------------------ |
-| `detect_changes`            | Reviewing code changes — gives risk-scored analysis    |
-| `get_review_context`        | Need source snippets for review — token-efficient      |
-| `get_impact_radius`         | Understanding blast radius of a change                 |
-| `get_affected_flows`        | Finding which execution paths are impacted             |
-| `query_graph`               | Tracing callers, callees, imports, tests, dependencies |
-| `semantic_search_nodes`     | Finding functions/classes by name or keyword           |
-| `get_architecture_overview` | Understanding high-level codebase structure            |
-| `refactor_tool`             | Planning renames, finding dead code                    |
-
-### Workflow
-
-1. The graph auto-updates on file changes (via hooks).
-2. Use `detect_changes` for code review.
-3. Use `get_affected_flows` to understand impact.
-4. Use `query_graph` pattern="tests_for" to check coverage.
 
 ---
 

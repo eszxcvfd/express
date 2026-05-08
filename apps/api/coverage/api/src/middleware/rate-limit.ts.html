@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">47.05% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/26</span>
+                <span class='fraction'>16/34</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">14.28% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>1/7</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>1/1</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">47.05% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/26</span>
+                <span class='fraction'>16/34</span>
             </div>
         
             
@@ -89,7 +89,37 @@
 <a name='L24'></a><a href='#L24'>24</a>
 <a name='L25'></a><a href='#L25'>25</a>
 <a name='L26'></a><a href='#L26'>26</a>
-<a name='L27'></a><a href='#L27'>27</a></td><td class="line-coverage quiet"><span class="cline-any cline-no">&nbsp;</span>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">54x</span>
+<span class="cline-any cline-yes">54x</span>
+<span class="cline-any cline-yes">54x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">54x</span>
+<span class="cline-any cline-yes">54x</span>
+<span class="cline-any cline-yes">54x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -101,42 +131,36 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js"><span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >import { Context, Next } from 'hono'</span></span></span>
-<span class="cstat-no" title="statement not covered" >import { redis } from '../lib/redis'</span>
-<span class="cstat-no" title="statement not covered" >import { Ratelimit } from '@upstash/ratelimit'</span>
-<span class="cstat-no" title="statement not covered" ></span>
-<span class="cstat-no" title="statement not covered" >const ratelimit = new Ratelimit({</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Context, Next } from 'hono'
+import { redis } from '../lib/redis'
+import { Ratelimit } from '@upstash/ratelimit'
+&nbsp;
+const isMock = !process.env.UPSTASH_REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_URL.includes('dummy')
+const isTest = process.env.NODE_ENV === 'test'
+&nbsp;
+const ratelimit = (<span class="branch-0 cbranch-no" title="branch not covered" >isMock || isTest) ? <span class="branch-0 cbranch-no" title="branch not covered" >n</span>ull : new Ratelimit({</span>
 <span class="cstat-no" title="statement not covered" >  redis: redis,</span>
 <span class="cstat-no" title="statement not covered" >  limiter: Ratelimit.slidingWindow(60, '1 m'),</span>
 <span class="cstat-no" title="statement not covered" >  analytics: true,</span>
 <span class="cstat-no" title="statement not covered" >  prefix: 'ratelimit',</span>
 <span class="cstat-no" title="statement not covered" >})</span>
-<span class="cstat-no" title="statement not covered" ></span>
-<span class="cstat-no" title="statement not covered" >export const rateLimitMiddleware = async (c: Context, next: Next) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  const ip = c.req.header('x-forwarded-for') || '127.0.0.1'</span>
+&nbsp;
+export const rateLimitMiddleware = async (c: Context, next: Next) =&gt; {
+  if (<span class="branch-0 cbranch-no" title="branch not covered" >isMock || <span class="branch-0 cbranch-no" title="branch not covered" >isTest || !</span>ratelimit) {</span>
+    return await next()
+<span class="branch-0 cbranch-no" title="branch not covered" >  }</span>
 <span class="cstat-no" title="statement not covered" >  </span>
-<span class="cstat-no" title="statement not covered" >  const { success, limit, reset, remaining } = await ratelimit.limit(ip)</span>
+<span class="cstat-no" title="statement not covered" >  const ip = c.req.header('x-forwarded-for') || '127.0.0.1'</span>
+&nbsp;
+  
+  const { success, limit, reset, remaining } = await ratelimit.limit(ip<span class="branch-0 cbranch-no" title="branch not covered" >)</span>
 <span class="cstat-no" title="statement not covered" >  </span>
 <span class="cstat-no" title="statement not covered" >  c.header('X-RateLimit-Limit', limit.toString())</span>
 <span class="cstat-no" title="statement not covered" >  c.header('X-RateLimit-Remaining', remaining.toString())</span>
 <span class="cstat-no" title="statement not covered" >  c.header('X-RateLimit-Reset', reset.toString())</span>
 <span class="cstat-no" title="statement not covered" ></span>
 <span class="cstat-no" title="statement not covered" >  if (!success) {</span>
-<span class="cstat-no" title="statement not covered" >    return c.json({ ok: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Too many requests' } }, 429)</span>
+<span class="cstat-no" title="statement not covered" >    return c.json({ ok: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Quá nhiều yêu cầu' } }, 429)</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
 <span class="cstat-no" title="statement not covered" >  </span>
 <span class="cstat-no" title="statement not covered" >  await next()</span>
@@ -148,7 +172,7 @@
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-05-07T09:42:18.167Z
+                at 2026-05-08T03:39:54.551Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

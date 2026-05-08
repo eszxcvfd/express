@@ -87,11 +87,15 @@ const NotificationIcon: React.FC<{ severity: string }> = ({ severity }) => {
   switch (severity) {
     case 'success':
       return <CheckCircle className="text-green-500 shrink-0" size={18} />
+      break;
     case 'warning':
       return <AlertTriangle className="text-amber-500 shrink-0" size={18} />
+      break;
     case 'error':
       return <XCircle className="text-red-500 shrink-0" size={18} />
+      break;
     default:
       return <Info className="text-blue-500 shrink-0" size={18} />
+      break;
   }
 }

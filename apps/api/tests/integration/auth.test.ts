@@ -1,12 +1,21 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 import app from '../../src/index'
-import { signAccessToken } from '../../src/lib/jwt'
+import { signAccessToken, isBlocklisted } from '../../src/lib/jwt'
 import { redis } from '../../src/lib/redis'
+
+vi.mock('../../src/lib/jwt', async () => {
+  const actual = await vi.importActual('../../src/lib/jwt')
+  return {
+    ...actual as any,
+    isBlocklisted: vi.fn().mockResolvedValue(false),
+  }
+})
 
 vi.mock('../../src/lib/redis', () => ({
   redis: {
     get: vi.fn(),
     set: vi.fn(),
+    del: vi.fn(),
   }
 }))
 
@@ -28,25 +37,46 @@ vi.mock('../../src/services/notification.service', () => ({
   }
 }))
 
+// Mock auditService to avoid deep db mock complexity for inserts
+vi.mock('../../src/services/audit.service', () => ({
+  auditService: {
+    createAuditEntry: vi.fn().mockResolvedValue([{ id: 'audit-1' }]),
+  }
+}))
+
+// Mock db for auth middleware check
+vi.mock('../../src/db', () => ({
+  db: {
+    select: vi.fn().mockReturnThis(),
+    from: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockResolvedValue([{ status: 'active' }]),
+    insert: vi.fn().mockReturnThis(),
+    values: vi.fn().mockReturnThis(),
+    returning: vi.fn().mockResolvedValue([{ id: 'new-id' }]),
+  },
+}));
+
 describe('Auth Integration', () => {
-  let bearerToken: string
+  let mockBearerToken: string
   const userId = 'user-123'
   const userName = 'Test User'
 
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(redis.get).mockResolvedValue(null)
+    vi.mocked(redis.get).mockResolvedValue('1')
+    vi.mocked(isBlocklisted).mockResolvedValue(false)
   })
 
   beforeAll(async () => {
-    bearerToken = await signAccessToken(userId, userName)
+    mockBearerToken = await signAccessToken(userId, userName)
   })
 
   it('should logout successfully and block further requests', async () => {
     // 1. Initial request works
     const res1 = await app.request('/api/v1/notifications', {
       headers: {
-        Authorization: `Bearer ${bearerToken}`
+        Authorization: `Bearer ${mockBearerToken}`
       }
     })
     expect(res1.status).toBe(200)
@@ -55,21 +85,20 @@ describe('Auth Integration', () => {
     const logoutRes = await app.request('/api/v1/auth/logout', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${bearerToken}`
+        Authorization: `Bearer ${mockBearerToken}`
       }
     })
     expect(logoutRes.status).toBe(200)
     const logoutData = await logoutRes.json()
     expect(logoutData.ok).toBe(true)
 
-    // Mock redis.get to return '1' for the subsequent request to simulate blocklisting
-    const { redis } = await import('../../src/lib/redis')
-    ;(redis.get as any).mockResolvedValue('1')
+    // Mock redis.get to return null for the subsequent request to simulate inactive session
+    vi.mocked(redis.get).mockResolvedValue(null)
 
     // 3. Subsequent request fails
     const res2 = await app.request('/api/v1/notifications', {
       headers: {
-        Authorization: `Bearer ${bearerToken}`
+        Authorization: `Bearer ${mockBearerToken}`
       }
     })
     expect(res2.status).toBe(401)

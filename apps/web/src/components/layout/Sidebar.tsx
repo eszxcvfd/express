@@ -37,60 +37,88 @@ const iconMap: Record<string, React.ElementType> = {
   'customers': Users,
 }
 
+import { useAuthStore } from '../../stores/auth.store'
+
 export const Sidebar: React.FC = () => {
   const { data: modules, isLoading } = useModules()
   const { sidebarOpen, toggleSidebar } = useUIStore()
+  const user = useAuthStore((state) => state.user)
   const { t } = useTranslation()
 
-  console.log('[Sidebar] State:', { sidebarOpen, modulesCount: modules?.length, isLoading })
+    const canViewUsers = user?.role && ['system_administrator', 'hr_manager'].includes(user.role)
+    const canViewAudit = user?.role && ['system_administrator', 'hr_manager', 'warehouse_director'].includes(user.role)
 
-  return (
-    <aside 
-      className={cn(
-        "flex flex-col bg-slate-900 text-slate-300 transition-all duration-300 ease-in-out border-r border-slate-800",
-        sidebarOpen ? "w-64" : "w-20"
-      )}
-    >
-      <div className="flex items-center justify-between p-4 h-16 border-b border-slate-800">
-        {sidebarOpen && (
-          <span className="text-xl font-bold text-white truncate">SPX Express</span>
-        )}
-        <button 
-          onClick={toggleSidebar}
-          aria-label={sidebarOpen ? 'Thu gọn menu' : 'Mở rộng menu'}
-          aria-expanded={sidebarOpen}
-          className="p-2 rounded-md hover:bg-slate-800 transition-colors ml-auto"
-        >
-          {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
-        </button>
-      </div>
+        return (
+          <aside 
+            className={cn(
+              "flex flex-col bg-slate-900 text-slate-300 transition-all duration-300 ease-in-out border-r border-slate-800",
+              sidebarOpen ? "w-64" : "w-20"
+            )}
+          >
+            <div className="flex items-center justify-between p-4 h-16 border-b border-slate-800">
+              {sidebarOpen && (
+                <span className="text-xl font-bold text-white truncate">SPX Express</span>
+              )}
+              <button 
+                onClick={toggleSidebar}
+                aria-label={sidebarOpen ? 'Thu gọn menu' : 'Mở rộng menu'}
+                aria-expanded={sidebarOpen}
+                className="p-2 rounded-md hover:bg-slate-800 transition-colors ml-auto"
+              >
+                {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+              </button>
+            </div>
 
-      <nav aria-label="Menu điều hướng" className="flex-1 overflow-y-auto py-4 space-y-1 px-3">
-        <NavItem 
-          to="/dashboard" 
-          icon={LayoutDashboard} 
-          label={t('nav.dashboard')} 
-          collapsed={!sidebarOpen} 
-        />
-        
-        {isLoading ? (
-          <div className="py-4 flex justify-center">
-            <div className="w-5 h-5 border-2 border-slate-600 border-t-white rounded-full animate-spin" />
-          </div>
-        ) : (
-          modules?.map((module) => (
-            <NavItem 
-              key={module.id}
-              to={module.routePath}
-              icon={iconMap[module.slug] || HelpCircle}
-              label={module.displayNameVi}
-              collapsed={!sidebarOpen}
-              disabled={!module.enabled}
-              comingSoon={!module.enabled}
-            />
-          ))
-        )}
-      </nav>
+            <nav aria-label="Menu điều hướng" className="flex-1 overflow-y-auto py-4 space-y-1 px-3">
+              <NavItem 
+                to="/dashboard" 
+                icon={LayoutDashboard} 
+                label={t('nav.dashboard')} 
+                collapsed={!sidebarOpen} 
+              />
+              
+              {isLoading ? (
+                <div className="py-4 flex justify-center">
+                  <div className="w-5 h-5 border-2 border-slate-600 border-t-white rounded-full animate-spin" />
+                </div>
+              ) : (
+                modules?.map((module) => (
+                  <NavItem 
+                    key={module.id}
+                    to={module.routePath}
+                    icon={iconMap[module.slug] || HelpCircle}
+                    label={module.displayNameVi}
+                    collapsed={!sidebarOpen}
+                    disabled={!module.enabled}
+                    comingSoon={!module.enabled}
+                  />
+                ))
+              )}
+
+              {(canViewUsers || canViewAudit) && (
+                <div className="pt-4 mt-4 border-t border-slate-800 space-y-1">
+                  <div className={cn("px-3 mb-2 text-[10px] uppercase font-bold tracking-wider text-slate-500", !sidebarOpen && "sr-only")}>
+                    Quản trị hệ thống
+                  </div>
+                  {canViewUsers && (
+                    <NavItem 
+                      to="/users" 
+                      icon={Users} 
+                      label="Người dùng" 
+                      collapsed={!sidebarOpen} 
+                    />
+                  )}
+                  {canViewAudit && (
+                    <NavItem 
+                      to="/audit-logs" 
+                      icon={History} 
+                      label="Nhật ký" 
+                      collapsed={!sidebarOpen} 
+                    />
+                  )}
+                </div>
+              )}
+            </nav>
 
       <div className="p-4 border-t border-slate-800">
         <NavItem 

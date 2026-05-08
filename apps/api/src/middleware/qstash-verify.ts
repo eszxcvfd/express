@@ -17,7 +17,7 @@ export const qstashVerifyMiddleware = async (c: Context, next: Next) => {
   const signature = c.req.header('Upstash-Signature')
   
   if (!signature) {
-    return c.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Missing QStash signature' } }, 401)
+    return c.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Thiếu chữ ký QStash' } }, 401)
   }
   
   const body = await c.req.raw.clone().text()
@@ -38,6 +38,6 @@ export const qstashVerifyMiddleware = async (c: Context, next: Next) => {
     
     await next()
   } catch (err) {
-    return c.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Invalid QStash signature' } }, 401)
+    return c.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Chữ ký QStash không hợp lệ' } }, 401)
   }
 }

@@ -46,11 +46,11 @@ export const TopBar: React.FC = () => {
           <DropdownMenu.Trigger asChild>
             <button className="flex items-center gap-3 p-1.5 rounded-full hover:bg-slate-100 transition-all outline-none group">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700 font-bold">
-                {user?.name?.charAt(0).toUpperCase() || 'U'}
+                {user?.fullName?.charAt(0).toUpperCase() || 'U'}
               </div>
               <div className="hidden sm:block text-left">
                 <p className="text-sm font-semibold text-slate-900 leading-none">
-                  {user?.name}
+                  {user?.fullName}
                 </p>
                 <p className="text-[10px] text-slate-500 mt-1">
                   Administrator

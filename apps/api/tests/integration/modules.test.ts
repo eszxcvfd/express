@@ -74,6 +74,7 @@ describe('Modules API Integration', () => {
         displayNameVi: 'Test',
         navOrder: 1,
         routePath: '/test',
+        enabled: true,
       }
       const mockNew = { ...input, id: 'id', enabled: true, createdAt: new Date().toISOString() }
       ;(moduleService.createModule as any).mockResolvedValue(mockNew)
@@ -96,6 +97,7 @@ describe('Modules API Integration', () => {
         displayNameVi: 'Dup',
         navOrder: 1,
         routePath: '/dup',
+        enabled: true,
       }
       const error = new Error('Mã mô-đun đã tồn tại')
       ;(error as any).code = 'SLUG_EXISTS'

@@ -9,22 +9,35 @@ import fs from 'fs'
 const databaseUrl = process.env.DATABASE_URL
 const isDummy = !databaseUrl || databaseUrl.includes('dummy')
 const isTest = process.env.NODE_ENV === 'test'
-
-console.log('[DB] Config:', { isDummy, isTest, url: databaseUrl?.substring(0, 20) })
-
 const dataDir = path.resolve(process.cwd(), '.pglite-data')
-if (isDummy && !isTest && !fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true })
+
+let _db: any = null
+let client: PGlite | null = null
+
+if (isDummy && isTest) {
+  client = new PGlite()
+  _db = drizzlePglite(client, { schema })
+} else if (!isDummy) {
+  _db = drizzleNeon(neon(databaseUrl!), { schema })
 }
 
-const client = isDummy ? new PGlite(isTest ? undefined : dataDir) : null
-
-export const db = isDummy 
-  ? drizzlePglite(client!, { schema }) 
-  : drizzleNeon(neon(databaseUrl!), { schema })
+export const db = new Proxy({} as any, {
+  get(target, prop) {
+    if (!_db) {
+      throw new Error('Database not initialized. Ensure bootstrap() is called and awaited.')
+    }
+    return _db[prop]
+  }
+})
 
 export async function bootstrap() {
-  if (!isDummy || !client) return
+  if (isDummy && !isTest) {
+    await fs.promises.mkdir(dataDir, { recursive: true })
+    client = new PGlite(dataDir)
+    _db = drizzlePglite(client, { schema })
+  }
+  
+  if (!client) return
 
   console.log('Bootstrapping PGlite schema...')
   await client.exec(`
@@ -75,10 +88,24 @@ export async function bootstrap() {
       badge_color VARCHAR(32) NOT NULL,
       badge_text_color VARCHAR(32) NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS users (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      username VARCHAR(64) UNIQUE NOT NULL,
+      password_hash VARCHAR(256) NOT NULL,
+      full_name VARCHAR(256) NOT NULL,
+      employee_code VARCHAR(32) UNIQUE NOT NULL,
+      email VARCHAR(256),
+      role VARCHAR(64) NOT NULL,
+      status VARCHAR(16) DEFAULT 'active' NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
+      deleted_at TIMESTAMP WITH TIME ZONE
+    );
   `)
   
   const statusCount = await client.query('SELECT COUNT(*) FROM document_statuses')
-  if (parseInt((statusCount.rows[0] as any).count) === 0) {
+  if (parseInt((statusCount.rows[0] as any).count, 10) === 0) {
     await client.exec(`
       INSERT INTO document_statuses (code, label_vi, badge_color, badge_text_color) VALUES
       ('ACTIVE', 'Đang hoạt động', '#dcfce7', '#166534'),

@@ -51,11 +51,19 @@ Tests use `NODE_ENV=test` → in-memory PGlite, mock Redis.
 
 ## Default Seed Account
 
-After running `pnpm --filter @wms/api db:seed`:
+To create a system administrator account, run:
+
+```bash
+pnpm --filter @wms/api run seed:admin
+```
+
+This will create an account using the credentials defined in your `.env` (or `.env.example` defaults):
 
 | Field | Value |
 |-------|-------|
 | username | `admin` |
-| password | `Admin@123` |
+| password | `admin123` |
 | role | `system_administrator` |
-| employee_code | `EMP-001` |
+| employee_code | `ADMIN001` |
+| status | `active` |
+

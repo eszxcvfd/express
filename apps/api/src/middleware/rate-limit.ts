@@ -27,7 +27,7 @@ export const rateLimitMiddleware = async (c: Context, next: Next) => {
   c.header('X-RateLimit-Reset', reset.toString())
 
   if (!success) {
-    return c.json({ ok: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Too many requests' } }, 429)
+    return c.json({ ok: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Quá nhiều yêu cầu' } }, 429)
   }
   
   await next()

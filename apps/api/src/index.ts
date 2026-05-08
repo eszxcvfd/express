@@ -80,7 +80,7 @@ app.route('/api/v1/media', mediaRouter)
 app.route('/api/v1/users', usersRouter)
 
 app.all('*', (c) => {
-  return c.json({ ok: false, message: 'Not Found' }, 404)
+  return c.json({ ok: false, message: 'Không tìm thấy' }, 404)
 })
 
 export default app

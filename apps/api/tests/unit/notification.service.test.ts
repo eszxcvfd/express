@@ -34,12 +34,27 @@ describe('NotificationService', () => {
       const mockItems = [{ id: '1', message: 'test' }]
       const mockCount = [{ value: 1 }]
       
-      ;(db.select as any).mockReturnValue({
+      const mockChain = {
         from: vi.fn().mockReturnThis(),
-        where: vi.fn().mockResolvedValue(mockCount),
-      })
+        where: vi.fn().mockReturnThis(),
+        orderBy: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        offset: vi.fn().mockImplementation((val) => {
+          if (val === 0) return Promise.resolve(mockItems)
+          return Promise.resolve(mockCount)
+        }),
+        // Handle cases where .where() is the last call (for count query)
+        then: vi.fn().mockImplementation(function(onFulfilled) {
+          return Promise.resolve(mockCount).then(onFulfilled)
+        })
+      }
       
-      ;(db.query.notifications.findMany as any).mockResolvedValue(mockItems)
+      ;(db.select as any).mockReturnValue(mockChain)
+      
+      const query = db.query?.notifications
+      if (query) {
+        ;(query.findMany as any).mockResolvedValue(mockItems)
+      }
 
       const result = await service.listNotifications('user-1')
 

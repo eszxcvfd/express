@@ -20,6 +20,7 @@ vi.mock('../../src/services/user.service', () => ({
     findById: vi.fn(),
     updateUser: vi.fn(),
     changeStatus: vi.fn(),
+    changeRole: vi.fn(),
   },
 }));
 
@@ -160,6 +161,58 @@ describe('Users Route Integration', () => {
       expect(res.status).toBe(400);
       const body = await res.json();
       expect(body.error.message).toContain('không thể tự');
+    });
+  });
+
+  describe('PATCH /api/v1/users/:id/role', () => {
+    it('should allow system_administrator to change user role and invalidate session', async () => {
+      vi.mocked(verifyToken).mockResolvedValue(adminPayload as any);
+      vi.mocked(redis.get).mockResolvedValue('1');
+      vi.mocked(userService.changeRole).mockResolvedValue(undefined);
+
+      const targetUserId = 'user-to-promote';
+      const res = await app.request(`/api/v1/users/${targetUserId}/role`, {
+        method: 'PATCH',
+        headers: { 
+          Authorization: `Bearer ${mockToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ role: 'hr_manager' }),
+      });
+
+      expect(res.status).toBe(200);
+      expect(userService.changeRole).toHaveBeenCalledWith(targetUserId, 'hr_manager', adminPayload.sub);
+      expect(redis.del).toHaveBeenCalledWith(`session:active:${targetUserId}`);
+    });
+
+    it('should block non-system_administrator from changing roles', async () => {
+      vi.mocked(verifyToken).mockResolvedValue(hrPayload as any);
+      vi.mocked(redis.get).mockResolvedValue('1');
+
+      const res = await app.request(`/api/v1/users/some-id/role`, {
+        method: 'PATCH',
+        headers: { 
+          Authorization: `Bearer ${mockToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ role: 'system_administrator' }),
+      });
+
+      expect(res.status).toBe(403);
+    });
+
+    it('should return 401 for subsequent requests if session was invalidated', async () => {
+      vi.mocked(verifyToken).mockResolvedValue(adminPayload as any);
+      // Simulate session missing in Redis
+      vi.mocked(redis.get).mockResolvedValue(null);
+
+      const res = await app.request('/api/v1/users', {
+        headers: { Authorization: `Bearer ${mockToken}` },
+      });
+
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      expect(body.message).toContain('Phiên làm việc đã hết hạn');
     });
   });
 });

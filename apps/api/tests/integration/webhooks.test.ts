@@ -86,7 +86,7 @@ describe('Webhooks Integration', () => {
 
       expect(res.status).toBe(200)
       const body = await res.json()
-      expect(body.message).toBe('Already processed')
+      expect(body.message).toBe('Đã được xử lý')
       expect(db.insert).not.toHaveBeenCalled()
     })
   })

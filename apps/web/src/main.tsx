@@ -8,7 +8,7 @@ import './i18n'
 
 const queryClient = new QueryClient()
 
-console.log('[DEBUG] Rendering root...');
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HelmetProvider>

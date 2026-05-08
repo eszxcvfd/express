@@ -9,12 +9,10 @@ const __dirname = path.dirname(__filename)
 const envFile = process.env.NODE_ENV === 'test' ? '.env.test' : '.env'
 const envPath = path.resolve(__dirname, '..', envFile)
 
-console.log(`[ENV] Loading environment from ${envPath}`)
+
 config({ path: envPath })
 
 // Verify critical variables
 if (process.env.NODE_ENV === 'test') {
-  console.log('[ENV] Test environment detected')
-  console.log(`[ENV] QSTASH_TOKEN: ${process.env.QSTASH_TOKEN?.substring(0, 5)}...`)
-  console.log(`[ENV] DATABASE_URL: ${process.env.DATABASE_URL?.substring(0, 20)}...`)
+  // Silent in test
 }

@@ -12,23 +12,23 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
 
   const getStatusConfig = (s: string) => {
     switch (s.toUpperCase()) {
-      case 'ACTIVE':
-      case 'ENABLED':
-      case 'TRUE': // fallthrough
+      case 'ACTIVE': /* falls through */
+      case 'ENABLED': /* falls through */
+      case 'TRUE': /* falls through */
         return {
           label: t('status.ACTIVE', 'Đang hoạt động'),
           classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
           dot: 'bg-emerald-500',
         };
-      case 'INACTIVE':
-      case 'DISABLED':
-      case 'FALSE': // fallthrough
+      case 'INACTIVE': /* falls through */
+      case 'DISABLED': /* falls through */
+      case 'FALSE': /* falls through */
         return {
           label: t('status.INACTIVE', 'Ngừng hoạt động'),
           classes: 'bg-gray-50 text-gray-600 border-gray-200',
           dot: 'bg-gray-400',
         };
-      case 'PENDING':
+      case 'PENDING': /* falls through */
         return {
           label: t('status.PENDING', 'Chờ xử lý'),
           classes: 'bg-amber-50 text-amber-700 border-amber-200',

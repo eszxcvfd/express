@@ -86,9 +86,9 @@ export const handlers = [
   http.get('*/api/v1/notifications', () => {
     return HttpResponse.json({
       ok: true,
-      data: mockNotifications.filter(n => !n.dismissed),
+      data: mockNotifications.filter(n => !n.isRead),
       meta: {
-        total: mockNotifications.filter(n => !n.dismissed).length,
+        total: mockNotifications.filter(n => !n.isRead).length,
         page: 1,
         limit: 100,
       }
@@ -99,14 +99,14 @@ export const handlers = [
     const { id } = params;
     const notification = mockNotifications.find(n => n.id === id);
     if (notification) {
-      notification.dismissed = true;
+      notification.isRead = true;
     }
     return HttpResponse.json({ ok: true, data: notification });
   }),
 
   http.patch('*/api/v1/notifications/dismiss-all', () => {
     mockNotifications.forEach(n => {
-      n.dismissed = true;
+      n.isRead = true;
     });
     return HttpResponse.json({ ok: true, data: { dismissed: mockNotifications.length } });
   }),

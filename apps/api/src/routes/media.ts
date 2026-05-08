@@ -10,7 +10,7 @@ router.post('/sign', async (c) => {
   if (!folder) {
     return c.json({
       ok: false,
-      error: { code: 'BAD_REQUEST', message: 'folder is required' }
+      error: { code: 'BAD_REQUEST', message: 'thư mục là bắt buộc' }
     }, 400)
   }
 

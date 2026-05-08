@@ -1,6 +1,6 @@
 import { db } from '../db'
 import { auditEntries } from '../db/schema'
-import { eq, and, asc } from 'drizzle-orm'
+import { eq, and, asc, desc, sql, or, ilike } from 'drizzle-orm'
 
 export class AuditService {
   async listAuditEntries(table: string, recordId: string) {
@@ -12,6 +12,65 @@ export class AuditService {
       ),
       orderBy: [asc(auditEntries.createdAt)],
     })
+  }
+
+  async createAuditEntry(data: {
+    recordId: string
+    recordTable: string
+    actorId: string
+    actorName: string
+    actionType: string
+    diff?: any
+  }) {
+    return await db.insert(auditEntries).values(data).returning()
+  }
+
+  async listAllAuditEntries(options: { 
+    limit?: number; 
+    offset?: number;
+    actorId?: string;
+    actionType?: string;
+    dateFrom?: string;
+    dateTo?: string;
+  } = {}) {
+    const limit = options.limit || 50
+    const offset = options.offset || 0
+
+    const conditions = []
+    if (options.actorId) {
+      conditions.push(
+        or(
+          ilike(auditEntries.actorName, `%${options.actorId}%`),
+          eq(auditEntries.actorId, options.actorId)
+        )
+      )
+    }
+    if (options.actionType) conditions.push(eq(auditEntries.actionType, options.actionType))
+    if (options.dateFrom) conditions.push(sql`${auditEntries.createdAt} >= ${options.dateFrom}`)
+    if (options.dateTo) {
+      // If dateTo is just a date string (YYYY-MM-DD), make it include the full day
+      const dateTo = options.dateTo.includes('T') ? options.dateTo : `${options.dateTo} 23:59:59.999`
+      conditions.push(sql`${auditEntries.createdAt} <= ${dateTo}`)
+    }
+
+    const where = conditions.length > 0 ? and(...conditions) : undefined
+
+    const [entries, totalResult] = await Promise.all([
+      db.query.auditEntries.findMany({
+        where,
+        limit,
+        offset,
+        orderBy: [desc(auditEntries.createdAt)],
+      }),
+      db.select({ count: sql<number>`count(*)` })
+        .from(auditEntries)
+        .where(where)
+    ])
+
+    return {
+      entries,
+      total: Number(totalResult[0]?.count || 0)
+    }
   }
 }
 

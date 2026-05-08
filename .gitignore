@@ -51,9 +51,11 @@ spike-qstash.mjs
 scratch/
 apps/api/scratch/
 apps/api/.pglite-data/
+apps/api/keys/
 
 # bv (beads viewer) local config and caches
 .bv/
 
 # Added by code-review-graph
 .code-review-graph/
+.cleanup-trash/

@@ -11,7 +11,7 @@ router.post('/', async (c) => {
   const payload = c.get('qstashPayload')
 
   if (!messageId) {
-    return c.json({ ok: false, error: { code: 'BAD_REQUEST', message: 'Missing message ID' } }, 400)
+    return c.json({ ok: false, error: { code: 'BAD_REQUEST', message: 'Thiếu ID tin nhắn' } }, 400)
   }
 
   // 1. Idempotency check
@@ -20,7 +20,7 @@ router.post('/', async (c) => {
   })
 
   if (existing && existing.status === 'processed') {
-    return c.json({ ok: true, message: 'Already processed' })
+    return c.json({ ok: true, message: 'Đã được xử lý' })
   }
 
   try {
@@ -56,7 +56,7 @@ router.post('/', async (c) => {
     return c.json({ ok: true })
   } catch (error) {
     console.error('Webhook processing error:', error)
-    return c.json({ ok: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to process webhook' } }, 500)
+    return c.json({ ok: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'Xử lý webhook thất bại' } }, 500)
   }
 })
 
