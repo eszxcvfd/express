@@ -129,6 +129,8 @@ Khi NCC không có hàng, Kế toán xem danh sách các đơn đó và thực h
 - **FR-015**: Hệ thống PHẢI lưu đầy đủ lịch sử hủy (người hủy, thời gian hủy, lý do hủy).
 - **FR-016**: Hệ thống PHẢI kiểm soát quyền truy cập theo vai trò: QUALITY_STAFF chỉ thao tác kế hoạch của chính họ; ACCOUNTING_STAFF thao tác xác nhận/từ chối/phản hồi NCC/hủy đơn; WAREHOUSE_DIRECTOR thao tác phiếu yêu cầu; SYSTEM_ADMIN không xử lý nghiệp vụ.
 - **FR-017**: Hệ thống PHẢI hiển thị toàn bộ lịch sử trạng thái của mỗi kế hoạch/phiếu yêu cầu (ai làm gì, lúc nào, lý do nếu có).
+- **FR-018**: Kế hoạch bị Kế toán từ chối (trạng thái `ACCOUNTING_REJECTED`) KHÔNG thể chỉnh sửa hay gửi lại. QUALITY_STAFF phải tạo kế hoạch mới nếu muốn tiếp tục. Hệ thống PHẢI trả về lỗi 400 nếu cố gắng gửi kế hoạch không ở trạng thái `DRAFT`.
+- **FR-019**: Kỳ nhập hàng dự kiến (`expectedDate`) khi tạo kế hoạch PHẢI là ngày hôm nay hoặc trong tương lai. Hệ thống PHẢI trả về lỗi validation nếu `expectedDate` < ngày hiện tại.
 
 ### Key Entities
 
