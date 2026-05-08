@@ -1,6 +1,6 @@
 import { and, eq, ilike, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { goodsReceiptItems, goodsReceipts, packages, products, purchaseOrderItems, purchaseOrders } from '../db/schema';
+import { goodsReceiptItems, goodsReceipts, packages, products, purchaseOrderItems, purchaseOrders, storageLocations } from '../db/schema';
 import { logStatusChange } from './status-history.service';
 
 type DB = typeof db;
@@ -278,6 +278,103 @@ export async function createGrDocument(
   });
 
   return { id, status: 'GR_CREATED', warnings: [] as string[] };
+}
+
+export async function confirmLabels(dbInstance: DB, id: string, actorId: string) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+  if (receipt.status !== 'GR_CREATED') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Phiếu không ở trạng thái xác nhận dán nhãn' } };
+  }
+
+  await dbInstance.update(packages).set({ labelPrinted: true }).where(eq(packages.receiptId, id));
+  await dbInstance.update(goodsReceipts).set({
+    status: 'LABELS_PRINTED',
+    updatedAt: new Date(),
+  }).where(eq(goodsReceipts.id, id));
+
+  await logStatusChange(dbInstance, {
+    entityType: 'goods_receipt',
+    entityId: id,
+    actorId,
+    actorRole: 'quality_management_staff',
+    action: 'CONFIRM_LABELS',
+    fromStatus: 'GR_CREATED',
+    toStatus: 'LABELS_PRINTED',
+  });
+
+  return { id, status: 'LABELS_PRINTED' };
+}
+
+export async function completeInspection(dbInstance: DB, id: string, actorId: string) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+  if (receipt.status !== 'LABELS_PRINTED') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Phiếu không ở trạng thái hoàn thành kiểm tra' } };
+  }
+
+  await dbInstance.update(goodsReceipts).set({
+    status: 'PENDING_WAREHOUSE_IN',
+    updatedAt: new Date(),
+  }).where(eq(goodsReceipts.id, id));
+
+  await logStatusChange(dbInstance, {
+    entityType: 'goods_receipt',
+    entityId: id,
+    actorId,
+    actorRole: 'quality_management_staff',
+    action: 'COMPLETE_INSPECTION',
+    fromStatus: 'LABELS_PRINTED',
+    toStatus: 'PENDING_WAREHOUSE_IN',
+  });
+
+  return { id, status: 'PENDING_WAREHOUSE_IN' };
+}
+
+export async function getLabels(dbInstance: DB, id: string) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+
+  const labelPackages = await dbInstance
+    .select({
+      packageCode: packages.packageCode,
+      productId: packages.productId,
+      productName: products.name,
+      quantity: packages.quantity,
+      unit: products.unit,
+      locationCode: storageLocations.code,
+    })
+    .from(packages)
+    .leftJoin(products, eq(packages.productId, products.id))
+    .leftJoin(storageLocations, eq(packages.locationId, storageLocations.id))
+    .where(eq(packages.receiptId, id));
+
+  return {
+    receiptCode: receipt.receiptCode,
+    packages: labelPackages.map((item: {
+      packageCode: string;
+      productId: string;
+      productName: string | null;
+      quantity: number;
+      unit: string | null;
+      locationCode: string | null;
+    }) => ({
+      ...item,
+      receiptCode: receipt.receiptCode,
+    })),
+  };
 }
 
 export async function listReceipts(

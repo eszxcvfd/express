@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { db, bootstrap } from '../../src/db';
 import { goodsReceiptItems, goodsReceipts, importPlans, importRequests, packages, products, purchaseOrderItems, purchaseOrders, statusHistory, storageLocations, suppliers, users, warehouses } from '../../src/db/schema';
 import { eq } from 'drizzle-orm';
-import { createGrDocument, sign, startReceiving } from '../../src/services/goods-receipt.service';
+import { completeInspection, confirmLabels, createGrDocument, getLabels, sign, startReceiving } from '../../src/services/goods-receipt.service';
 
 describe('GoodsReceiptService - startReceiving (red)', () => {
   let qcUserId: string;
@@ -290,6 +290,123 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
       expect(createdProduct).toBeTruthy();
       expect(createdProduct?.category).toBe('Chua phan loai');
       expect(createdProduct?.price).toBe(0);
+    });
+  });
+
+  describe('confirmLabels', () => {
+    it('transitions GR_CREATED->LABELS_PRINTED and marks package labels printed', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0008',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'GR_CREATED',
+        createdById: qcUserId,
+      }).returning();
+      const [item] = await db.insert(goodsReceiptItems).values({
+        receiptId: receipt.id,
+        productId: 'prod-001',
+        expectedQuantity: 10,
+        actualQuantity: 10,
+        plannedLocationId: locationId,
+      }).returning();
+      await db.insert(packages).values({
+        packageCode: 'PKG-GR-202605-0008-001',
+        receiptId: receipt.id,
+        receiptItemId: item.id,
+        productId: 'prod-001',
+        quantity: 10,
+        locationId,
+        labelPrinted: false,
+      });
+
+      const result = await confirmLabels(db, receipt.id, qcUserId);
+      expect(result.status).toBe('LABELS_PRINTED');
+
+      const savedReceipt = await db.query.goodsReceipts.findFirst({ where: eq(goodsReceipts.id, receipt.id) });
+      expect(savedReceipt?.status).toBe('LABELS_PRINTED');
+      const savedPackages = await db.select().from(packages).where(eq(packages.receiptId, receipt.id));
+      expect(savedPackages.every((pkg) => pkg.labelPrinted)).toBe(true);
+    });
+
+    it('rejects confirmLabels when status is not GR_CREATED', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0009',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'SIGNED',
+        createdById: qcUserId,
+      }).returning();
+
+      await expect(confirmLabels(db, receipt.id, qcUserId)).rejects.toMatchObject({
+        error: { code: 'BAD_REQUEST' },
+      });
+    });
+  });
+
+  describe('completeInspection', () => {
+    it('transitions LABELS_PRINTED->PENDING_WAREHOUSE_IN', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0010',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'LABELS_PRINTED',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await completeInspection(db, receipt.id, qcUserId);
+      expect(result.status).toBe('PENDING_WAREHOUSE_IN');
+
+      const savedReceipt = await db.query.goodsReceipts.findFirst({ where: eq(goodsReceipts.id, receipt.id) });
+      expect(savedReceipt?.status).toBe('PENDING_WAREHOUSE_IN');
+    });
+
+    it('rejects completeInspection when status is not LABELS_PRINTED', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0011',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'GR_CREATED',
+        createdById: qcUserId,
+      }).returning();
+
+      await expect(completeInspection(db, receipt.id, qcUserId)).rejects.toMatchObject({
+        error: { code: 'BAD_REQUEST' },
+      });
+    });
+  });
+
+  describe('getLabels', () => {
+    it('returns print label data shape with product and location join', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0012',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'GR_CREATED',
+        createdById: qcUserId,
+      }).returning();
+      const [item] = await db.insert(goodsReceiptItems).values({
+        receiptId: receipt.id,
+        productId: 'prod-001',
+        expectedQuantity: 10,
+        actualQuantity: 10,
+        plannedLocationId: locationId,
+      }).returning();
+      await db.insert(packages).values({
+        packageCode: 'PKG-GR-202605-0012-001',
+        receiptId: receipt.id,
+        receiptItemId: item.id,
+        productId: 'prod-001',
+        quantity: 10,
+        locationId,
+        labelPrinted: true,
+      });
+
+      const result = await getLabels(db, receipt.id);
+      expect(result.receiptCode).toBe('GR-202605-0012');
+      expect(result.packages.length).toBe(1);
+      expect(result.packages[0].productName).toBe('Product 001');
+      expect(result.packages[0].locationCode).toBe('A1-1');
+      expect(result.packages[0].receiptCode).toBe('GR-202605-0012');
     });
   });
 });
