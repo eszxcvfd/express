@@ -107,13 +107,47 @@
     "ACTIVE": "Đang hoạt động",
     "INACTIVE": "Ngừng hoạt động",
     "DRAFT": "Bản nháp",
-    "PENDING": "Chờ xử lý"
+    "PENDING": "Chờ xử lý",
+    "WAITING_RECEIVING": "Chờ tiếp nhận",
+    "UNDER_INSPECTION": "Đang kiểm tra",
+    "INSPECTION_PASSED": "Kiểm tra đạt",
+    "HAS_DEFECTS": "Có sai sót",
+    "PROCESSING_WITH_SUPPLIER": "Đang xử lý với nhà cung cấp",
+    "SIGNED": "Đã ký nhận",
+    "GR_CREATED": "Đã tạo phiếu nhập kho",
+    "LABELS_PRINTED": "Đã in/dán nhãn",
+    "PENDING_WAREHOUSE_IN": "Chờ nhập kho",
+    "WAREHOUSING": "Đang nhập kho",
+    "COMPLETED": "Hoàn thành"
   },
   "action": {
     "export": "Xuất dữ liệu",
     "print": "In ấn",
     "barcode": "Quét mã vạch",
-    "close": "Đóng"
+    "close": "Đóng",
+    "startReceiving": "Ghi nhận hàng đến",
+    "inspect": "Kiểm tra hàng",
+    "handleDefect": "Xử lý sai sót",
+    "sign": "Ký nhận",
+    "createGr": "Tạo phiếu nhập kho",
+    "confirmLabels": "Xác nhận đã dán nhãn",
+    "completeInspection": "Hoàn thành kiểm tra",
+    "startWarehousing": "Bắt đầu nhập kho",
+    "confirmWarehouseIn": "Xác nhận nhập kho"
+  },
+  "goodsReceipt": {
+    "form": {
+      "receiverName": "Người tiếp nhận",
+      "receivedAt": "Thời gian tiếp nhận",
+      "defectDescription": "Mô tả sai sót",
+      "actualQuantity": "Số lượng thực tế",
+      "plannedLocation": "Vị trí dự kiến",
+      "actualLocation": "Vị trí thực tế"
+    },
+    "errors": {
+      "duplicate": "Tồn tại phiếu nhập kho cho đơn hàng này",
+      "invalidPoStatus": "Đơn hàng không ở trạng thái chờ tiếp nhận"
+    }
   },
   "audit": {
     "trail_title": "Nhật ký thay đổi",
