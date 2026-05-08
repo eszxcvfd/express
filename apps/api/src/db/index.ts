@@ -4,6 +4,7 @@ import { drizzle as drizzleNeon } from 'drizzle-orm/neon-http'
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite'
 import { PGlite } from '@electric-sql/pglite'
 import * as schema from './schema'
+import { DOCUMENT_STATUSES } from '@wms/shared'
 import path from 'path'
 import fs from 'fs'
 
@@ -306,13 +307,16 @@ export async function bootstrap() {
 
   const statusCount = await db.execute(sql`SELECT COUNT(*) FROM document_statuses`)
   if (parseInt((statusCount.rows[0] as any).count, 10) === 0) {
-    await db.execute(sql.raw(`
-      INSERT INTO document_statuses (code, label_vi, badge_color, badge_text_color) VALUES
-      ('ACTIVE', 'Đang hoạt động', '#dcfce7', '#166534'),
-      ('INACTIVE', 'Ngừng hoạt động', '#fee2e2', '#991b1b'),
-      ('DRAFT', 'Bản nháp', '#f3f4f6', '#374151'),
-      ('PENDING', 'Chờ xử lý', '#fef9c3', '#854d0e')
-    `))
+    for (const status of Object.values(DOCUMENT_STATUSES)) {
+      await db.execute(sql`
+        INSERT INTO document_statuses (code, label_vi, badge_color, badge_text_color)
+        VALUES (${status.code}, ${status.labelVi}, ${status.badgeColor}, ${status.badgeTextColor})
+        ON CONFLICT (code) DO UPDATE SET
+          label_vi = EXCLUDED.label_vi,
+          badge_color = EXCLUDED.badge_color,
+          badge_text_color = EXCLUDED.badge_text_color
+      `)
+    }
   }
 
   const moduleCount = await db.execute(sql`SELECT COUNT(*) FROM modules`)

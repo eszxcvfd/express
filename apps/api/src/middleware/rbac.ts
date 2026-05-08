@@ -24,6 +24,8 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'products:view',
     'suppliers:view',
     'warehouses:view',
+    'goods-receipts:view',
+    'goods-receipts:handle-defects',
   ],
   warehouse_operations_manager: [
     'inventory:*',
@@ -38,6 +40,8 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'inventory:view',
     'tasks:execute',
     'products:view',
+    'goods-receipts:view',
+    'goods-receipts:warehouse-in',
   ],
   accounting_staff: [
     'reports:view',
@@ -61,6 +65,12 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'products:view',
     'suppliers:view',
     'warehouses:view',
+    'goods-receipts:view',
+    'goods-receipts:create',
+    'goods-receipts:inspect',
+    'goods-receipts:sign',
+    'goods-receipts:label',
+    'goods-receipts:complete-inspection',
   ],
 };
 
@@ -139,4 +149,3 @@ export const hasPermission = (user: any, permission: string): boolean => {
     )
   );
 };
-

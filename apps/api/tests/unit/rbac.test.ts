@@ -149,5 +149,86 @@ describe('RBAC Middleware', () => {
       }
     }
   });
-});
 
+  it('should allow quality_management_staff goods receipt permissions', async () => {
+    const permissions = [
+      'goods-receipts:view',
+      'goods-receipts:create',
+      'goods-receipts:inspect',
+      'goods-receipts:sign',
+      'goods-receipts:label',
+      'goods-receipts:complete-inspection',
+    ];
+
+    for (const permission of permissions) {
+      const next = vi.fn();
+      const c = {
+        get: vi.fn().mockReturnValue({ role: 'quality_management_staff', id: 'q1', fullName: 'Quality' }),
+        json: vi.fn()
+      } as any;
+
+      await requirePermission(permission)(c, next);
+      expect(next, `quality_management_staff should have ${permission}`).toHaveBeenCalled();
+    }
+  });
+
+  it('should allow warehouse_director goods receipt permissions', async () => {
+    const nextView = vi.fn();
+    const cView = {
+      get: vi.fn().mockReturnValue({ role: 'warehouse_director', id: 'd1', fullName: 'Director' }),
+      json: vi.fn()
+    } as any;
+    await requirePermission('goods-receipts:view')(cView, nextView);
+    expect(nextView).toHaveBeenCalled();
+
+    const nextDefect = vi.fn();
+    const cDefect = {
+      get: vi.fn().mockReturnValue({ role: 'warehouse_director', id: 'd1', fullName: 'Director' }),
+      json: vi.fn()
+    } as any;
+    await requirePermission('goods-receipts:handle-defects')(cDefect, nextDefect);
+    expect(nextDefect).toHaveBeenCalled();
+  });
+
+  it('should allow warehouse_operator goods receipt permissions', async () => {
+    const nextView = vi.fn();
+    const cView = {
+      get: vi.fn().mockReturnValue({ role: 'warehouse_operator', id: 'o1', fullName: 'Operator' }),
+      json: vi.fn()
+    } as any;
+    await requirePermission('goods-receipts:view')(cView, nextView);
+    expect(nextView).toHaveBeenCalled();
+
+    const nextWarehouseIn = vi.fn();
+    const cWarehouseIn = {
+      get: vi.fn().mockReturnValue({ role: 'warehouse_operator', id: 'o1', fullName: 'Operator' }),
+      json: vi.fn()
+    } as any;
+    await requirePermission('goods-receipts:warehouse-in')(cWarehouseIn, nextWarehouseIn);
+    expect(nextWarehouseIn).toHaveBeenCalled();
+  });
+
+  it('should block accounting_staff from goods receipt permissions', async () => {
+    const deniedPermissions = [
+      'goods-receipts:view',
+      'goods-receipts:create',
+      'goods-receipts:inspect',
+      'goods-receipts:warehouse-in',
+    ];
+
+    for (const permission of deniedPermissions) {
+      const next = vi.fn();
+      const c = {
+        get: vi.fn().mockReturnValue({ role: 'accounting_staff', id: 'a1', fullName: 'Accounting' }),
+        json: vi.fn().mockImplementation((body, status) => ({ body, status }))
+      } as any;
+
+      await requirePermission(permission)(c, next);
+      expect(next, `accounting_staff should not have ${permission}`).not.toHaveBeenCalled();
+      expect(c.json).toHaveBeenCalledWith(expect.objectContaining({
+        ok: false,
+        error: expect.objectContaining({ code: 'FORBIDDEN' })
+      }), 403);
+    }
+  });
+});
