@@ -42,6 +42,11 @@ import statusesRouter from './routes/statuses'
 import authRouter from './routes/auth'
 import mediaRouter from './routes/media'
 import usersRouter from './routes/users'
+import purchaseOrdersRouter from './routes/purchase-orders'
+import internalSchedulerRouter from './routes/internal/scheduler'
+import statusHistoryRouter from './routes/status-history'
+import importPlansRouter from './routes/import-plans'
+import importRequestsRouter from './routes/import-requests'
 
 import { authMiddleware } from './middleware/auth'
 import { qstashVerifyMiddleware } from './middleware/qstash-verify'
@@ -63,7 +68,11 @@ app.use('/api/v1/webhooks/*', qstashVerifyMiddleware)
 
 // Apply auth guard to all v1 routes except webhooks and login
 app.use('/api/v1/*', async (c, next) => {
-  if (c.req.path?.includes('/webhooks/') || c.req.path?.endsWith('/auth/login')) {
+  if (
+    c.req.path?.includes('/webhooks/') || 
+    c.req.path?.includes('/internal/') ||
+    c.req.path?.endsWith('/auth/login')
+  ) {
     return await next()
   }
   return await authMiddleware(c, next)
@@ -78,6 +87,11 @@ app.route('/api/v1/statuses', statusesRouter)
 app.route('/api/v1/auth', authRouter)
 app.route('/api/v1/media', mediaRouter)
 app.route('/api/v1/users', usersRouter)
+app.route('/api/v1/purchase-orders', purchaseOrdersRouter)
+app.route('/api/v1/internal/scheduler', internalSchedulerRouter)
+app.route('/api/v1/status-history', statusHistoryRouter)
+app.route('/api/v1/import-plans', importPlansRouter)
+app.route('/api/v1/import-requests', importRequestsRouter)
 
 app.all('*', (c) => {
   return c.json({ ok: false, message: 'Không tìm thấy' }, 404)
