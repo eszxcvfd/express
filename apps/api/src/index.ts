@@ -48,6 +48,9 @@ import statusHistoryRouter from './routes/status-history'
 import importPlansRouter from './routes/import-plans'
 import importRequestsRouter from './routes/import-requests'
 import referenceDataRouter from './routes/reference-data'
+import goodsReceiptsRouter from './routes/goods-receipts'
+import storageLocationsRouter from './routes/storage-locations'
+import inventoryRouter from './routes/inventory'
 
 import { authMiddleware } from './middleware/auth'
 import { qstashVerifyMiddleware } from './middleware/qstash-verify'
@@ -94,6 +97,9 @@ app.route('/api/v1/status-history', statusHistoryRouter)
 app.route('/api/v1/import-plans', importPlansRouter)
 app.route('/api/v1/import-requests', importRequestsRouter)
 app.route('/api/v1', referenceDataRouter)
+app.route('/api/v1/goods-receipts', goodsReceiptsRouter)
+app.route('/api/v1/storage-locations', storageLocationsRouter)
+app.route('/api/v1/inventory', inventoryRouter)
 
 app.all('*', (c) => {
   return c.json({ ok: false, message: 'Không tìm thấy' }, 404)
