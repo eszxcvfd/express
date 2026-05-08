@@ -11,6 +11,7 @@ import {
   statusHistory,
   supplierResponses,
   goodsReceipts,
+  users,
 } from '../db/schema'
 
 import { eq, and, lte, sql, inArray } from 'drizzle-orm'
@@ -386,13 +387,21 @@ export async function recordResponse(
     })
     if (!alreadyExists) {
       try {
+        // Tìm nhân viên QC active đầu tiên để gán làm người tiếp nhận
+        const qcStaff = await dbInstance.query.users.findFirst({
+          where: and(
+            eq(users.role, 'quality_management_staff'),
+            eq(users.status, 'active')
+          ),
+        })
+        const receiverName = qcStaff?.fullName ?? 'Hệ thống (tự động)'
         await startReceiving(
           dbInstance,
           {
             purchaseOrderId: orderId,
             warehouseId: updatedOrder.warehouseId!,
             receivedAt: now.toISOString(),
-            receiverName: 'Hệ thống (tự động)',
+            receiverName,
           },
           actorId
         )
