@@ -20,6 +20,7 @@ export interface ListUsersResponse {
 
 export const listUsersApi = async (params?: {
   status?: string;
+  role?: string;
   search?: string;
   page?: number;
   limit?: number;

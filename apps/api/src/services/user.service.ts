@@ -180,15 +180,19 @@ export class UserService {
 
   async listUsers(filters: { 
     status?: UserStatus; 
+    role?: string;
     search?: string; 
     limit?: number; 
     offset?: number; 
   }): Promise<{ users: any[]; total: number }> {
-    const { status, search, limit = 50, offset = 0 } = filters;
+    const { status, role, search, limit = 50, offset = 0 } = filters;
     
     let whereClause: any = ne(users.status, 'deleted');
     if (status) {
-      whereClause = eq(users.status, status);
+      whereClause = and(whereClause, eq(users.status, status));
+    }
+    if (role) {
+      whereClause = and(whereClause, eq(users.role, role as UserRole));
     }
 
     if (search) {

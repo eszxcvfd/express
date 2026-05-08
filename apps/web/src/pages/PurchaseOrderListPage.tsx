@@ -6,6 +6,7 @@ import {
   PurchaseOrder, PurchaseOrderDetail 
 } from '../api/purchaseOrders'
 import { startReceiving } from '../api/goodsReceipts'
+import { listUsersApi } from '../api/users'
 import { PageHeader } from '../components/ui/PageHeader'
 import { DataTable } from '../components/data/DataTable'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/Dialog'
@@ -62,8 +63,9 @@ const PurchaseOrderListPage: React.FC = () => {
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
-  const [receiverName, setReceiverName] = useState('')
-  const [warehouseIdInput, setWarehouseIdInput] = useState('')
+  const [selectedReceiverId, setSelectedReceiverId] = useState('')
+  const [qcStaff, setQcStaff] = useState<Array<{ id: string; fullName: string; employeeCode: string }>>([]) 
+  const [qcStaffLoading, setQcStaffLoading] = useState(false)
   const [createReceiptOpen, setCreateReceiptOpen] = useState(false)
 
 
@@ -153,13 +155,14 @@ const PurchaseOrderListPage: React.FC = () => {
 
   const handleCreateReceipt = async () => {
     if (!selectedOrder) return
-    const wid = warehouseIdInput.trim() || selectedOrder.warehouseId || ''
-    if (!wid) {
-      alert('Vui lòng nhập mã kho nhập')
+    const wid = selectedOrder.warehouseId || 'wh-001'
+    if (!selectedReceiverId) {
+      alert('Vui lòng chọn người tiếp nhận')
       return
     }
-    if (!receiverName.trim()) {
-      alert('Vui lòng nhập tên người tiếp nhận')
+    const receiverUser = qcStaff.find(u => u.id === selectedReceiverId)
+    if (!receiverUser) {
+      alert('Không tìm thấy thông tin người tiếp nhận')
       return
     }
     setActionLoading('create_receipt')
@@ -168,7 +171,7 @@ const PurchaseOrderListPage: React.FC = () => {
         purchaseOrderId: selectedOrder.id,
         warehouseId: wid,
         receivedAt: new Date().toISOString(),
-        receiverName: receiverName.trim(),
+        receiverName: receiverUser.fullName,
       })
       setCreateReceiptOpen(false)
       setDetailOpen(false)
@@ -417,10 +420,19 @@ const PurchaseOrderListPage: React.FC = () => {
                   {/* Create Goods Receipt - for SUPPLIER_CONFIRMED_AVAILABLE */}
                   {selectedOrder.status === 'SUPPLIER_CONFIRMED_AVAILABLE' && (
                     <button
-                      onClick={() => {
-                        setWarehouseIdInput(selectedOrder.warehouseId ?? '')
-                        setReceiverName('')
+                      onClick={async () => {
+                        setSelectedReceiverId('')
                         setCreateReceiptOpen(true)
+                        setQcStaffLoading(true)
+                        try {
+                          // Người tiếp nhận theo spec-004: nhân viên QC
+                          const res = await listUsersApi({ role: 'quality_management_staff', status: 'active', limit: 100 })
+                          setQcStaff(res.data.map(u => ({ id: u.id, fullName: u.fullName, employeeCode: u.employeeCode })))
+                        } catch {
+                          setQcStaff([])
+                        } finally {
+                          setQcStaffLoading(false)
+                        }
                       }}
                       disabled={!!actionLoading}
                       className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-sm transition-all disabled:opacity-50"
@@ -442,28 +454,50 @@ const PurchaseOrderListPage: React.FC = () => {
           <DialogHeader>
             <DialogTitle>Tạo phiếu nhập kho</DialogTitle>
             <DialogDescription>
-              Ghi nhận hàng đã giao đến kho. Phiếu sẽ được tạo và chuyển sang bước kiểm tra hàng hóa.
+              Ghi nhận hàng đã giao đến kho. Phiếu sẽ được tạo và chuyển sang bước kiểm tra hàng hóa (QC).
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {/* Kho nhập - tự động từ PO */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mã kho nhập</label>
-              <input
-                className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                placeholder="VD: wh-001"
-                value={warehouseIdInput}
-                onChange={e => setWarehouseIdInput(e.target.value)}
-              />
-              <p className="text-xs text-slate-400">Mã kho từ hệ thống (ví dụ: wh-001, wh-002, wh-003)</p>
+              <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kho nhập</label>
+              <div className="w-full rounded-md border border-slate-100 bg-slate-50 px-3 py-2 text-sm text-slate-700 font-mono">
+                {selectedOrder?.warehouseId ?? 'wh-001'}
+              </div>
+              <p className="text-xs text-slate-400">Mã kho được lấy tự động từ đơn đặt hàng</p>
             </div>
+
+            {/* Người tiếp nhận - QC staff dropdown */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Người tiếp nhận</label>
-              <input
-                className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                placeholder="Họ tên người tiếp nhận hàng"
-                value={receiverName}
-                onChange={e => setReceiverName(e.target.value)}
-              />
+              <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Người tiếp nhận
+                <span className="ml-1 text-slate-400 normal-case font-normal">(Nhân viên QC)</span>
+              </label>
+              {qcStaffLoading ? (
+                <div className="flex items-center gap-2 text-sm text-slate-400 py-2">
+                  <span className="w-4 h-4 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin" />
+                  Đang tải danh sách...
+                </div>
+              ) : (
+                <select
+                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
+                  value={selectedReceiverId}
+                  onChange={e => setSelectedReceiverId(e.target.value)}
+                >
+                  <option value="">-- Chọn người tiếp nhận --</option>
+                  {qcStaff.map(u => (
+                    <option key={u.id} value={u.id}>
+                      {u.fullName} ({u.employeeCode})
+                    </option>
+                  ))}
+                  {qcStaff.length === 0 && (
+                    <option disabled>Không có nhân viên QC nào</option>
+                  )}
+                </select>
+              )}
+              <p className="text-xs text-slate-400">
+                Chỉ hiển thị nhân viên có vai trò: <code className="bg-slate-100 px-1 rounded">quality_management_staff</code>
+              </p>
             </div>
           </div>
           <div className="flex gap-3 justify-end pt-2">
@@ -475,7 +509,7 @@ const PurchaseOrderListPage: React.FC = () => {
             </button>
             <button
               onClick={handleCreateReceipt}
-              disabled={actionLoading === 'create_receipt'}
+              disabled={actionLoading === 'create_receipt' || !selectedReceiverId}
               className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50"
             >
               {actionLoading === 'create_receipt' ? (

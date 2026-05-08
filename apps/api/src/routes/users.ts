@@ -10,13 +10,14 @@ const router = new Hono<Env>();
 
 // GET /api/v1/users - List users
 router.get('/', requirePermission('users:view'), async (c) => {
-  const { status, search, page, limit } = c.req.query();
+  const { status, role, search, page, limit } = c.req.query();
   const pageNum = Number(page) || 1;
   const limitNum = Number(limit) || 50;
   const offset = (pageNum - 1) * limitNum;
 
   const result = await userService.listUsers({
     status: status as any,
+    role,
     search,
     limit: limitNum,
     offset
