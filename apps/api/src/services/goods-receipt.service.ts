@@ -1,6 +1,6 @@
 import { and, eq, ilike, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { goodsReceiptItems, goodsReceipts, packages, products, purchaseOrders } from '../db/schema';
+import { goodsReceiptItems, goodsReceipts, packages, products, purchaseOrderItems, purchaseOrders } from '../db/schema';
 import { logStatusChange } from './status-history.service';
 
 type DB = typeof db;
@@ -147,6 +147,137 @@ export async function handleDefect(dbInstance: DB, id: string, actorId: string) 
   });
 
   return { id, status: 'PROCESSING_WITH_SUPPLIER' };
+}
+
+export async function sign(dbInstance: DB, id: string, actorId: string) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+  if (receipt.status !== 'INSPECTION_PASSED') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Phiếu không ở trạng thái có thể ký' } };
+  }
+
+  const signedAt = new Date();
+  await dbInstance.update(goodsReceipts).set({
+    status: 'SIGNED',
+    signedById: actorId,
+    signedAt,
+    updatedAt: signedAt,
+  }).where(eq(goodsReceipts.id, id));
+
+  await logStatusChange(dbInstance, {
+    entityType: 'goods_receipt',
+    entityId: id,
+    actorId,
+    actorRole: 'quality_management_staff',
+    action: 'SIGN',
+    fromStatus: 'INSPECTION_PASSED',
+    toStatus: 'SIGNED',
+  });
+
+  return { id, status: 'SIGNED', signedAt, signedById: actorId };
+}
+
+export async function createGrDocument(
+  dbInstance: DB,
+  id: string,
+  data: {
+    items: Array<{ productId: string; actualQuantity: number; plannedLocationId: string; mfgDate?: string; expDate?: string }>;
+    packages: Array<{ productId: string; quantity: number; locationId: string }>;
+    force?: boolean;
+  },
+  actorId: string
+) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+  if (receipt.status !== 'SIGNED') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Phiếu không ở trạng thái có thể tạo chứng từ nhập kho' } };
+  }
+
+  const poItems = await dbInstance
+    .select({
+      productId: purchaseOrderItems.productId,
+      quantity: purchaseOrderItems.quantity,
+    })
+    .from(purchaseOrderItems)
+    .where(eq(purchaseOrderItems.orderId, receipt.purchaseOrderId));
+
+  const expectedByProduct = new Map<string, number>(
+    poItems.map((item: { productId: string; quantity: unknown }) => [item.productId, Number(item.quantity)])
+  );
+  const hasOverrun = data.items.some((item) => item.actualQuantity > (expectedByProduct.get(item.productId) ?? 0));
+  if (hasOverrun && !data.force) {
+    return { id, status: receipt.status, warnings: ['QUANTITY_EXCEEDS_PO'] as const };
+  }
+
+  for (const item of data.items) {
+    const product = await dbInstance.query.products.findFirst({
+      where: eq(products.id, item.productId),
+    });
+    if (!product) {
+      await dbInstance.insert(products).values({
+        id: item.productId,
+        name: item.productId,
+        sku: item.productId,
+        category: 'Chua phan loai',
+        unit: 'cai',
+        price: 0,
+      });
+    }
+  }
+
+  const insertedItems: Record<string, string> = {};
+  for (const item of data.items) {
+    const [createdItem] = await dbInstance.insert(goodsReceiptItems).values({
+      receiptId: id,
+      productId: item.productId,
+      expectedQuantity: expectedByProduct.get(item.productId) ?? item.actualQuantity,
+      actualQuantity: item.actualQuantity,
+      plannedLocationId: item.plannedLocationId,
+      mfgDate: item.mfgDate ? new Date(item.mfgDate) : undefined,
+      expDate: item.expDate ? new Date(item.expDate) : undefined,
+    }).returning();
+    insertedItems[item.productId] = createdItem.id;
+  }
+
+  let packageSeq = 1;
+  for (const pkg of data.packages) {
+    const itemId = insertedItems[pkg.productId];
+    const packageCode = `PKG-${receipt.receiptCode}-${String(packageSeq).padStart(3, '0')}`;
+    packageSeq += 1;
+    await dbInstance.insert(packages).values({
+      packageCode,
+      receiptId: id,
+      receiptItemId: itemId,
+      productId: pkg.productId,
+      quantity: pkg.quantity,
+      locationId: pkg.locationId,
+    });
+  }
+
+  await dbInstance.update(goodsReceipts).set({
+    status: 'GR_CREATED',
+    updatedAt: new Date(),
+  }).where(eq(goodsReceipts.id, id));
+
+  await logStatusChange(dbInstance, {
+    entityType: 'goods_receipt',
+    entityId: id,
+    actorId,
+    actorRole: 'quality_management_staff',
+    action: 'CREATE_GR_DOCUMENT',
+    fromStatus: 'SIGNED',
+    toStatus: 'GR_CREATED',
+  });
+
+  return { id, status: 'GR_CREATED', warnings: [] as string[] };
 }
 
 export async function listReceipts(

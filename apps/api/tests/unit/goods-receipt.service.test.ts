@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { db, bootstrap } from '../../src/db';
-import { goodsReceipts, importPlans, importRequests, purchaseOrders, statusHistory, suppliers, users, warehouses } from '../../src/db/schema';
+import { goodsReceiptItems, goodsReceipts, importPlans, importRequests, packages, products, purchaseOrderItems, purchaseOrders, statusHistory, storageLocations, suppliers, users, warehouses } from '../../src/db/schema';
 import { eq } from 'drizzle-orm';
-import { startReceiving } from '../../src/services/goods-receipt.service';
+import { createGrDocument, sign, startReceiving } from '../../src/services/goods-receipt.service';
 
 describe('GoodsReceiptService - startReceiving (red)', () => {
   let qcUserId: string;
@@ -11,6 +11,7 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
   const poId = '11111111-1111-4111-8111-111111111111';
   const planId = '33333333-3333-4333-8333-333333333333';
   const requestId = '22222222-2222-4222-8222-222222222222';
+  const locationId = 'loc-wh-gr-test-001-a1-1';
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
@@ -20,10 +21,15 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
 
   beforeEach(async () => {
     await db.delete(statusHistory);
+    await db.delete(packages);
+    await db.delete(goodsReceiptItems);
     await db.delete(goodsReceipts);
+    await db.delete(purchaseOrderItems);
     await db.delete(purchaseOrders);
     await db.delete(importRequests);
     await db.delete(importPlans);
+    await db.delete(products);
+    await db.delete(storageLocations);
     await db.delete(suppliers);
     await db.delete(warehouses);
     await db.delete(users);
@@ -48,6 +54,14 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
       name: 'Supplier GR Test',
     });
 
+    await db.insert(storageLocations).values({
+      id: locationId,
+      warehouseId,
+      code: 'A1-1',
+      description: 'Day A ke 1 tang 1',
+      status: 'active',
+    });
+
     await db.insert(importPlans).values({
       id: planId,
       planCode: 'KH-202605-0001',
@@ -70,6 +84,23 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
       requestId,
       supplierId,
       status: 'WAITING_RECEIVING',
+    });
+
+    await db.insert(products).values({
+      id: 'prod-001',
+      name: 'Product 001',
+      sku: 'SKU-001',
+      category: 'General',
+      unit: 'cai',
+      price: 1000,
+    });
+
+    await db.insert(purchaseOrderItems).values({
+      orderId: poId,
+      productId: 'prod-001',
+      quantity: 10,
+      unitPrice: 1000,
+      subtotal: 10000,
     });
   });
 
@@ -138,6 +169,127 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
       }, qcUserId)
     ).rejects.toMatchObject({
       error: { code: 'PO_NOT_AWAITING_RECEIVING' },
+    });
+  });
+
+  describe('sign', () => {
+    it('transitions INSPECTION_PASSED to SIGNED and sets signed fields', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0002',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'INSPECTION_PASSED',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await sign(db, receipt.id, qcUserId);
+      expect(result.status).toBe('SIGNED');
+      expect(result.signedById).toBe(qcUserId);
+      expect(result.signedAt).toBeTruthy();
+
+      const saved = await db.query.goodsReceipts.findFirst({ where: eq(goodsReceipts.id, receipt.id) });
+      expect(saved?.status).toBe('SIGNED');
+      expect(saved?.signedById).toBe(qcUserId);
+    });
+
+    it('rejects sign when receipt is not INSPECTION_PASSED', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0003',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'UNDER_INSPECTION',
+        createdById: qcUserId,
+      }).returning();
+
+      await expect(sign(db, receipt.id, qcUserId)).rejects.toMatchObject({
+        error: { code: 'BAD_REQUEST' },
+      });
+    });
+  });
+
+  describe('createGrDocument', () => {
+    it('creates items/packages and transitions to GR_CREATED', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0004',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'SIGNED',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await createGrDocument(db, receipt.id, {
+        items: [{ productId: 'prod-001', actualQuantity: 8, plannedLocationId: locationId }],
+        packages: [{ productId: 'prod-001', quantity: 8, locationId }],
+      }, qcUserId);
+
+      expect(result.status).toBe('GR_CREATED');
+
+      const createdItems = await db.select().from(goodsReceiptItems).where(eq(goodsReceiptItems.receiptId, receipt.id));
+      expect(createdItems.length).toBe(1);
+      expect(createdItems[0].plannedLocationId).toBe(locationId);
+
+      const createdPackages = await db.select().from(packages).where(eq(packages.receiptId, receipt.id));
+      expect(createdPackages.length).toBe(1);
+      expect(createdPackages[0].packageCode).toMatch(/^PKG-GR-202605-0004-\d{3}$/);
+    });
+
+    it('returns QUANTITY_EXCEEDS_PO warning and writes nothing when !force', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0005',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'SIGNED',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await createGrDocument(db, receipt.id, {
+        items: [{ productId: 'prod-001', actualQuantity: 20, plannedLocationId: locationId }],
+        packages: [{ productId: 'prod-001', quantity: 20, locationId }],
+      }, qcUserId);
+
+      expect(result.warnings).toEqual(['QUANTITY_EXCEEDS_PO']);
+
+      const createdItems = await db.select().from(goodsReceiptItems).where(eq(goodsReceiptItems.receiptId, receipt.id));
+      expect(createdItems.length).toBe(0);
+    });
+
+    it('bypasses warning with force=true', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0006',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'SIGNED',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await createGrDocument(db, receipt.id, {
+        items: [{ productId: 'prod-001', actualQuantity: 20, plannedLocationId: locationId }],
+        packages: [{ productId: 'prod-001', quantity: 20, locationId }],
+        force: true,
+      }, qcUserId);
+
+      expect(result.status).toBe('GR_CREATED');
+    });
+
+    it('auto-creates missing product', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0007',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'SIGNED',
+        createdById: qcUserId,
+      }).returning();
+
+      await createGrDocument(db, receipt.id, {
+        items: [{ productId: 'prod-new-001', actualQuantity: 5, plannedLocationId: locationId }],
+        packages: [{ productId: 'prod-new-001', quantity: 5, locationId }],
+        force: true,
+      }, qcUserId);
+
+      const createdProduct = await db.query.products.findFirst({ where: eq(products.id, 'prod-new-001') });
+      expect(createdProduct).toBeTruthy();
+      expect(createdProduct?.category).toBe('Chua phan loai');
+      expect(createdProduct?.price).toBe(0);
     });
   });
 });
