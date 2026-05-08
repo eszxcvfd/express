@@ -5,13 +5,15 @@ import {
   sendPurchaseOrder, recordSupplierResponse, cancelPurchaseOrder,
   PurchaseOrder, PurchaseOrderDetail 
 } from '../api/purchaseOrders'
+import { startReceiving } from '../api/goodsReceipts'
 import { PageHeader } from '../components/ui/PageHeader'
 import { DataTable } from '../components/data/DataTable'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/Dialog'
-import { ShoppingCart, X, Send, CheckCircle, XCircle, Trash2 } from 'lucide-react'
+import { ShoppingCart, X, Send, CheckCircle, XCircle, Trash2, PackageCheck } from 'lucide-react'
 import { format } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import { useAuthStore } from '../stores/auth.store'
+import { useNavigate } from 'react-router-dom'
 
 const STATUS_LABELS: Record<string, string> = {
   WAITING_PERIOD: 'Chờ đến kỳ',
@@ -47,6 +49,7 @@ const StatusBadge: React.FC<{ status: string }> = ({ status }) => (
 const LIMIT = 20
 
 const PurchaseOrderListPage: React.FC = () => {
+  const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const isAdminOrWD = user?.role === 'system_administrator' || user?.role === 'warehouse_director'
   
@@ -59,6 +62,9 @@ const PurchaseOrderListPage: React.FC = () => {
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
+  const [receiverName, setReceiverName] = useState('')
+  const [warehouseIdInput, setWarehouseIdInput] = useState('')
+  const [createReceiptOpen, setCreateReceiptOpen] = useState(false)
 
 
   const fetchOrders = useCallback(async () => {
@@ -140,6 +146,35 @@ const PurchaseOrderListPage: React.FC = () => {
       setDetailOpen(false)
     } catch (err: any) {
       alert(err?.response?.data?.error?.message ?? 'Lỗi khi hủy đơn hàng')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleCreateReceipt = async () => {
+    if (!selectedOrder) return
+    const wid = warehouseIdInput.trim() || selectedOrder.warehouseId || ''
+    if (!wid) {
+      alert('Vui lòng nhập mã kho nhập')
+      return
+    }
+    if (!receiverName.trim()) {
+      alert('Vui lòng nhập tên người tiếp nhận')
+      return
+    }
+    setActionLoading('create_receipt')
+    try {
+      const receipt = await startReceiving({
+        purchaseOrderId: selectedOrder.id,
+        warehouseId: wid,
+        receivedAt: new Date().toISOString(),
+        receiverName: receiverName.trim(),
+      })
+      setCreateReceiptOpen(false)
+      setDetailOpen(false)
+      navigate(`/goods-receipts/${receipt.id}`)
+    } catch (err: any) {
+      alert(err?.response?.data?.error?.message ?? 'Lỗi khi tạo phiếu nhập kho')
     } finally {
       setActionLoading(null)
     }
@@ -322,7 +357,6 @@ const PurchaseOrderListPage: React.FC = () => {
               {/* Action Buttons for Admin/WD */}
               {isAdminOrWD && selectedOrder.status !== 'CANCELLED' && (
                 <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-3 justify-end">
-                  {/* Cancel Button - available for any non-cancelled status for Admin */}
                   <button
                     onClick={() => handleCancel(selectedOrder.id)}
                     disabled={!!actionLoading}
@@ -336,7 +370,6 @@ const PurchaseOrderListPage: React.FC = () => {
                     Hủy đơn hàng
                   </button>
 
-                  {/* Send Now Button - available when in WAITING_PERIOD */}
                   {selectedOrder.status === 'WAITING_PERIOD' && (
                     <button
                       onClick={() => handleSend(selectedOrder.id)}
@@ -352,7 +385,6 @@ const PurchaseOrderListPage: React.FC = () => {
                     </button>
                   )}
 
-                  {/* Record Response Buttons - available when WAITING_PERIOD or SENT_TO_SUPPLIER */}
                   {(selectedOrder.status === 'WAITING_PERIOD' || selectedOrder.status === 'SENT_TO_SUPPLIER') && (
                     <>
                       <button
@@ -381,10 +413,79 @@ const PurchaseOrderListPage: React.FC = () => {
                       </button>
                     </>
                   )}
+
+                  {/* Create Goods Receipt - for SUPPLIER_CONFIRMED_AVAILABLE */}
+                  {selectedOrder.status === 'SUPPLIER_CONFIRMED_AVAILABLE' && (
+                    <button
+                      onClick={() => {
+                        setWarehouseIdInput(selectedOrder.warehouseId ?? '')
+                        setReceiverName('')
+                        setCreateReceiptOpen(true)
+                      }}
+                      disabled={!!actionLoading}
+                      className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-sm transition-all disabled:opacity-50"
+                    >
+                      <PackageCheck className="w-4 h-4" />
+                      Tạo phiếu nhập kho
+                    </button>
+                  )}
                 </div>
               )}
             </div>
           ) : null}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Receipt Dialog */}
+      <Dialog open={createReceiptOpen} onOpenChange={setCreateReceiptOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Tạo phiếu nhập kho</DialogTitle>
+            <DialogDescription>
+              Ghi nhận hàng đã giao đến kho. Phiếu sẽ được tạo và chuyển sang bước kiểm tra hàng hóa.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mã kho nhập</label>
+              <input
+                className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                placeholder="VD: wh-001"
+                value={warehouseIdInput}
+                onChange={e => setWarehouseIdInput(e.target.value)}
+              />
+              <p className="text-xs text-slate-400">Mã kho từ hệ thống (ví dụ: wh-001, wh-002, wh-003)</p>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Người tiếp nhận</label>
+              <input
+                className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                placeholder="Họ tên người tiếp nhận hàng"
+                value={receiverName}
+                onChange={e => setReceiverName(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex gap-3 justify-end pt-2">
+            <button
+              onClick={() => setCreateReceiptOpen(false)}
+              className="px-4 py-2 text-sm border border-slate-200 rounded-lg hover:bg-slate-50"
+            >
+              Hủy
+            </button>
+            <button
+              onClick={handleCreateReceipt}
+              disabled={actionLoading === 'create_receipt'}
+              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {actionLoading === 'create_receipt' ? (
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <PackageCheck className="w-4 h-4" />
+              )}
+              Xác nhận tạo phiếu
+            </button>
+          </div>
         </DialogContent>
       </Dialog>
 

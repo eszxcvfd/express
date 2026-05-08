@@ -25,6 +25,7 @@ export interface PurchaseOrderItem {
 export interface PurchaseOrderDetail extends PurchaseOrder {
   items: PurchaseOrderItem[]
   supplier: { id: string; name: string; email?: string; phone?: string } | null
+  warehouseId?: string
 }
 
 export interface FetchOrdersParams {
