@@ -1,12 +1,13 @@
 import type { ConfirmWarehouseInInput, CreateGrInput, InspectInput, ResolveDefectInput, StartReceivingInput } from '@wms/shared'
 import apiClient from './client'
 
-export async function listGoodsReceipts(params: { status?: string; warehouseId?: string; purchaseOrderId?: string; limit?: number; offset?: number } = {}) {
+export async function listGoodsReceipts(params: { status?: string; statuses?: string[]; warehouseId?: string; purchaseOrderId?: string; limit?: number; offset?: number } = {}) {
   const q = new URLSearchParams()
-  if (params.status) q.set('status', params.status)
+  if (params.statuses && params.statuses.length > 0) q.set('statuses', params.statuses.join(','))
+  else if (params.status) q.set('status', params.status)
   if (params.warehouseId) q.set('warehouseId', params.warehouseId)
   if (params.purchaseOrderId) q.set('purchaseOrderId', params.purchaseOrderId)
-  q.set('limit', String(params.limit ?? 20))
+  q.set('limit', String(params.limit ?? 100))
   q.set('offset', String(params.offset ?? 0))
   const res = await apiClient.get<{ ok: boolean; data: { receipts: any[]; total: number } }>(`/api/v1/goods-receipts?${q}`)
   return res.data.data

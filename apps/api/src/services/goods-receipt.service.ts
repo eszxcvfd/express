@@ -1,4 +1,4 @@
-import { and, eq, ilike, sql } from 'drizzle-orm';
+import { and, eq, ilike, inArray, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { goodsReceiptItems, goodsReceipts, packages, products, purchaseOrderItems, purchaseOrders, storageLocations } from '../db/schema';
 import { logStatusChange } from './status-history.service';
@@ -533,11 +533,15 @@ export async function confirmWarehouseIn(
 
 export async function listReceipts(
   dbInstance: DB,
-  filters: { status?: string; warehouseId?: string; purchaseOrderId?: string; limit?: number; offset?: number }
+  filters: { status?: string; statuses?: string[]; warehouseId?: string; purchaseOrderId?: string; limit?: number; offset?: number }
 ) {
   const { limit = 20, offset = 0 } = filters;
   const conditions = [];
-  if (filters.status) conditions.push(eq(goodsReceipts.status, filters.status));
+  if (filters.statuses && filters.statuses.length > 0) {
+    conditions.push(inArray(goodsReceipts.status, filters.statuses));
+  } else if (filters.status) {
+    conditions.push(eq(goodsReceipts.status, filters.status));
+  }
   if (filters.warehouseId) conditions.push(eq(goodsReceipts.warehouseId, filters.warehouseId));
   if (filters.purchaseOrderId) conditions.push(eq(goodsReceipts.purchaseOrderId, filters.purchaseOrderId));
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

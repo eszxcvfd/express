@@ -20,7 +20,6 @@ type GoodsReceiptRow = {
   receiverName?: string
 }
 
-const LIMIT = 50
 const QC_STATUSES = ['UNDER_INSPECTION', 'INSPECTION_PASSED', 'HAS_DEFECTS', 'PROCESSING_WITH_SUPPLIER', 'SIGNED', 'GR_CREATED', 'LABELS_PRINTED', 'CANCELLED']
 const OP_STATUSES = ['PENDING_WAREHOUSE_IN', 'WAREHOUSING', 'COMPLETED']
 
@@ -49,15 +48,10 @@ const GoodsReceiptListPage: React.FC = () => {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const all: GoodsReceiptRow[] = []
-      for (const status of statuses) {
-        const res = await listGoodsReceipts({ status, limit: LIMIT, offset: 0 })
-        all.push(...((res.receipts ?? []) as GoodsReceiptRow[]))
-      }
-      const unique = Array.from(new Map(all.map((item) => [item.id, item])).values())
-      // Sort newest first
-      unique.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      setRows(unique)
+      const res = await listGoodsReceipts({ statuses, limit: 200, offset: 0 })
+      const list = (res.receipts ?? []) as GoodsReceiptRow[]
+      list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      setRows(list)
     } catch (error: any) {
       alert(error?.response?.data?.error?.message ?? 'Không thể tải danh sách phiếu nhập kho')
     } finally {
@@ -67,6 +61,12 @@ const GoodsReceiptListPage: React.FC = () => {
 
   useEffect(() => { load() }, [load])
   useEffect(() => { setRows([]) }, [tab])
+
+  // Auto-refresh mỗi 30 giây để cập nhật phiếu mới
+  useEffect(() => {
+    const timer = setInterval(load, 30_000)
+    return () => clearInterval(timer)
+  }, [load])
 
   const goDetail = (row: GoodsReceiptRow) => navigate(`/goods-receipts/${row.id}`)
 

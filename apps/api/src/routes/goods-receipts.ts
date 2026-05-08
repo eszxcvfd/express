@@ -15,9 +15,11 @@ const router = new Hono<Env>()
 
 router.get('/', requirePermission('goods-receipts:view'), async (c) => {
   try {
-    const { status, warehouseId, purchaseOrderId, limit, offset } = c.req.query()
+    const { status, statuses, warehouseId, purchaseOrderId, limit, offset } = c.req.query()
+    const parsedStatuses = statuses ? statuses.split(',').map(s => s.trim()).filter(Boolean) : undefined
     const result = await grService.listReceipts(db, {
       status,
+      statuses: parsedStatuses,
       warehouseId,
       purchaseOrderId,
       limit: limit ? Number(limit) : 20,
