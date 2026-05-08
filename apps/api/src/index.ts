@@ -12,6 +12,7 @@ export type Env = {
       username: string
       fullName: string
       role: string
+      supplierId?: string
       [key: string]: any
     }
     qstashPayload: any

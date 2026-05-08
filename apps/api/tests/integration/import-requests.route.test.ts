@@ -185,7 +185,7 @@ describe('Import Requests Route Integration', { timeout: 60000, hookTimeout: 600
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body.ok).toBe(true);
-      expect(body.data.status).toBe('WAREHOUSE_DIRECTOR_APPROVED');
+      expect(body.data.request.status).toBe('WAREHOUSE_DIRECTOR_APPROVED');
     });
 
     it('should return 403 for ACCOUNTING_STAFF', async () => {

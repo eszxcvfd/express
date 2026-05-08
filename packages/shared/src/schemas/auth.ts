@@ -8,6 +8,7 @@ export const USER_ROLES = [
   'quality_management_staff',
   'warehouse_operations_manager',
   'warehouse_operator',
+  'supplier_portal',
 ] as const;
 
 export const USER_STATUSES = ['active', 'inactive', 'locked', 'deleted'] as const;
@@ -28,6 +29,7 @@ export const UserResponseSchema = z.object({
   role: UserRoleSchema,
   status: UserStatusSchema,
   email: z.string().email().nullable(),
+  supplierId: z.string().optional().nullable(),
   createdAt: z.string(),
 });
 
@@ -42,11 +44,13 @@ export const CreateUserSchema = z.object({
   employeeCode: z.string().min(1),
   role: UserRoleSchema,
   email: z.union([z.string().email(), z.literal('')]).optional().transform(v => v === '' ? undefined : v),
+  supplierId: z.string().optional().nullable(),
 });
 
 export const UpdateUserSchema = z.object({
   fullName: z.string().optional(),
   email: z.string().email().nullable().optional(),
+  supplierId: z.string().optional().nullable(),
 });
 
 export const ChangeStatusSchema = z.object({

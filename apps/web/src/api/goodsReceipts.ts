@@ -1,4 +1,4 @@
-import type { ConfirmWarehouseInInput, CreateGrInput, InspectInput, StartReceivingInput } from '@wms/shared'
+import type { ConfirmWarehouseInInput, CreateGrInput, InspectInput, ResolveDefectInput, StartReceivingInput } from '@wms/shared'
 import apiClient from './client'
 
 export async function listGoodsReceipts(params: { status?: string; warehouseId?: string; purchaseOrderId?: string; limit?: number; offset?: number } = {}) {
@@ -34,6 +34,11 @@ export async function inspect(id: string, body: InspectInput) {
 
 export async function handleDefect(id: string) {
   const res = await apiClient.post<{ ok: boolean; data: any }>(`/api/v1/goods-receipts/${id}/handle-defect`)
+  return res.data.data
+}
+
+export async function resolveDefect(id: string, body: ResolveDefectInput) {
+  const res = await apiClient.post<{ ok: boolean; data: any }>(`/api/v1/goods-receipts/${id}/resolve-defect`, body)
   return res.data.data
 }
 

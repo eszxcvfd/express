@@ -169,10 +169,35 @@ export async function approveRequest(requestId: string, actorId: string) {
     toStatus: 'WAREHOUSE_DIRECTOR_APPROVED',
   })
 
-  const { createFromRequest } = await import('./purchase-order.service')
-  const order = await createFromRequest(db, requestId, actorId)
+  let order
+  try {
+    const { createFromRequest } = await import('./purchase-order.service')
+    order = await createFromRequest(db, requestId, actorId)
+  } catch (err: any) {
+    // Rollback: revert status back so user can retry
+    await db
+      .update(importRequests)
+      .set({
+        status: 'PENDING_WAREHOUSE_DIRECTOR',
+        warehouseDirectorActorId: null,
+        warehouseDirectorActedAt: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(importRequests.id, requestId))
+    console.error('[approveRequest] PO creation failed, rolled back import request status:', err)
+    throw {
+      ok: false,
+      error: {
+        status: 500,
+        code: 'PO_CREATION_FAILED',
+        message: err?.error?.message || err?.message || 'Không thể tạo đơn hàng mua. Vui lòng thử lại.',
+      },
+    }
+  }
+
   return { request: updated, order }
 }
+
 
 export async function rejectRequest(requestId: string, actorId: string, reason: string) {
   if (!reason || reason.trim().length < 5) {

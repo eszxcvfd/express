@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bootstrap } from '../../src/db'
 
 vi.mock('../../src/middleware/auth', () => ({
   authMiddleware: async (c: any, next: any) => {
@@ -27,6 +28,10 @@ import { userService } from '../../src/services/user.service'
 import { redis } from '../../src/lib/redis'
 
 describe('Users Route Integration', () => {
+  beforeAll(async () => {
+    await bootstrap()
+  })
+
   beforeEach(() => vi.clearAllMocks())
 
   it('should allow system_administrator to list users', async () => {

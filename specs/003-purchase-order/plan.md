@@ -5,9 +5,11 @@
 ## Summary
 
 Implement the full purchase order workflow (Phase 3) for the Vietnamese WMS:
-QUALITY_STAFF creates import plans → ACCOUNTING_STAFF approves → system creates import requests → WAREHOUSE_DIRECTOR approves → scheduler sends purchase orders to suppliers → ACCOUNTING_STAFF records supplier response → cancellation if unavailable.
+QUALITY_STAFF creates import plans → ACCOUNTING_STAFF approves → system creates import requests → WAREHOUSE_DIRECTOR approves → scheduler sends purchase orders to suppliers → ACCOUNTING_STAFF **or SUPPLIER_PORTAL** records supplier response → cancellation if unavailable.
 
-The feature adds 11 new DB tables, 4 new route files, 4 new service files, 3 new frontend pages, an in-process scheduler, and seed data for 15 products, 5 suppliers, 3 warehouses.
+The feature adds 11 new DB tables, 4 new route files, 4 new service files, 4 new frontend pages (including Supplier Portal), an in-process scheduler, seed data for 15 products, 5 suppliers, 3 warehouses, and **5 supplier portal user accounts**.
+
+**Update 2026-05-09**: Added `supplier_portal` role — a new User Story 5B, FR-020–023, schema change to `users.supplierId`, RBAC additions, data isolation in purchase order routes, and a dedicated Supplier Portal frontend page.
 
 ## Technical Context
 
@@ -196,7 +198,7 @@ RBAC: `purchase_orders:respond` and `purchase_orders:cancel` added to `accountin
 
 ---
 
-### Phase H: RBAC Finalization (Step 9)
+### Phase H: RBAC Finalization
 
 Full RBAC additions to `rbac.ts`:
 
@@ -204,11 +206,14 @@ Full RBAC additions to `rbac.ts`:
 quality_management_staff: + import_plans:create, import_plans:view
 accounting_staff: + import_plans:view, import_plans:review, purchase_orders:view, purchase_orders:respond, purchase_orders:cancel
 warehouse_director: + import_requests:view, import_requests:review, purchase_orders:view
+supplier_portal: + purchase_orders:view, purchase_orders:respond  ← 🆕 NEW ROLE
 ```
+
+Note: `supplier_portal` permissions are scoped by data isolation in service layer (not just RBAC).
 
 ---
 
-### Phase I: Frontend (3 pages)
+### Phase I: Frontend (4 pages) 🆕 updated
 
 1. **ImportPlanListPage.tsx**:
    - QUALITY_STAFF view: list own plans + "Tạo kế hoạch" button + form (warehouse dropdown, expected date, items table with supplier+product cascading dropdowns)
@@ -223,18 +228,28 @@ warehouse_director: + import_requests:view, import_requests:review, purchase_ord
    - ACCOUNTING_STAFF view: list orders by status + Record Response / Cancel actions
    - Status badge for all 5 order statuses
 
-Router: add 3 routes in `router/index.tsx`  
+4. **SupplierPortalPage.tsx** 🆕:
+   - Only accessible to `supplier_portal` role
+   - Shows list of POs belonging to the logged-in NCC (filtered by `supplierId`)
+   - Actions: "Có hàng" / "Không có hàng" buttons for orders in SENT_TO_SUPPLIER
+   - Read-only detail view for other statuses
+   - Simple layout (no full sidebar) — just PO list and action panel
+   - All text Vietnamese
+
+Router: add 4 routes in `router/index.tsx`  
 All text Vietnamese per constitution.
 
 ---
 
 ### Phase J: Tests + Polish
 
-1. Integration tests covering all 6 spec user stories (acceptance scenarios as test cases)
+1. Integration tests covering all 7 spec user stories (acceptance scenarios as test cases), including US-5B (supplier portal)
 2. Unit tests: `import-plan.service.ts`, `import-request.service.ts`, `purchase-order.service.ts`, scheduler logic
-3. Coverage gate: ≥ 80% business logic lines
-4. Vietnamese UI audit: scan all new .tsx files for English strings
-5. Performance validation: list endpoints tested with ≥ 100 records
+3. New unit tests: `purchase-order.service.ts` — `recordResponse` with `supplier_portal` actor verifies supplierId match (403 path)
+4. Coverage gate: ≥ 80% business logic lines
+5. Vietnamese UI audit: scan all new .tsx files for English strings
+6. Performance validation: list endpoints tested with ≥ 100 records
+7. Seed 5 supplier_portal users in dev seed script (`seed.ts`)
 
 ## Complexity Tracking
 

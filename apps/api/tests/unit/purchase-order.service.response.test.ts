@@ -64,6 +64,7 @@ describe('Purchase Order Service: Response & Cancel', () => {
       orderCode: `PO-${Math.random()}`,
       requestId: request.id,
       supplierId: testSupplier.id,
+      warehouseId: testWarehouse.id,
       status
     }).returning();
 

@@ -140,99 +140,38 @@ After work:
 
 ---
 
-## RTK - Rust Token Killer
+## RTK - Rust Token Killer (Codex CLI)
 
-## Description
+**Usage**: Token-optimized CLI proxy for shell commands.
 
-RTK is used to reduce token usage from noisy shell commands. It filters, compresses, and summarizes command outputs before they are added to the conversation context.
+### Rule
 
-### When to Use
+Always prefix shell commands with `rtk`.
 
-Use RTK for noisy commands such as:
-
-- Test commands.
-- Build commands.
-- Type-check commands.
-- Lint commands.
-- Git diff/status/log commands.
-- Search commands.
-- Large file or directory inspection.
-
-Use RTK especially when running:
-
-- `npm test`
-- `pnpm test`
-- `npm run build`
-- `pnpm build`
-- `npm run lint`
-- `pnpm lint`
-- `tsc`
-- `git diff`
-- `git status`
-- `tree`
-- `find`
-- `rg`
-- `grep`
-
-### How to Use
-
-**MANDATORY:** You MUST use RTK-wrapped commands for ALL shell operations to minimize token usage. Direct execution of noisy commands is prohibited.
+Examples:
 
 ```bash
 rtk git status
-rtk git diff
-rtk git log -n 10
-rtk ls .
-rtk grep "<term>" .
-rtk read <file>
-rtk tsc
-rtk lint
-rtk test npm test
-rtk test pnpm test
-rtk npm test
-rtk pnpm test
-rtk vitest
-rtk jest
-rtk next build
+rtk cargo test
+rtk npm run build
+rtk pytest -q
 ```
 
-Avoid raw noisy commands unless absolutely necessary:
+### Meta Commands
 
 ```bash
-npm test
-pnpm test
-git diff
-tree
-find .
-cats large-file.txt
+rtk gain            # Token savings analytics
+rtk gain --history  # Recent command savings history
+rtk proxy <cmd>     # Run raw command without filtering
 ```
 
-### If a command fails:
+### Verification
 
-- Report only the failing file.
-- Report only the failing test.
-- Report only the actionable error.
-- Do not paste the full log unless the user asks.
-
-### Workflow:
-
-**Before editing:**
-a. Use RTK to inspect status and relevant files.
-d. During verification:
-e. Run the smallest relevant test through RTK.
-f. Use RTK for lint/typecheck/build output.
-e. After verification:
-f. Run `rtk gain` only when the user asks to inspect token savings.
-'thank you.
-
-## Active Technologies
-
-- TypeScript 5.x for web and API; SQL for PostgreSQL + Node.js LTS runtime, React, Vite, modular monolith API layers in TypeScript, PostgreSQL access layer, Cloudinary media SDK, shared schema validation for contracts (001-web-api-structure)
-- PostgreSQL for relational and workflow data; Cloudinary for image binaries and transformed image delivery; media metadata persisted in PostgreSQL (001-web-api-structure)
-
-## Recent Changes
-
-- 001-web-api-structure: Added TypeScript 5.x for web and API; SQL for PostgreSQL + Node.js LTS runtime, React, Vite, modular monolith API layers in TypeScript, PostgreSQL access layer, Cloudinary media SDK, shared schema validation for contracts
+```bash
+rtk --version
+rtk gain
+which rtk
+```
 
 ---
 
@@ -948,96 +887,63 @@ It does **not** decide _what to work on_ — use `br`/`bv` for task triage.
 It does **not** perform safe codemods — use `ast-grep` for structural rewrites.  
 It does **not** replace exact text search — use `ripgrep` when you already know the exact string.
 
-**CRITICAL: Use `srcwalk` before reading whole files.** Start with outlines, symbols, callers/callees, and deps. Only use raw/full file reads after narrowing scope.
+**CRITICAL: You MUST use `srcwalk` instead of default CLI tools (like `find`, `grep`, `cat`) and IDE default search tools for all code exploration and search. The following tasks MUST use `srcwalk`:**
 
 ---
 
-## srcwalk Commands
+## srcwalk Mandatory Usage
 
 ### Read — structural outline by default
-- `srcwalk <file>` → structural outline (not raw content)
-- `srcwalk <file> --section <name|line|range>` → focused drill into symbol/section/line
-- `srcwalk <file> --full` → capped raw page only when explicitly requested
+- **Usage:** `srcwalk <file>` → structural outline (not raw content)
+- **Advanced:** Use `--section <name|line|range>` for focused drill into symbol/section/line.
+- **Raw access:** Use capped `--full` for explicit raw pages ONLY when structural outline is insufficient.
 
 ### Find — tree-sitter definitions first, then usages
-- `srcwalk <symbol> --scope <dir>` → definitions first, then usages
-- `srcwalk "<query>, <query>" --scope <dir>` → multi-symbol search
-- `srcwalk <symbol> --expand` → inline source + resolved callees for key hits
+- **Usage:** `srcwalk <symbol> --scope <dir>` → tree-sitter definitions first, then usages.
+- **Multi-search:** `srcwalk "<query>, <query>" --scope <dir>` for multiple symbols.
+- **Context:** Use `--expand` for optional inline source + resolved callees for key hits.
 
 ### Callers — reverse call graph
-- `srcwalk <symbol> --callers --scope <dir>` → single-hop callers
-- `srcwalk <symbol> --callers --depth <N> --scope <dir>` → multi-hop BFS (up to 5 hops)
-- `srcwalk <symbol> --callers --depth <N> --json` → JSON trace with stats
-- **Warnings:** hub guard (high-degree nodes flagged), collision warnings for ambiguous calls
+- **Usage:** `srcwalk <symbol> --callers --scope <dir>` → trace reverse call graph.
+- **Depth:** Supports single-hop or multi-hop BFS (up to 5 hops).
+- **Safety:** Respects **hub guard** (high-degree nodes flagged) and provides **collision warnings** for ambiguous calls.
 
 ### Callees — forward call graph
-- `srcwalk <symbol> --callees --scope <dir>` → direct callees
-- `srcwalk <symbol> --callees --depth <N> --scope <dir>` → transitive callees with depth support
-- Shows both resolved and unresolved calls
+- **Usage:** `srcwalk <symbol> --callees --scope <dir>` → trace forward call graph.
+- **Depth:** Supports depth-limited traversal.
+- **Visibility:** Shows both **resolved** and **unresolved** calls.
 
 ### Deps — blast-radius
-- `srcwalk <file> --deps` → imports AND dependents of a file
-- Use before editing shared files, utilities, route handlers, domain services, or data access modules
+- **Usage:** `srcwalk <file> --deps` → identifies **imports** AND **dependents** of a file.
+- **Mandatory:** Use before editing shared files, utilities, route handlers, or core services.
 
 ### Map — token-annotated directory skeleton
-- `srcwalk --map --scope <dir>` → token-aware directory map
-- Respects `.gitignore`, `.ignore`, git excludes, and parent ignores
-- Use as entry point for repository overview
+- **Usage:** `srcwalk --map --scope <dir>` → token-annotated directory skeleton.
+- **Integrity:** Respects `.gitignore`, `.ignore`, git excludes, and parent ignores.
+- **Entry Point:** Use for repository overview and architectural analysis.
 
 ---
 
 ## Workflow: Outline First, Drill Down Second
 
-```
-srcwalk --map --scope .                         # Start: token-aware repo map
-srcwalk "<feature-or-symbol>" --scope src/      # Find: definitions + usages
-srcwalk "<symbol>" --scope src/ --expand        # Expand: inline source + callees
-srcwalk "<symbol>" --callers --scope src/       # Trace: reverse call graph
-srcwalk "<symbol>" --callees --scope src/       # Trace: forward call graph
-srcwalk path/to/file.ts --deps                  # Blast: file dependencies
-```
-
----
-
-## When to Use What
-
-| Scenario | Command | Why |
-|----------|---------|-----|
-| Cheap repo overview | `srcwalk --map --scope src/` | Token-aware skeleton, respects ignores |
-| Read large file safely | `srcwalk <file>` | Structural outline by default |
-| Drill into symbol/range | `srcwalk <file> --section <name>` | Focused context |
-| Get raw page explicitly | `srcwalk <file> --full` | Only when needed, capped |
-| Find definitions/usages | `srcwalk <symbol> --scope src/` | Tree-sitter definitions first |
-| Inline source + callees | `srcwalk <symbol> --expand` | Key hits with context |
-| Who calls this function? | `srcwalk <symbol> --callers` | BFS up to 5 hops, hub guard |
-| What does it call? | `srcwalk <symbol> --callees` | Forward graph, resolved + unresolved |
-| File blast radius | `srcwalk <file> --deps` | Imports AND dependents |
-| Exact text search | `ripgrep` | Faster when you know the string |
-| Structural refactor | `ast-grep` | Pattern-based codemods |
+1. `srcwalk --map --scope .` → Token-aware repo map.
+2. `srcwalk "<symbol>" --scope src/` → Find definitions + usages.
+3. `srcwalk "<symbol>" --scope src/ --expand` → Inline source + callees.
+4. `srcwalk "<symbol>" --callers --scope src/` → Trace reverse call graph (BFS up to 5 hops).
+5. `srcwalk path/to/file.ts --deps` → Blast-radius: imports AND dependents.
 
 ---
 
 ## Anti-Patterns
-
-- **Don't** `cat` large files before `srcwalk`
-- **Don't** use `srcwalk` for exact strings when `ripgrep` suffices
-- **Don't** use `srcwalk` for codemods; use `ast-grep`
-- **Don't** run global unscoped searches in large repos; use `--scope`
-- **Don't** trust single match; check definitions, usages, callers, deps
-- **Don't** edit shared modules without `--deps` + `--callers`
+- **Don't** `cat` or `view_file` large files before checking the structural outline via `srcwalk`.
+- **Don't** use `srcwalk` for exact strings when `ripgrep` suffices.
+- **Don't** use `srcwalk` for codemods; use `ast-grep`.
+- **Don't** run global unscoped searches in large repos; use `--scope`.
+- **Don't** trust single match; check definitions, usages, callers, deps.
+- **Don't** edit shared modules without checking `--deps` + `--callers`.
 
 ---
 
-## Minimal Agent Instruction
-
-```
-Use srcwalk: Read — outline (not raw), use --section or capped --full for raw pages.
-Find — tree-sitter definitions first, then usages.
-Callers — BFS up to 5 hops, hub guard warnings.
-Callees — forward graph, resolved + unresolved.
-Deps — imports AND dependents (blast-radius).
-Map — token-annotated, respects .gitignore and parent ignores.
-```
 
 ---
 

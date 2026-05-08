@@ -3,6 +3,7 @@ import {
   ConfirmWarehouseInInputSchema,
   CreateGrInputSchema,
   InspectInputSchema,
+  ResolveDefectInputSchema,
   StartReceivingInputSchema,
 } from '@wms/shared'
 import { db } from '../db'
@@ -90,6 +91,22 @@ router.post('/:id/handle-defect', requirePermission('goods-receipts:handle-defec
     return c.json({ ok: true, data: result })
   } catch (err: any) {
     const e = err?.error
+    return c.json({ ok: false, error: e }, e?.status ?? 500)
+  }
+})
+
+router.post('/:id/resolve-defect', requirePermission('goods-receipts:resolve-defects'), async (c) => {
+  try {
+    const id = c.req.param('id')!
+    const user = c.get('user')
+    const parsed = ResolveDefectInputSchema.parse(await c.req.json())
+    const result = await grService.resolveDefect(db, id, parsed, user.id!)
+    return c.json({ ok: true, data: result })
+  } catch (err: any) {
+    const e = err?.error
+    if (!e && err?.name === 'ZodError') {
+      return c.json({ ok: false, error: { status: 400, message: err.issues?.[0]?.message ?? 'Dữ liệu không hợp lệ' } }, 400)
+    }
     return c.json({ ok: false, error: e }, e?.status ?? 500)
   }
 })

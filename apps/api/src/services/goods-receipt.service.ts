@@ -31,8 +31,8 @@ export async function startReceiving(
   const purchaseOrder = await dbInstance.query.purchaseOrders.findFirst({
     where: eq(purchaseOrders.id, data.purchaseOrderId),
   });
-  if (!purchaseOrder || purchaseOrder.status !== 'WAITING_RECEIVING') {
-    throw { error: { code: 'PO_NOT_AWAITING_RECEIVING', status: 400, message: 'Đơn hàng chưa ở trạng thái chờ tiếp nhận' } };
+  if (!purchaseOrder || (purchaseOrder.status !== 'WAITING_RECEIVING' && purchaseOrder.status !== 'SUPPLIER_CONFIRMED_AVAILABLE')) {
+    throw { error: { code: 'PO_NOT_AWAITING_RECEIVING', status: 400, message: 'Đơn hàng chưa ở trạng thái có thể tiếp nhận' } };
   }
 
   const existing = await dbInstance.query.goodsReceipts.findFirst({
@@ -148,6 +148,43 @@ export async function handleDefect(dbInstance: DB, id: string, actorId: string) 
   });
 
   return { id, status: 'PROCESSING_WITH_SUPPLIER' };
+}
+
+export async function resolveDefect(
+  dbInstance: DB,
+  id: string,
+  data: { resolution: string; acceptGoods: boolean },
+  actorId: string
+) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+  if (receipt.status !== 'PROCESSING_WITH_SUPPLIER') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Phiếu không ở trạng thái đang xử lý với NCC' } };
+  }
+
+  const nextStatus = data.acceptGoods ? 'INSPECTION_PASSED' : 'CANCELLED';
+  
+  await dbInstance.update(goodsReceipts).set({
+    status: nextStatus,
+    updatedAt: new Date(),
+  }).where(eq(goodsReceipts.id, id));
+
+  await logStatusChange(dbInstance, {
+    entityType: 'goods_receipt',
+    entityId: id,
+    actorId,
+    actorRole: 'warehouse_director',
+    action: 'RESOLVE_DEFECT',
+    fromStatus: 'PROCESSING_WITH_SUPPLIER',
+    toStatus: nextStatus,
+    reason: data.resolution,
+  });
+
+  return { id, status: nextStatus };
 }
 
 export async function sign(dbInstance: DB, id: string, actorId: string) {

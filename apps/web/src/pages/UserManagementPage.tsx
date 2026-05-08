@@ -28,10 +28,11 @@ const ROLE_LABELS: Record<UserRole, string> = {
   system_administrator: 'Quản trị hệ thống',
   hr_manager: 'Quản lý nhân sự',
   warehouse_director: 'Giám đốc kho',
-  accounting_staff: 'Kế toán',
-  quality_management_staff: 'Quản lý chất lượng',
-  warehouse_operations_manager: 'Quản lý vận hành kho',
-  warehouse_operator: 'Nhân viên kho',
+  accounting_staff: 'Nhân viên kế toán',
+  quality_management_staff: 'Nhân viên quản lý chất lượng',
+  warehouse_operations_manager: 'Trưởng phòng vận hành kho',
+  warehouse_operator: 'Nhân viên vận hành kho',
+  supplier_portal: 'Nhà cung cấp',
 }
 
 const STATUS_LABELS: Record<UserStatus, string> = {

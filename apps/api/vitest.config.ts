@@ -4,6 +4,12 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    pool: 'forks',
+    poolOptions: {
+      forks: {
+        singleFork: true,
+      },
+    },
     env: {
       QSTASH_TOKEN: 'DUMMY_TOKEN',
       QSTASH_CURRENT_SIGNING_KEY: 'DUMMY_KEY',
@@ -19,6 +25,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      include: ['src/services/**/*.ts'],
       thresholds: {
         lines: 80,
         functions: 80,

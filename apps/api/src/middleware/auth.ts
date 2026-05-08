@@ -82,6 +82,7 @@ export const authMiddleware = async (c: Context, next: Next) => {
       username: payload.username as string,
       fullName: payload.fullName as string,
       role: payload.role as string,
+      supplierId: payload.supplierId as string,
       jti: payload.jti,
       exp: payload.exp,
     })

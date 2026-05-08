@@ -113,6 +113,11 @@ export const GoodsReceiptDetailSchema = z.object({
   packages: z.array(GoodsReceiptDetailPackageSchema),
 });
 
+export const ResolveDefectInputSchema = z.object({
+  resolution: z.string().min(10),
+  acceptGoods: z.boolean(),
+});
+
 export type StartReceivingInput = z.infer<typeof StartReceivingInputSchema>;
 export type InspectionResult = z.infer<typeof InspectionResultSchema>;
 export type InspectInput = z.infer<typeof InspectInputSchema>;
@@ -121,5 +126,6 @@ export type CreateGrPackage = z.infer<typeof CreateGrPackageSchema>;
 export type CreateGrInput = z.infer<typeof CreateGrInputSchema>;
 export type ItemUpdate = z.infer<typeof ItemUpdateSchema>;
 export type ConfirmWarehouseInInput = z.infer<typeof ConfirmWarehouseInInputSchema>;
+export type ResolveDefectInput = z.infer<typeof ResolveDefectInputSchema>;
 export type GoodsReceiptListItem = z.infer<typeof GoodsReceiptListItemSchema>;
 export type GoodsReceiptDetail = z.infer<typeof GoodsReceiptDetailSchema>;

@@ -15,6 +15,7 @@ interface DataTableProps<TData> {
   isLoading?: boolean;
   emptyState?: React.ReactNode;
   className?: string;
+  onRowClick?: (row: TData) => void;
 }
 
 export function DataTable<TData>({
@@ -23,6 +24,7 @@ export function DataTable<TData>({
   isLoading,
   emptyState,
   className,
+  onRowClick,
 }: DataTableProps<TData>) {
   const { t } = useTranslation();
   const table = useReactTable({
@@ -64,7 +66,11 @@ export function DataTable<TData>({
             table.getRowModel().rows.map((row) => (
               <tr
                 key={row.id}
-                className="group bg-white transition-colors hover:bg-blue-50/30"
+                className={cn(
+                  'group bg-white transition-colors hover:bg-blue-50/30',
+                  onRowClick && 'cursor-pointer'
+                )}
+                onClick={() => onRowClick?.(row.original)}
               >
                 {row.getVisibleCells().map((cell) => (
                   <td key={cell.id} className="whitespace-nowrap px-6 py-4 text-gray-600">

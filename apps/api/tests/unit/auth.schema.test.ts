@@ -69,8 +69,8 @@ describe('Auth Schemas', () => {
   });
 
   describe('Enums', () => {
-    it('should have exactly 7 roles', () => {
-      expect(USER_ROLES).toHaveLength(7);
+    it('should have exactly 8 roles', () => {
+      expect(USER_ROLES).toHaveLength(8);
     });
 
     it('should have exactly 4 statuses', () => {

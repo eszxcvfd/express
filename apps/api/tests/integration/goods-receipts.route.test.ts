@@ -64,6 +64,7 @@ describe('Goods Receipts Route Integration', { timeout: 60000, hookTimeout: 6000
       orderCode,
       requestId: request.id,
       supplierId,
+      warehouseId,
       status: 'WAITING_RECEIVING',
     }).returning()
 

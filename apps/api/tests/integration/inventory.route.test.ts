@@ -98,6 +98,7 @@ describe('Inventory Route Integration', { timeout: 60000, hookTimeout: 60000 }, 
       orderCode: 'PO-INV-001',
       requestId: request.id,
       supplierId,
+      warehouseId,
       status: 'WAITING_RECEIVING',
     }).returning()
 
@@ -163,5 +164,138 @@ describe('Inventory Route Integration', { timeout: 60000, hookTimeout: 60000 }, 
     expect(movementsRes.status).toBe(200)
     const movementsBody = await movementsRes.json()
     expect(movementsBody.data.length).toBe(2)
+  })
+
+  it('meets performance gates for 500+ list and 50-item warehouse confirmation', async () => {
+    const listPlans = await db.insert(importPlans).values(
+      Array.from({ length: 520 }).map((_, idx) => ({
+        planCode: `PLAN-PERF-LIST-${String(idx + 1).padStart(4, '0')}`,
+        qualityStaffId: qualityId,
+        warehouseId,
+        expectedDate: new Date(),
+        status: 'ACCOUNTING_APPROVED' as const,
+      })),
+    ).returning()
+    const listRequests = await db.insert(importRequests).values(
+      listPlans.map((plan, idx) => ({
+        requestCode: `REQ-PERF-LIST-${String(idx + 1).padStart(4, '0')}`,
+        planId: plan.id,
+        status: 'WAREHOUSE_DIRECTOR_APPROVED' as const,
+      })),
+    ).returning()
+
+    const listOrders = await db.insert(purchaseOrders).values(
+      listRequests.map((request, idx) => ({
+        orderCode: `PO-PERF-LIST-${String(idx + 1).padStart(4, '0')}`,
+        requestId: request.id,
+        supplierId,
+        warehouseId,
+        status: 'WAITING_RECEIVING' as const,
+      })),
+    ).returning()
+
+    const listSeedRows = listOrders.map((order, idx) => ({
+      purchaseOrderId: order.id,
+      warehouseId,
+      receiptCode: `GR-PERF-${String(idx + 1).padStart(4, '0')}`,
+      status: 'PENDING_WAREHOUSE_IN' as const,
+      receivedAt: new Date(),
+      receiverName: `Receiver ${idx + 1}`,
+      createdBy: qualityId,
+      updatedBy: qualityId,
+    }))
+    await db.insert(goodsReceipts).values(listSeedRows)
+
+    const listStart = Date.now()
+    const listRes = await app.request('/api/v1/goods-receipts?status=PENDING_WAREHOUSE_IN&limit=1000&offset=0', {
+      headers: { Authorization: `Bearer ${qualityToken}` },
+    })
+    const listMs = Date.now() - listStart
+    expect(listRes.status).toBe(200)
+    expect(listMs).toBeLessThan(1000)
+
+    const [plan50] = await db.insert(importPlans).values({
+      planCode: 'PLAN-PERF-050',
+      qualityStaffId: qualityId,
+      warehouseId,
+      expectedDate: new Date(),
+      status: 'ACCOUNTING_APPROVED',
+    }).returning()
+
+    const [request50] = await db.insert(importRequests).values({
+      requestCode: 'REQ-PERF-050',
+      planId: plan50.id,
+      status: 'WAREHOUSE_DIRECTOR_APPROVED',
+    }).returning()
+
+    const [order50] = await db.insert(purchaseOrders).values({
+      orderCode: 'PO-PERF-050',
+      requestId: request50.id,
+      supplierId,
+      warehouseId,
+      status: 'WAITING_RECEIVING',
+    }).returning()
+
+    const perfProducts = Array.from({ length: 50 }).map((_, idx) => ({
+      id: `prod-perf-${String(idx + 1).padStart(3, '0')}`,
+      name: `Perf Product ${idx + 1}`,
+      sku: `PERF-${String(idx + 1).padStart(3, '0')}`,
+      category: 'PERF',
+      unit: 'cai',
+      price: 100 + idx,
+    }))
+    await db.insert(products).values(perfProducts)
+
+    const itemRows = perfProducts.map((perfProduct, idx) => ({
+      orderId: order50.id,
+      productId: perfProduct.id,
+      quantity: idx + 1,
+      unitPrice: 100,
+      subtotal: (idx + 1) * 100,
+    }))
+    await db.insert(purchaseOrderItems).values(itemRows)
+
+    const startRes = await app.request('/api/v1/goods-receipts/start-receiving', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${qualityToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ purchaseOrderId: order50.id, warehouseId, receivedAt: new Date().toISOString(), receiverName: 'PERF Starter' }),
+    })
+    const receiptId = (await startRes.json()).data.id as string
+
+    await app.request(`/api/v1/goods-receipts/${receiptId}/inspect`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${qualityToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ result: 'PASS', inspectionResult: { exterior: 'ok', quantityDelivery: 1275, quantityPo: 1275, quality: 'ok', packaging: 'ok' } }),
+    })
+    await app.request(`/api/v1/goods-receipts/${receiptId}/sign`, { method: 'POST', headers: { Authorization: `Bearer ${qualityToken}` } })
+    await app.request(`/api/v1/goods-receipts/${receiptId}/create-gr`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${qualityToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: itemRows.map((item) => ({ productId: item.productId, actualQuantity: item.quantity, plannedLocationId: locationId })),
+        packages: itemRows.map((item) => ({ productId: item.productId, quantity: item.quantity, locationId })),
+      }),
+    })
+    await app.request(`/api/v1/goods-receipts/${receiptId}/confirm-labels`, { method: 'POST', headers: { Authorization: `Bearer ${qualityToken}` } })
+    await app.request(`/api/v1/goods-receipts/${receiptId}/complete-inspection`, { method: 'POST', headers: { Authorization: `Bearer ${qualityToken}` } })
+    await app.request(`/api/v1/goods-receipts/${receiptId}/start-warehousing`, { method: 'POST', headers: { Authorization: `Bearer ${operatorToken}` } })
+
+    const detailRes = await app.request(`/api/v1/goods-receipts/${receiptId}`, {
+      headers: { Authorization: `Bearer ${qualityToken}` },
+    })
+    const detail = await detailRes.json()
+
+    const confirmStart = Date.now()
+    const confirmRes = await app.request(`/api/v1/goods-receipts/${receiptId}/confirm-warehouse-in`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${operatorToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        itemUpdates: detail.data.items.map((item: any) => ({ itemId: item.id, actualLocationId: locationId })),
+      }),
+    })
+    const confirmMs = Date.now() - confirmStart
+
+    expect(confirmRes.status).toBe(200)
+    expect(confirmMs).toBeLessThan(5000)
   })
 })

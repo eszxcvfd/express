@@ -1,6 +1,6 @@
 # Data Model: Quy trình đặt hàng
 
-**Branch**: `003-purchase-order` | **Date**: 2026-05-08
+**Branch**: `003-purchase-order` | **Date**: 2026-05-08 | **Updated**: 2026-05-09 (bổ sung supplier_portal)
 
 ## Entities & Drizzle Schema (additions to `schema.ts`)
 
@@ -29,6 +29,16 @@
 | taxCode | varchar(32) | | |
 | status | varchar(16) | default `active` | active / inactive |
 | createdAt | timestamp+tz | defaultNow | |
+
+### 2B. `users` (modification) 🆕
+
+Add column to existing `users` table:
+
+| Column | Type | Constraints | Notes |
+|--------|------|-------------|-------|
+| supplierId | varchar(32) | FK → suppliers.id, nullable | Only populated for `supplier_portal` role |
+
+Business rule: When `users.role = 'supplier_portal'`, `supplierId` MUST NOT be null. Enforced at application layer (service + API validation).
 
 ### 3. `warehouses`
 
@@ -203,10 +213,12 @@ Side-effect on `WAREHOUSE_DIRECTOR_APPROVED`: system creates `purchase_order` wi
 
 ```
 WAITING_PERIOD → SENT_TO_SUPPLIER           (SYSTEM: scheduler, when plan.expectedDate ≤ now AND request=APPROVED AND plan=APPROVED)
-SENT_TO_SUPPLIER → SUPPLIER_CONFIRMED_AVAILABLE    (ACCOUNTING_STAFF: record response)
-SENT_TO_SUPPLIER → SUPPLIER_CONFIRMED_UNAVAILABLE  (ACCOUNTING_STAFF: record response)
+SENT_TO_SUPPLIER → SUPPLIER_CONFIRMED_AVAILABLE    (ACCOUNTING_STAFF or SUPPLIER_PORTAL: record response)
+SENT_TO_SUPPLIER → SUPPLIER_CONFIRMED_UNAVAILABLE  (ACCOUNTING_STAFF or SUPPLIER_PORTAL: record response)
 SUPPLIER_CONFIRMED_UNAVAILABLE → CANCELLED          (ACCOUNTING_STAFF: cancel + reason)
 ```
+
+Security rule: When actor is `supplier_portal`, service MUST verify `purchase_order.supplierId === actor.supplierId` before allowing response.
 
 ---
 
@@ -216,3 +228,4 @@ SUPPLIER_CONFIRMED_UNAVAILABLE → CANCELLED          (ACCOUNTING_STAFF: cancel 
 - 5 suppliers (sup-001 → sup-005)
 - 3 warehouses (wh-001 → wh-003)
 - 17 supplier_product mappings (per spec)
+- 5 supplier_portal users (one per supplier) 🆕: `ncc_luongthuc`, `ncc_giavi`, `ncc_thucpham`, `ncc_nongsản`, `ncc_haisan` — password: `Ncc@123456`

@@ -1,0 +1,52 @@
+
+ RUN  v1.6.1 /home/trung/Documents/data/2026/schools/express/apps/api
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders (Isolation Read) > should return only POs belonging to the authenticated supplier
+<-- GET /api/v1/purchase-orders
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders (Isolation Read) > should return only POs belonging to the authenticated supplier
+--> GET /api/v1/purchase-orders [32m200[0m 7ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders/:id (Isolation Detail) > should allow supplier to view their own order detail
+<-- GET /api/v1/purchase-orders/2d7d0c1f-9e8a-4fa4-a92a-ef7600fe4875
+--> GET /api/v1/purchase-orders/2d7d0c1f-9e8a-4fa4-a92a-ef7600fe4875 [32m200[0m 5ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders/:id (Isolation Detail) > should block supplier from viewing other supplier's order detail (403)
+<-- GET /api/v1/purchase-orders/924325d2-26bb-42c7-b530-f7824f51fe97
+--> GET /api/v1/purchase-orders/924325d2-26bb-42c7-b530-f7824f51fe97 [33m403[0m 2ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/purchase-orders/:id/record-response (Isolation Respond) > should allow supplier to respond to their own order
+<-- POST /api/v1/purchase-orders/41766387-2ed9-4af0-90f0-7c04f0ba0b76/record-response
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/purchase-orders/:id/record-response (Isolation Respond) > should allow supplier to respond to their own order
+--> POST /api/v1/purchase-orders/41766387-2ed9-4af0-90f0-7c04f0ba0b76/record-response [32m200[0m 8ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/purchase-orders/:id/record-response (Isolation Respond) > should block supplier from responding to other supplier's order (403)
+<-- POST /api/v1/purchase-orders/1903b838-54a3-4efa-b699-b48c0d0cf580/record-response
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/purchase-orders/:id/record-response (Isolation Respond) > should block supplier from responding to other supplier's order (403)
+--> POST /api/v1/purchase-orders/1903b838-54a3-4efa-b699-b48c0d0cf580/record-response [33m403[0m 3ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/users (Validation) > should fail when creating supplier_portal user without supplierId
+<-- POST /api/v1/users
+--> POST /api/v1/users [33m400[0m 4ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders (Performance) > should return 100+ POs in less than 200ms
+<-- GET /api/v1/purchase-orders?limit=100
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders (Performance) > should return 100+ POs in less than 200ms
+--> GET /api/v1/purchase-orders?limit=100 [32m200[0m 5ms
+
+ ✓ tests/integration/supplier-portal.test.ts  (7 tests) 264ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:52:05
+   Duration  2.39s (transform 225ms, setup 0ms, collect 1.91s, tests 264ms, environment 0ms, prepare 49ms)
+

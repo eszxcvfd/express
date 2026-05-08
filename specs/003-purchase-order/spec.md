@@ -2,7 +2,8 @@
 
 **Feature Branch**: `003-purchase-order`  
 **Created**: 2026-05-08  
-**Status**: Draft  
+**Updated**: 2026-05-09 — Bổ sung vai trò Nhà Cung Cấp (supplier_portal)  
+**Status**: Updated  
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,6 +86,24 @@ Sau khi đơn được gửi cho NCC, Kế toán (hoặc người được phân
 
 ---
 
+### User Story 5B - Nhà cung cấp đăng nhập và tự xác nhận đơn hàng (Priority: P2) 🆕
+
+Nhà cung cấp (SUPPLIER_PORTAL) đăng nhập bằng tài khoản do admin cấp, xem danh sách đơn hàng đang chờ phản hồi của mình, và tự xác nhận có hàng hoặc không có hàng trực tiếp trên hệ thống.
+
+**Why this priority**: Cho phép NCC tự phản hồi giảm gánh nặng cho kế toán, tăng tính minh bạch và giảm sai sót khi kế toán nhập thay.
+
+**Independent Test**: Có thể kiểm thử: tạo user `supplier_portal` liên kết với `sup-001`, đăng nhập, thấy đúng đơn hàng của `sup-001` ở trạng thái `SENT_TO_SUPPLIER`, xác nhận có hàng — trạng thái chuyển sang `SUPPLIER_CONFIRMED_AVAILABLE`.
+
+**Acceptance Scenarios**:
+
+1. **Given** user `supplier_portal` đăng nhập, **When** truy cập danh sách đơn hàng, **Then** chỉ thấy đơn hàng thuộc NCC của mình (filter theo `supplierId`), không thấy đơn hàng NCC khác.
+2. **Given** đơn ở trạng thái "Đã gửi NCC" thuộc NCC của user, **When** user `supplier_portal` xác nhận "Có hàng", **Then** trạng thái chuyển sang "NCC xác nhận có hàng", `respondedBy` là id user NCC.
+3. **Given** đơn ở trạng thái "Đã gửi NCC" thuộc NCC của user, **When** user `supplier_portal` xác nhận "Không có hàng", **Then** trạng thái chuyển sang "NCC không có hàng".
+4. **Given** user `supplier_portal` của NCC A, **When** cố gọi API record-response cho đơn hàng của NCC B, **Then** hệ thống trả về lỗi 403.
+5. **Given** admin tạo tài khoản `supplier_portal` và liên kết `supplierId`, **When** user đăng nhập, **Then** JWT token chứa đúng role `supplier_portal`.
+
+---
+
 ### User Story 6 - Kế toán hủy đơn khi NCC không có hàng (Priority: P2)
 
 Khi NCC không có hàng, Kế toán xem danh sách các đơn đó và thực hiện hủy đơn kèm lý do. Lịch sử hủy được lưu lại.
@@ -124,13 +143,21 @@ Khi NCC không có hàng, Kế toán xem danh sách các đơn đó và thực h
 - **FR-010**: Hệ thống PHẢI cho phép WAREHOUSE_DIRECTOR từ chối phiếu yêu cầu kèm lý do bắt buộc.
 - **FR-011**: Hệ thống PHẢI tự động gửi đơn đặt hàng cho NCC khi ĐỦ ba điều kiện: Kế toán đã xác nhận VÀ Giám đốc kho đã xác nhận VÀ đã đến kỳ nhập hàng.
 - **FR-012**: Hệ thống PHẢI lưu thời gian gửi đơn cho NCC sau khi gửi thành công.
-- **FR-013**: Hệ thống PHẢI cho phép ACCOUNTING_STAFF (hoặc người được phân quyền) ghi nhận phản hồi của NCC (có hàng / không có hàng) kèm thời gian và ghi chú tùy chọn.
+- **FR-013**: Hệ thống PHẢI cho phép ACCOUNTING_STAFF hoặc SUPPLIER_PORTAL ghi nhận phản hồi (có hàng / không có hàng) kèm thời gian và ghi chú tùy chọn.
 - **FR-014**: Hệ thống PHẢI cho phép ACCOUNTING_STAFF hủy đơn với lý do bắt buộc khi NCC không có hàng, chuyển trạng thái sang "Đã hủy".
 - **FR-015**: Hệ thống PHẢI lưu đầy đủ lịch sử hủy (người hủy, thời gian hủy, lý do hủy).
-- **FR-016**: Hệ thống PHẢI kiểm soát quyền truy cập theo vai trò: QUALITY_STAFF chỉ thao tác kế hoạch của chính họ; ACCOUNTING_STAFF thao tác xác nhận/từ chối/phản hồi NCC/hủy đơn; WAREHOUSE_DIRECTOR thao tác phiếu yêu cầu; SYSTEM_ADMIN không xử lý nghiệp vụ.
+- **FR-016**: Hệ thống PHẢI kiểm soát quyền truy cập theo vai trò: QUALITY_STAFF chỉ thao tác kế hoạch của chính họ; ACCOUNTING_STAFF thao tác xác nhận/từ chối/phản hồi NCC/hủy đơn; WAREHOUSE_DIRECTOR thao tác phiếu yêu cầu; SUPPLIER_PORTAL chỉ xem và phản hồi đơn hàng của NCC mình; SYSTEM_ADMIN không xử lý nghiệp vụ.
 - **FR-017**: Hệ thống PHẢI hiển thị toàn bộ lịch sử trạng thái của mỗi kế hoạch/phiếu yêu cầu (ai làm gì, lúc nào, lý do nếu có).
 - **FR-018**: Kế hoạch bị Kế toán từ chối (trạng thái `ACCOUNTING_REJECTED`) KHÔNG thể chỉnh sửa hay gửi lại. QUALITY_STAFF phải tạo kế hoạch mới nếu muốn tiếp tục. Hệ thống PHẢI trả về lỗi 400 nếu cố gắng gửi kế hoạch không ở trạng thái `DRAFT`.
 - **FR-019**: Kỳ nhập hàng dự kiến (`expectedDate`) khi tạo kế hoạch PHẢI là ngày hôm nay hoặc trong tương lai. Hệ thống PHẢI trả về lỗi validation nếu `expectedDate` < ngày hiện tại.
+- **FR-020** 🆕: Hệ thống PHẢI hỗ trợ role `supplier_portal` — NCC đăng nhập bằng tài khoản được cấp và tự xác nhận đơn hàng của mình.
+- **FR-021** 🆕: Bảng `users` PHẢI có cột `supplierId` để liên kết user `supplier_portal` với NCC tương ứng.
+- **FR-022** 🆕: Khi user `supplier_portal` gọi API, hệ thống PHẢI áp dụng data isolation theo `supplierId` của user:
+  - `GET /purchase-orders` (list): tự động filter — chỉ trả về đơn thuộc NCC của user (200, có thể 0 results); KHÔNG trả về 403.
+  - `GET /purchase-orders/:id` (detail): nếu đơn thuộc NCC khác → 403 Forbidden.
+  - `POST /purchase-orders/:id/record-response`: nếu đơn thuộc NCC khác → 403 Forbidden.
+  - User `supplier_portal` không thể bypass isolation bằng query param `supplierId` — param bị bỏ qua và thay bằng `user.supplierId` từ JWT.
+- **FR-023** 🆕: Admin PHẢI có thể tạo và quản lý tài khoản `supplier_portal` với trường `supplierId` bắt buộc khi role là `supplier_portal`.
 
 ### Key Entities
 
@@ -138,6 +165,7 @@ Khi NCC không có hàng, Kế toán xem danh sách các đơn đó và thực h
 - **Phiếu yêu cầu nhập hàng** (Import Request): Tài liệu được hệ thống tự động tạo từ kế hoạch đã được Kế toán xác nhận, dùng để WAREHOUSE_DIRECTOR phê duyệt.
 - **Đơn đặt hàng** (Purchase Order): Tài liệu được gửi cho NCC, phát sinh từ phiếu yêu cầu khi đủ điều kiện (2 bên duyệt + đến kỳ).
 - **Nhà cung cấp** (Supplier): Đơn vị cung cấp hàng hóa, nhận đơn đặt hàng và phản hồi.
+- **Tài khoản NCC** (Supplier Portal User) 🆕: User với role `supplier_portal` liên kết 1-1 với một Supplier qua `supplierId`. Có thể đăng nhập và tự xác nhận đơn hàng.
 - **Trạng thái quy trình** (Workflow Status): Tập hợp các trạng thái xác định vị trí của kế hoạch/phiếu/đơn trong luồng xử lý.
 - **Lịch sử thay đổi trạng thái** (Status History): Bản ghi mỗi lần trạng thái thay đổi gồm actor, timestamp, lý do (nếu có).
 
@@ -163,3 +191,6 @@ Khi NCC không có hàng, Kế toán xem danh sách các đơn đó và thực h
 - QUALITY_STAFF không thể thu hồi kế hoạch sau khi đã gửi Kế toán (kể cả khi Kế toán chưa xử lý) — nếu cần thay đổi, luồng xử lý là Kế toán từ chối.
 - SYSTEM_ADMIN không tham gia vào bất kỳ bước nghiệp vụ nào trong Phase 3 — chỉ quản lý tài khoản và quyền.
 - Ghi chú (note) trong kế hoạch nhập hàng và phản hồi NCC là trường tùy chọn, không bắt buộc.
+- 🆕 Mỗi NCC tối đa có một tài khoản `supplier_portal`. Một tài khoản chỉ được liên kết với một NCC (`supplierId` là bắt buộc với role `supplier_portal`).
+- 🆕 Tài khoản `supplier_portal` do SYSTEM_ADMIN hoặc HR_MANAGER tạo và cấp — NCC không tự đăng ký.
+- 🆕 Cả ACCOUNTING_STAFF và SUPPLIER_PORTAL đều có thể ghi nhận phản hồi — đây là backward compatible (kế toán vẫn có thể nhập thay NCC nếu cần).

@@ -1,12 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { ColumnDef } from '@tanstack/react-table'
-import { fetchPurchaseOrders, fetchPurchaseOrderDetail, PurchaseOrder, PurchaseOrderDetail } from '../api/purchaseOrders'
+import { 
+  fetchPurchaseOrders, fetchPurchaseOrderDetail, 
+  sendPurchaseOrder, recordSupplierResponse, cancelPurchaseOrder,
+  PurchaseOrder, PurchaseOrderDetail 
+} from '../api/purchaseOrders'
 import { PageHeader } from '../components/ui/PageHeader'
 import { DataTable } from '../components/data/DataTable'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/Dialog'
-import { ShoppingCart, X } from 'lucide-react'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/Dialog'
+import { ShoppingCart, X, Send, CheckCircle, XCircle, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { vi } from 'date-fns/locale'
+import { useAuthStore } from '../stores/auth.store'
 
 const STATUS_LABELS: Record<string, string> = {
   WAITING_PERIOD: 'Chờ đến kỳ',
@@ -42,6 +47,9 @@ const StatusBadge: React.FC<{ status: string }> = ({ status }) => (
 const LIMIT = 20
 
 const PurchaseOrderListPage: React.FC = () => {
+  const user = useAuthStore((s) => s.user)
+  const isAdminOrWD = user?.role === 'system_administrator' || user?.role === 'warehouse_director'
+  
   const [orders, setOrders] = useState<PurchaseOrder[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -50,6 +58,8 @@ const PurchaseOrderListPage: React.FC = () => {
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrderDetail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [actionLoading, setActionLoading] = useState<string | null>(null)
+
 
   const fetchOrders = useCallback(async () => {
     setLoading(true)
@@ -77,10 +87,61 @@ const PurchaseOrderListPage: React.FC = () => {
     try {
       const detail = await fetchPurchaseOrderDetail(order.id)
       setSelectedOrder(detail)
-    } catch (err) {
+    } catch (err: any) {
       console.error('Không thể tải chi tiết đơn hàng:', err)
+      alert(err?.response?.data?.error?.message ?? 'Không thể tải chi tiết đơn hàng')
+      setDetailOpen(false)
     } finally {
+
       setDetailLoading(false)
+    }
+  }
+
+  const handleSend = async (orderId: string) => {
+    if (!confirm('Bạn có chắc chắn muốn gửi đơn hàng này ngay bây giờ?')) return
+    setActionLoading('send')
+    try {
+      await sendPurchaseOrder(orderId)
+      await fetchOrders()
+      setDetailOpen(false)
+    } catch (err: any) {
+      alert(err?.response?.data?.error?.message ?? 'Lỗi khi gửi đơn hàng')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleRecordResponse = async (orderId: string, hasStock: boolean) => {
+    const msg = hasStock ? 'Xác nhận nhà cung cấp có đủ hàng?' : 'Xác nhận nhà cung cấp không có hàng?'
+    if (!confirm(msg)) return
+    setActionLoading(hasStock ? 'confirm_yes' : 'confirm_no')
+    try {
+      await recordSupplierResponse(orderId, { hasStock, responseNote: 'Xác nhận bởi Admin/Quản lý' })
+      await fetchOrders()
+      setDetailOpen(false)
+    } catch (err: any) {
+      alert(err?.response?.data?.error?.message ?? 'Lỗi khi ghi nhận phản hồi')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleCancel = async (orderId: string) => {
+    const reason = prompt('Nhập lý do hủy đơn hàng (ít nhất 5 ký tự):')
+    if (reason === null) return
+    if (reason.trim().length < 5) {
+      alert('Lý do hủy quá ngắn')
+      return
+    }
+    setActionLoading('cancel')
+    try {
+      await cancelPurchaseOrder(orderId, reason.trim())
+      await fetchOrders()
+      setDetailOpen(false)
+    } catch (err: any) {
+      alert(err?.response?.data?.error?.message ?? 'Lỗi khi hủy đơn hàng')
+    } finally {
+      setActionLoading(null)
     }
   }
 
@@ -110,8 +171,18 @@ const PurchaseOrderListPage: React.FC = () => {
     },
     {
       id: 'action',
-      header: 'Hành động',
-      cell: () => <span className="text-slate-400 text-sm">Sắp có</span>,
+      header: '',
+      cell: ({ row }) => (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            handleRowClick(row.original)
+          }}
+          className="text-blue-600 hover:underline text-sm font-medium"
+        >
+          Xem chi tiết
+        </button>
+      ),
     },
   ]
 
@@ -189,62 +260,134 @@ const PurchaseOrderListPage: React.FC = () => {
                 <X size={16} />
               </button>
             </div>
+            <DialogDescription className="sr-only">
+              Xem thông tin chi tiết các mặt hàng và trạng thái của đơn hàng mua.
+            </DialogDescription>
           </DialogHeader>
 
           {detailLoading ? (
             <div className="py-12 text-center text-slate-400">Đang tải...</div>
           ) : selectedOrder ? (
-            <div className="space-y-4 pt-2">
+            <div className="space-y-6 pt-2">
               {/* Order header */}
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-2 gap-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-100">
                 <div>
-                  <span className="text-slate-500">Mã đơn hàng</span>
-                  <p className="font-semibold">{selectedOrder.orderCode}</p>
+                  <span className="text-slate-500 block mb-1">Mã đơn hàng</span>
+                  <p className="font-bold text-lg text-slate-900">{selectedOrder.orderCode}</p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Trạng thái</span>
+                  <span className="text-slate-500 block mb-1">Trạng thái</span>
                   <p><StatusBadge status={selectedOrder.status} /></p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Nhà cung cấp</span>
-                  <p className="font-medium">{selectedOrder.supplier?.name ?? selectedOrder.supplierName ?? '—'}</p>
+                  <span className="text-slate-500 block mb-1 text-xs uppercase tracking-wider font-semibold">Nhà cung cấp</span>
+                  <p className="font-medium text-slate-800">{selectedOrder.supplier?.name ?? selectedOrder.supplierName ?? '—'}</p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Ngày gửi</span>
-                  <p>{selectedOrder.sentAt ? format(new Date(selectedOrder.sentAt), 'dd/MM/yyyy HH:mm', { locale: vi }) : '—'}</p>
+                  <span className="text-slate-500 block mb-1 text-xs uppercase tracking-wider font-semibold">Ngày gửi</span>
+                  <p className="text-slate-800">{selectedOrder.sentAt ? format(new Date(selectedOrder.sentAt), 'dd/MM/yyyy HH:mm', { locale: vi }) : '—'}</p>
                 </div>
               </div>
 
               {/* Items table */}
               <div>
-                <h4 className="font-medium text-sm text-slate-700 mb-2">Danh sách sản phẩm</h4>
-                <div className="border border-slate-200 rounded-lg overflow-hidden">
+                <h4 className="font-semibold text-sm text-slate-800 mb-3 flex items-center gap-2">
+                  <ShoppingCart className="w-4 h-4 text-blue-600" />
+                  Danh sách sản phẩm
+                </h4>
+                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
                   <table className="w-full text-sm">
-                    <thead className="bg-slate-50 text-slate-600">
+                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                       <tr>
-                        <th className="text-left px-3 py-2">Tên sản phẩm</th>
-                        <th className="text-right px-3 py-2">Số lượng</th>
-                        <th className="text-right px-3 py-2">Đơn giá</th>
-                        <th className="text-right px-3 py-2">Thành tiền</th>
+                        <th className="text-left px-4 py-3 font-medium">Tên sản phẩm</th>
+                        <th className="text-right px-4 py-3 font-medium">Số lượng</th>
+                        <th className="text-right px-4 py-3 font-medium">Đơn giá</th>
+                        <th className="text-right px-4 py-3 font-medium">Thành tiền</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-slate-100">
                       {selectedOrder.items.map((item) => (
-                        <tr key={item.id} className="border-t border-slate-100">
-                          <td className="px-3 py-2">{item.productName ?? item.productId}</td>
-                          <td className="px-3 py-2 text-right">{item.quantity}</td>
-                          <td className="px-3 py-2 text-right">{item.unitPrice.toLocaleString('vi-VN')}đ</td>
-                          <td className="px-3 py-2 text-right font-medium">{item.subtotal.toLocaleString('vi-VN')}đ</td>
+                        <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-3 text-slate-700">{item.productName ?? item.productId}</td>
+                          <td className="px-4 py-3 text-right font-medium text-slate-900">{item.quantity}</td>
+                          <td className="px-4 py-3 text-right text-slate-600">{item.unitPrice.toLocaleString('vi-VN')}đ</td>
+                          <td className="px-4 py-3 text-right font-bold text-blue-600">{item.subtotal.toLocaleString('vi-VN')}đ</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               </div>
+
+              {/* Action Buttons for Admin/WD */}
+              {isAdminOrWD && selectedOrder.status !== 'CANCELLED' && (
+                <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-3 justify-end">
+                  {/* Cancel Button - available for any non-cancelled status for Admin */}
+                  <button
+                    onClick={() => handleCancel(selectedOrder.id)}
+                    disabled={!!actionLoading}
+                    className="flex items-center gap-2 px-4 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 text-sm font-medium transition-all disabled:opacity-50"
+                  >
+                    {actionLoading === 'cancel' ? (
+                      <span className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <Trash2 className="w-4 h-4" />
+                    )}
+                    Hủy đơn hàng
+                  </button>
+
+                  {/* Send Now Button - available when in WAITING_PERIOD */}
+                  {selectedOrder.status === 'WAITING_PERIOD' && (
+                    <button
+                      onClick={() => handleSend(selectedOrder.id)}
+                      disabled={!!actionLoading}
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium shadow-sm shadow-blue-100 transition-all disabled:opacity-50"
+                    >
+                      {actionLoading === 'send' ? (
+                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4" />
+                      )}
+                      Gửi ngay
+                    </button>
+                  )}
+
+                  {/* Record Response Buttons - available when WAITING_PERIOD or SENT_TO_SUPPLIER */}
+                  {(selectedOrder.status === 'WAITING_PERIOD' || selectedOrder.status === 'SENT_TO_SUPPLIER') && (
+                    <>
+                      <button
+                        onClick={() => handleRecordResponse(selectedOrder.id, false)}
+                        disabled={!!actionLoading}
+                        className="flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 text-sm font-medium transition-all disabled:opacity-50"
+                      >
+                        {actionLoading === 'confirm_no' ? (
+                          <span className="w-4 h-4 border-2 border-orange-700 border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <XCircle className="w-4 h-4" />
+                        )}
+                        Xác nhận hết hàng
+                      </button>
+                      <button
+                        onClick={() => handleRecordResponse(selectedOrder.id, true)}
+                        disabled={!!actionLoading}
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium shadow-sm shadow-green-100 transition-all disabled:opacity-50"
+                      >
+                        {actionLoading === 'confirm_yes' ? (
+                          <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <CheckCircle className="w-4 h-4" />
+                        )}
+                        Xác nhận có hàng
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           ) : null}
         </DialogContent>
       </Dialog>
+
     </div>
   )
 }

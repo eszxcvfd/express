@@ -6,7 +6,7 @@ import { Env } from '../index'
 
 const router = new Hono<Env>()
 
-const VALID_ENTITY_TYPES = ['import_plan', 'import_request', 'purchase_order'] as const
+const VALID_ENTITY_TYPES = ['import_plan', 'import_request', 'purchase_order', 'goods_receipt'] as const
 
 router.get('/', async (c) => {
   const { entityType, entityId } = c.req.query()

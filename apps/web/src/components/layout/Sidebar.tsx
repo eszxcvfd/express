@@ -19,6 +19,7 @@ import {
   HelpCircle,
   ClipboardList,
   FileCheck,
+  PackageCheck,
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useTranslation } from 'react-i18next'
@@ -52,6 +53,8 @@ export const Sidebar: React.FC = () => {
     const canViewImportPlans = user?.role && ['quality_management_staff', 'accounting_staff', 'system_administrator'].includes(user.role)
     const canViewImportRequests = user?.role && ['warehouse_director', 'system_administrator'].includes(user.role)
     const canViewPurchaseOrders = user?.role && ['accounting_staff', 'warehouse_director', 'system_administrator'].includes(user.role)
+    const canViewGoodsReceipts = user?.role && ['quality_management_staff', 'warehouse_director', 'warehouse_operator', 'system_administrator'].includes(user.role)
+    const isSupplier = user?.role === 'supplier_portal'
 
         return (
           <aside 
@@ -98,6 +101,20 @@ export const Sidebar: React.FC = () => {
                     comingSoon={!module.enabled}
                   />
                 ))
+              )}
+
+              {isSupplier && (
+                <div className="pt-4 mt-4 border-t border-slate-800 space-y-1">
+                  <div className={cn("px-3 mb-2 text-[10px] uppercase font-bold tracking-wider text-slate-500", !sidebarOpen && "sr-only")}>
+                    Nhà cung cấp
+                  </div>
+                  <NavItem 
+                    to="/supplier-portal" 
+                    icon={Package} 
+                    label="Cổng thông tin NCC" 
+                    collapsed={!sidebarOpen} 
+                  />
+                </div>
               )}
 
               {(canViewUsers || canViewAudit) && (
@@ -152,6 +169,19 @@ export const Sidebar: React.FC = () => {
                       collapsed={!sidebarOpen}
                     />
                   )}
+                </div>
+              )}
+              {canViewGoodsReceipts && (
+                <div className="pt-4 mt-4 border-t border-slate-800 space-y-1">
+                  <div className={cn("px-3 mb-2 text-[10px] uppercase font-bold tracking-wider text-slate-500", !sidebarOpen && "sr-only")}>
+                    Nhà kho
+                  </div>
+                  <NavItem
+                    to="/goods-receipts"
+                    icon={PackageCheck}
+                    label="Nhập kho"
+                    collapsed={!sidebarOpen}
+                  />
                 </div>
               )}
             </nav>

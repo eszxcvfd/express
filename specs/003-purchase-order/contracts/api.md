@@ -103,17 +103,20 @@ Response: `{ data: { request: ImportRequest } }` (status: WAREHOUSE_DIRECTOR_REJ
 ## Purchase Orders
 
 ### GET /purchase-orders
-Permission: `purchase_orders:view` (ACCOUNTING_STAFF, WAREHOUSE_DIRECTOR)  
+Permission: `purchase_orders:view` (ACCOUNTING_STAFF, WAREHOUSE_DIRECTOR, SUPPLIER_PORTAL)  
 Query: `?status=&supplierId=&limit=20&offset=0`  
+**Data isolation**: When role = `supplier_portal`, ignores `supplierId` query param and automatically filters to `supplierId = user.supplierId`. Returns 200 with 0 results if no matching orders (never 403 on list).  
 Response: `{ data: { orders: PurchaseOrder[], total: number } }`
 
 ### GET /purchase-orders/:id
 Permission: `purchase_orders:view`  
+**Data isolation**: `supplier_portal` gets 403 Forbidden if `order.supplierId !== user.supplierId`.  
 Response: `{ data: { order: PurchaseOrder, items: PurchaseOrderItem[], response?: SupplierResponse } }`
 
 ### POST /purchase-orders/:id/record-response
-Permission: `purchase_orders:respond` (ACCOUNTING_STAFF)  
+Permission: `purchase_orders:respond` (ACCOUNTING_STAFF **or** SUPPLIER_PORTAL)  
 Allowed when status = SENT_TO_SUPPLIER.  
+**Data isolation**: `supplier_portal` gets 403 Forbidden if `order.supplierId !== user.supplierId`.  
 Body: `{ "hasStock": true|false, "responseNote": "..." }`  
 Response: `{ data: { order: PurchaseOrder, response: SupplierResponse } }`
 

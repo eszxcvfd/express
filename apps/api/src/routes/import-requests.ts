@@ -44,7 +44,7 @@ router.post('/:id/approve', requirePermission('import-requests:approve'), async 
   const user = c.get('user')
   try {
     const result = await importRequestService.approveRequest(id, user.id)
-    return c.json({ ok: true, data: result.request })
+    return c.json({ ok: true, data: result })
   } catch (err: any) {
     if (err.error?.status) return c.json(err, err.error.status)
     throw err

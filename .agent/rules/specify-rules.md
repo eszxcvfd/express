@@ -1,6 +1,6 @@
 # express Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2026-05-08
+Auto-generated from all feature plans. Last updated: 2026-05-09
 
 ## Active Technologies
 - TypeScript 5.x (API + Web) + Hono (API), React 18 + React Router, Drizzle ORM, Zod, i18next (Vietnamese UI), Vitest + Supertest (tests) (003-purchase-order)
@@ -24,9 +24,10 @@ npm test && npm run lint
 TypeScript 5.x, Node.js LTS: Follow standard conventions
 
 ## Recent Changes
+- 004-warehouse-receiving: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+- 004-warehouse-receiving: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 - 003-purchase-order: Added TypeScript 5.x (API + Web) + Hono (API), React 18 + React Router, Drizzle ORM, Zod, i18next (Vietnamese UI), Vitest + Supertest (tests)
 
-- 002-auth-authorization: Added TypeScript 5.x, Node.js LTS + Hono (API), drizzle-orm (DB), jose (JWT RS256), bcryptjs (password hash), @upstash/redis (session/blocklist), React + TanStack Query (Frontend)
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->

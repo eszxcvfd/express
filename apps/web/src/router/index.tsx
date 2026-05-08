@@ -10,6 +10,9 @@ const AuditLog = lazy(() => import('../pages/AuditLogPage'))
 const PurchaseOrderList = lazy(() => import('../pages/PurchaseOrderListPage'))
 const ImportPlanList = lazy(() => import('../pages/ImportPlanListPage'))
 const ImportRequestList = lazy(() => import('../pages/ImportRequestListPage'))
+const GoodsReceiptListPage = lazy(() => import('../pages/GoodsReceiptListPage'))
+const GoodsReceiptDetailPage = lazy(() => import('../pages/GoodsReceiptDetailPage'))
+const SupplierPortal = lazy(() => import('../pages/SupplierPortalPage'))
 import LoginPage from '../pages/LoginPage'
 import PrivateRoute from '../components/PrivateRoute'
 
@@ -105,6 +108,36 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
         ),
       },
       {
+        path: 'goods-receipts',
+        element: (
+          <PrivateRoute requiredRoles={['quality_management_staff', 'warehouse_director', 'warehouse_operator', 'system_administrator']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <GoodsReceiptListPage />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: 'goods-receipts/:id',
+        element: (
+          <PrivateRoute requiredRoles={['quality_management_staff', 'warehouse_director', 'warehouse_operator', 'system_administrator']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <GoodsReceiptDetailPage />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: 'supplier-portal',
+        element: (
+          <PrivateRoute requiredRoles={['supplier_portal']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <SupplierPortal />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
         path: 'settings',
         element: <ModuleNotAvailable />, // Placeholder for settings
       },
@@ -114,5 +147,10 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
       },
     ],
   },
-])
+], {
+  future: {
+    v7_startTransition: true,
+    v7_relativeSplatPath: true,
+  },
+})
 

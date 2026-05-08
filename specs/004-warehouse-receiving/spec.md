@@ -36,6 +36,7 @@ Nhân viên QC kiểm tra ngoại quan, số lượng, chất lượng, ngày s�
 2. **Given** đơn ở trạng thái "Đang kiểm tra hàng", **When** nhân viên QC phát hiện sai sót và nhập mô tả lỗi, **Then** đơn chuyển sang trạng thái "Có sai sót" và thông báo đến Ban Giám đốc kho.
 3. **Given** đơn ở trạng thái "Có sai sót", **When** Ban Giám đốc tiếp nhận và bắt đầu xử lý với nhà cung cấp, **Then** trạng thái chuyển sang "Đang xử lý với NCC".
 4. **Given** hàng có ngày sản xuất hoặc hạn sử dụng, **When** nhân viên QC nhập thông tin, **Then** hệ thống lưu trữ thông tin này gắn với kiện hàng.
+5. **Given** đơn ở trạng thái "Đang xử lý với NCC", **When** Ban Giám đốc kho xác nhận kết quả xử lý, **Then** trạng thái chuyển sang "Hàng đạt yêu cầu" (nếu chấp nhận nhập) hoặc "Đã hủy" (nếu trả hàng).
 
 ---
 
@@ -132,6 +133,7 @@ Nhân viên Vận hành kho xem phiếu, đưa hàng vào đúng vị trí lưu 
 - **FR-006**: Hệ thống PHẢI cho phép nhân viên QC xác nhận hàng đạt yêu cầu (chuyển sang "Hàng đạt yêu cầu") hoặc ghi nhận sai sót (chuyển sang "Có sai sót").
 - **FR-007**: Khi ghi nhận sai sót, hệ thống PHẢI yêu cầu nhập mô tả lỗi và thông báo đến Ban Giám đốc kho.
 - **FR-008**: Ban Giám đốc kho PHẢI có khả năng tiếp nhận và cập nhật trạng thái xử lý sai sót với nhà cung cấp.
+- **FR-008b**: Hệ thống PHẢI cho phép Ban Giám đốc kho quyết định kết quả xử lý sai sót: chuyển trạng thái thành "Hàng đạt yêu cầu" để tiếp tục nhập kho, hoặc "Đã hủy" để hủy quy trình nhập.
 
 **Ký nhận và tạo phiếu nhập kho**
 

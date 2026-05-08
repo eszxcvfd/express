@@ -1,0 +1,749 @@
+
+ RUN  v1.6.1 /home/trung/Documents/data/2026/schools/express/apps/api
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > GET /api/v1/purchase-orders > should return paginated list for ACCOUNTING_STAFF
+<-- GET /api/v1/purchase-orders?limit=10&offset=0
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > GET /api/v1/purchase-orders > should return paginated list for ACCOUNTING_STAFF
+--> GET /api/v1/purchase-orders?limit=10&offset=0 [32m200[0m 6ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > GET /api/v1/purchase-orders > should return 403 for QUALITY_STAFF
+<-- GET /api/v1/purchase-orders
+--> GET /api/v1/purchase-orders [33m403[0m 2ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > GET /api/v1/purchase-orders/:id > should return order detail with items
+<-- GET /api/v1/purchase-orders/61f16428-fe78-493c-bb64-6c7833bb8d16
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > GET /api/v1/purchase-orders/:id > should return order detail with items
+--> GET /api/v1/purchase-orders/61f16428-fe78-493c-bb64-6c7833bb8d16 [32m200[0m 4ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > GET /api/v1/purchase-orders/:id > should return 404 for unknown id
+<-- GET /api/v1/purchase-orders/0a741029-da57-4ed8-b1db-47f3cec99259
+--> GET /api/v1/purchase-orders/0a741029-da57-4ed8-b1db-47f3cec99259 [33m404[0m 2ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/record-response > should record response and update status for ACCOUNTING_STAFF
+<-- POST /api/v1/purchase-orders/2f172dca-c52c-4bf1-87a5-c4fa72261a2e/record-response
+--> POST /api/v1/purchase-orders/2f172dca-c52c-4bf1-87a5-c4fa72261a2e/record-response [32m200[0m 4ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/record-response > should return 400 when order is not in SENT_TO_SUPPLIER status
+<-- POST /api/v1/purchase-orders/66468a76-7347-4205-9248-1bb76b4c3d2c/record-response
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/record-response > should return 400 when order is not in SENT_TO_SUPPLIER status
+--> POST /api/v1/purchase-orders/66468a76-7347-4205-9248-1bb76b4c3d2c/record-response [33m400[0m 2ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/record-response > should return 409 when response already exists
+<-- POST /api/v1/purchase-orders/8bab3b17-dee4-4a9e-9aa1-8ba9729e58a4/record-response
+--> POST /api/v1/purchase-orders/8bab3b17-dee4-4a9e-9aa1-8ba9729e58a4/record-response [33m409[0m 2ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/cancel > should cancel order for ACCOUNTING_STAFF when status is CONFIRMED_UNAVAILABLE
+<-- POST /api/v1/purchase-orders/3e531a67-1454-4853-865d-1a98cdcd495c/cancel
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/cancel > should cancel order for ACCOUNTING_STAFF when status is CONFIRMED_UNAVAILABLE
+--> POST /api/v1/purchase-orders/3e531a67-1454-4853-865d-1a98cdcd495c/cancel [32m200[0m 3ms
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/cancel > should return 400 when reason is too short
+<-- POST /api/v1/purchase-orders/f4ddbf9f-171e-424a-9a2c-59b6ac1a0bc1/cancel
+--> POST /api/v1/purchase-orders/f4ddbf9f-171e-424a-9a2c-59b6ac1a0bc1/cancel [33m400[0m 1ms
+
+ ✓ tests/integration/purchase-orders.route.test.ts  (10 tests) 1247ms
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration > POST /api/v1/purchase-orders/:id/cancel > should return 400 when order status is not CONFIRMED_UNAVAILABLE
+<-- POST /api/v1/purchase-orders/9f0bf873-40b1-42be-b800-122b56b9c005/cancel
+--> POST /api/v1/purchase-orders/9f0bf873-40b1-42be-b800-122b56b9c005/cancel [33m400[0m 2ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration > covers US1-US6 happy path + edge cases + RBAC checks
+<-- POST /api/v1/goods-receipts/start-receiving
+
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration > covers US1-US6 happy path + edge cases + RBAC checks
+--> POST /api/v1/goods-receipts/start-receiving [32m200[0m 6ms
+<-- POST /api/v1/goods-receipts/start-receiving
+--> POST /api/v1/goods-receipts/start-receiving [33m409[0m 3ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/inspect
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/inspect [32m200[0m 3ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/sign
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/sign [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/create-gr
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/create-gr [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/create-gr?force=true
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/create-gr?force=true [32m200[0m 6ms
+<-- GET /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/labels
+--> GET /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/labels [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/confirm-labels
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/confirm-labels [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/complete-inspection
+
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration > covers US1-US6 happy path + edge cases + RBAC checks
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/complete-inspection [32m200[0m 3ms
+<-- GET /api/v1/goods-receipts?status=PENDING_WAREHOUSE_IN
+
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration > covers US1-US6 happy path + edge cases + RBAC checks
+--> GET /api/v1/goods-receipts?status=PENDING_WAREHOUSE_IN [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/start-warehousing
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/start-warehousing [32m200[0m 2ms
+<-- GET /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed
+--> GET /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/confirm-warehouse-in
+
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration > covers US1-US6 happy path + edge cases + RBAC checks
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/confirm-warehouse-in [32m200[0m 9ms
+<-- POST /api/v1/goods-receipts/start-receiving
+--> POST /api/v1/goods-receipts/start-receiving [32m200[0m 4ms
+<-- POST /api/v1/goods-receipts/76d3351c-a1a9-450b-9ebe-3a0b615fa1a9/inspect
+
+ ✓ tests/integration/goods-receipts.route.test.ts  (1 test) 1169ms
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration > covers US1-US6 happy path + edge cases + RBAC checks
+--> POST /api/v1/goods-receipts/76d3351c-a1a9-450b-9ebe-3a0b615fa1a9/inspect [32m200[0m 3ms
+<-- POST /api/v1/goods-receipts/76d3351c-a1a9-450b-9ebe-3a0b615fa1a9/handle-defect
+--> POST /api/v1/goods-receipts/76d3351c-a1a9-450b-9ebe-3a0b615fa1a9/handle-defect [32m200[0m 3ms
+<-- POST /api/v1/goods-receipts/start-receiving
+--> POST /api/v1/goods-receipts/start-receiving [33m403[0m 1ms
+<-- POST /api/v1/goods-receipts/76d3351c-a1a9-450b-9ebe-3a0b615fa1a9/inspect
+--> POST /api/v1/goods-receipts/76d3351c-a1a9-450b-9ebe-3a0b615fa1a9/inspect [33m403[0m 1ms
+<-- POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/start-warehousing
+--> POST /api/v1/goods-receipts/7a3f3196-5942-4855-9e7c-c555721c26ed/start-warehousing [33m403[0m 1ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration > returns inventory and movement rows after GR completion
+<-- POST /api/v1/goods-receipts/start-receiving
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration > returns inventory and movement rows after GR completion
+--> POST /api/v1/goods-receipts/start-receiving [32m200[0m 5ms
+<-- POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/inspect
+--> POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/inspect [32m200[0m 3ms
+<-- POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/sign
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration > returns inventory and movement rows after GR completion
+--> POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/sign [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/create-gr
+--> POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/create-gr [32m200[0m 6ms
+<-- POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/confirm-labels
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration > returns inventory and movement rows after GR completion
+--> POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/confirm-labels [32m200[0m 3ms
+<-- POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/complete-inspection
+--> POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/complete-inspection [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/start-warehousing
+--> POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/start-warehousing [32m200[0m 2ms
+<-- GET /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef
+--> GET /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/confirm-warehouse-in
+--> POST /api/v1/goods-receipts/21d8a35a-ec29-4149-a899-6603195c1bef/confirm-warehouse-in [32m200[0m 11ms
+<-- GET /api/v1/inventory?warehouseId=wh-inv-001
+--> GET /api/v1/inventory?warehouseId=wh-inv-001 [32m200[0m 1ms
+<-- GET /api/v1/inventory/movements?receiptId=21d8a35a-ec29-4149-a899-6603195c1bef
+--> GET /api/v1/inventory/movements?receiptId=21d8a35a-ec29-4149-a899-6603195c1bef [32m200[0m 2ms
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration > meets performance gates for 500+ list and 50-item warehouse confirmation
+<-- GET /api/v1/goods-receipts?status=PENDING_WAREHOUSE_IN&limit=1000&offset=0
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration > meets performance gates for 500+ list and 50-item warehouse confirmation
+--> GET /api/v1/goods-receipts?status=PENDING_WAREHOUSE_IN&limit=1000&offset=0 [32m200[0m 11ms
+<-- POST /api/v1/goods-receipts/start-receiving
+--> POST /api/v1/goods-receipts/start-receiving [32m200[0m 4ms
+<-- POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/inspect
+--> POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/inspect [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/sign
+--> POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/sign [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/create-gr
+--> POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/create-gr [32m200[0m 63ms
+<-- POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/confirm-labels
+--> POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/confirm-labels [32m200[0m 3ms
+<-- POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/complete-inspection
+
+ ✓ tests/integration/inventory.route.test.ts  (2 tests) 1500ms
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration > meets performance gates for 500+ list and 50-item warehouse confirmation
+--> POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/complete-inspection [32m200[0m 2ms
+<-- POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/start-warehousing
+--> POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/start-warehousing [32m200[0m 2ms
+<-- GET /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368
+--> GET /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368 [32m200[0m 3ms
+<-- POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/confirm-warehouse-in
+--> POST /api/v1/goods-receipts/ac12609e-38e6-4941-8e7e-4c71f5f66368/confirm-warehouse-in [32m200[0m 105ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders (Isolation Read) > should return only POs belonging to the authenticated supplier
+<-- GET /api/v1/purchase-orders
+--> GET /api/v1/purchase-orders [32m200[0m 3ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders/:id (Isolation Detail) > should allow supplier to view their own order detail
+<-- GET /api/v1/purchase-orders/a8594241-a59a-40d3-97f9-91f68b853163
+--> GET /api/v1/purchase-orders/a8594241-a59a-40d3-97f9-91f68b853163 [32m200[0m 2ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders/:id (Isolation Detail) > should block supplier from viewing other supplier's order detail (403)
+<-- GET /api/v1/purchase-orders/0c08bcd3-a120-411e-979b-72da087af70c
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders/:id (Isolation Detail) > should block supplier from viewing other supplier's order detail (403)
+--> GET /api/v1/purchase-orders/0c08bcd3-a120-411e-979b-72da087af70c [33m403[0m 2ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/purchase-orders/:id/record-response (Isolation Respond) > should allow supplier to respond to their own order
+<-- POST /api/v1/purchase-orders/ef8dca86-62d1-4717-b2e3-2d059a66e5ad/record-response
+--> POST /api/v1/purchase-orders/ef8dca86-62d1-4717-b2e3-2d059a66e5ad/record-response [32m200[0m 3ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/purchase-orders/:id/record-response (Isolation Respond) > should block supplier from responding to other supplier's order (403)
+<-- POST /api/v1/purchase-orders/7fa5effd-9d7e-404d-ab53-34c9c7c0c4f5/record-response
+--> POST /api/v1/purchase-orders/7fa5effd-9d7e-404d-ab53-34c9c7c0c4f5/record-response [33m403[0m 1ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > POST /api/v1/users (Validation) > should fail when creating supplier_portal user without supplierId
+<-- POST /api/v1/users
+--> POST /api/v1/users [33m400[0m 2ms
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration > GET /api/v1/purchase-orders (Performance) > should return 100+ POs in less than 200ms
+<-- GET /api/v1/purchase-orders?limit=100
+--> GET /api/v1/purchase-orders?limit=100 [32m200[0m 3ms
+
+ ✓ tests/integration/supplier-portal.test.ts  (7 tests) 1183ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > GET /api/v1/import-requests > should return list for WAREHOUSE_DIRECTOR
+<-- GET /api/v1/import-requests
+--> GET /api/v1/import-requests [32m200[0m 3ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > GET /api/v1/import-requests > should return 403 for QUALITY_STAFF
+<-- GET /api/v1/import-requests
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > GET /api/v1/import-requests > should return 403 for QUALITY_STAFF
+--> GET /api/v1/import-requests [33m403[0m 2ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > GET /api/v1/import-requests > should filter by status
+<-- GET /api/v1/import-requests?status=WAREHOUSE_DIRECTOR_APPROVED
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > GET /api/v1/import-requests > should filter by status
+--> GET /api/v1/import-requests?status=WAREHOUSE_DIRECTOR_APPROVED [32m200[0m 2ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > GET /api/v1/import-requests/:id > should return detail with items for WAREHOUSE_DIRECTOR
+<-- GET /api/v1/import-requests/3630f4a3-0a22-4cc2-8df5-48c7b599677c
+--> GET /api/v1/import-requests/3630f4a3-0a22-4cc2-8df5-48c7b599677c [32m200[0m 3ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > GET /api/v1/import-requests/:id > should return 404 for unknown id
+<-- GET /api/v1/import-requests/00000000-0000-0000-0000-000000000000
+--> GET /api/v1/import-requests/00000000-0000-0000-0000-000000000000 [33m404[0m 1ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > POST /api/v1/import-requests/:id/approve > should approve PENDING request for WAREHOUSE_DIRECTOR
+<-- POST /api/v1/import-requests/6fd94f8f-c8c9-4b67-9a73-176cc890439d/approve
+--> POST /api/v1/import-requests/6fd94f8f-c8c9-4b67-9a73-176cc890439d/approve [32m200[0m 6ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > POST /api/v1/import-requests/:id/approve > should return 403 for ACCOUNTING_STAFF
+<-- POST /api/v1/import-requests/1dbfca6a-502f-4cc5-b815-1f65b70fc827/approve
+--> POST /api/v1/import-requests/1dbfca6a-502f-4cc5-b815-1f65b70fc827/approve [33m403[0m 1ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > POST /api/v1/import-requests/:id/approve > should return 400 when approving already-approved request
+<-- POST /api/v1/import-requests/32f3baad-9ed3-4fb4-adda-f2302925c837/approve
+--> POST /api/v1/import-requests/32f3baad-9ed3-4fb4-adda-f2302925c837/approve [33m400[0m 2ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > POST /api/v1/import-requests/:id/reject > should reject with valid reason
+<-- POST /api/v1/import-requests/ca6f2dc1-273c-4dbf-92c7-287cd5869e81/reject
+--> POST /api/v1/import-requests/ca6f2dc1-273c-4dbf-92c7-287cd5869e81/reject [32m200[0m 2ms
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration > POST /api/v1/import-requests/:id/reject > should return 400 without reason
+<-- POST /api/v1/import-requests/ff1468f5-2122-45e1-86b6-f1112aa8c43a/reject
+--> POST /api/v1/import-requests/ff1468f5-2122-45e1-86b6-f1112aa8c43a/reject [33m400[0m 1ms
+
+ ✓ tests/integration/import-requests.route.test.ts  (10 tests) 1167ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans > should create plan for QUALITY_STAFF
+<-- POST /api/v1/import-plans
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans > should create plan for QUALITY_STAFF
+--> POST /api/v1/import-plans [32m201[0m 6ms
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans > should return 403 for ACCOUNTING_STAFF
+<-- POST /api/v1/import-plans
+--> POST /api/v1/import-plans [33m403[0m 1ms
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > GET /api/v1/import-plans > should return paginated list
+<-- GET /api/v1/import-plans?limit=10&offset=0
+--> GET /api/v1/import-plans?limit=10&offset=0 [32m200[0m 2ms
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans/:id/submit > should submit plan
+<-- POST /api/v1/import-plans/35efa453-5044-4a6e-8e2b-9627aa8b06a8/submit
+--> POST /api/v1/import-plans/35efa453-5044-4a6e-8e2b-9627aa8b06a8/submit [32m200[0m 2ms
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans/:id/approve > should allow ACCOUNTING_STAFF to approve PENDING_ACCOUNTING plan
+<-- POST /api/v1/import-plans/057c9d13-3c5b-4611-ab2f-0c86d7e6546f/approve
+--> POST /api/v1/import-plans/057c9d13-3c5b-4611-ab2f-0c86d7e6546f/approve [32m200[0m 4ms
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans/:id/approve > should return 403 for QUALITY_STAFF
+<-- POST /api/v1/import-plans/5fc3ba3f-6fd7-46b4-8542-5a997b042346/approve
+--> POST /api/v1/import-plans/5fc3ba3f-6fd7-46b4-8542-5a997b042346/approve [33m403[0m 1ms
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans/:id/reject > should reject with valid reason
+<-- POST /api/v1/import-plans/261d3236-c2cd-4884-9c33-1b38a8ea5143/reject
+--> POST /api/v1/import-plans/261d3236-c2cd-4884-9c33-1b38a8ea5143/reject [32m200[0m 2ms
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans/:id/reject > should return 400 for too short reason
+<-- POST /api/v1/import-plans/03ae4fda-6ed9-4b31-b9ea-ae79c3ffa1e6/reject
+
+ ✓ tests/integration/import-plans.route.test.ts  (8 tests) 1129ms
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration > POST /api/v1/import-plans/:id/reject > should return 400 for too short reason
+--> POST /api/v1/import-plans/03ae4fda-6ed9-4b31-b9ea-ae79c3ffa1e6/reject [33m400[0m 2ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow admin to list audit logs
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow admin to list audit logs
+--> POST /api/v1/auth/login [32m200[0m 65ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow admin to list audit logs
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow admin to list audit logs
+--> POST /api/v1/auth/login [32m200[0m 63ms
+<-- GET /api/v1/audit
+--> GET /api/v1/audit [32m200[0m 2ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow HR manager (with audit:view) to list audit logs
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow HR manager (with audit:view) to list audit logs
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow HR manager (with audit:view) to list audit logs
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should allow HR manager (with audit:view) to list audit logs
+--> POST /api/v1/auth/login [32m200[0m 59ms
+<-- GET /api/v1/audit
+--> GET /api/v1/audit [32m200[0m 2ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should forbid operator (without audit:view) from listing audit logs
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should forbid operator (without audit:view) from listing audit logs
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should forbid operator (without audit:view) from listing audit logs
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should forbid operator (without audit:view) from listing audit logs
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- GET /api/v1/audit
+--> GET /api/v1/audit [33m403[0m 1ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actionType
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actionType
+--> POST /api/v1/auth/login [32m200[0m 62ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actionType
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actionType
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- GET /api/v1/audit?actionType=created
+--> GET /api/v1/audit?actionType=created [32m200[0m 2ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actorName/Id
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actorName/Id
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actorName/Id
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actorName/Id
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- GET /api/v1/audit?actorId=System%20Admin
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by actorName/Id
+--> GET /api/v1/audit?actorId=System%20Admin [32m200[0m 2ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by date range
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by date range
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by date range
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should filter logs by date range
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- GET /api/v1/audit?dateFrom=2024-01-02&dateTo=2024-01-02
+--> GET /api/v1/audit?dateFrom=2024-01-02&dateTo=2024-01-02 [32m200[0m 2ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should handle pagination
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should handle pagination
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should handle pagination
+--> POST /api/v1/auth/login [32m200[0m 62ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should handle pagination
+--> POST /api/v1/auth/login [32m200[0m 62ms
+<-- GET /api/v1/audit?limit=2&page=1
+--> GET /api/v1/audit?limit=2&page=1 [32m200[0m 1ms
+<-- GET /api/v1/audit?limit=2&page=2
+--> GET /api/v1/audit?limit=2&page=2 [32m200[0m 1ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should cover dateTo with ISO string and default limit
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should cover dateTo with ISO string and default limit
+--> POST /api/v1/auth/login [32m200[0m 64ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should cover dateTo with ISO string and default limit
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should cover dateTo with ISO string and default limit
+--> POST /api/v1/auth/login [32m200[0m 62ms
+<-- GET /api/v1/audit?dateTo=2024-01-02T23:59:59.999Z
+--> GET /api/v1/audit?dateTo=2024-01-02T23:59:59.999Z [32m200[0m 2ms
+<-- GET /api/v1/audit
+--> GET /api/v1/audit [32m200[0m 1ms
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should return empty result for non-matching actorId
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should return empty result for non-matching actorId
+--> POST /api/v1/auth/login [32m200[0m 62ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should return empty result for non-matching actorId
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should return empty result for non-matching actorId
+--> POST /api/v1/auth/login [32m200[0m 61ms
+<-- GET /api/v1/audit?actorId=NonExistent
+
+ ✓ tests/integration/audit.test.ts  (9 tests) 3301ms
+stdout | tests/integration/audit.test.ts > Audit Log Integration > should return empty result for non-matching actorId
+--> GET /api/v1/audit?actorId=NonExistent [32m200[0m 2ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/goods-receipt.route.test.ts > GoodsReceipt Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/goods-receipt.route.test.ts  (2 tests | 2 failed) 1104ms
+   ❯ tests/integration/goods-receipt.route.test.ts > GoodsReceipt Route Integration > runs full defect resolution workflow
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/integration/goods-receipt.route.test.ts > GoodsReceipt Route Integration > returns 403 for unauthorized role calling resolve-defect
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+stdout | tests/integration/user.service.test.ts > UserService Integration
+Bootstrapping database schema...
+
+ ✓ tests/integration/user.service.test.ts  (7 tests) 2392ms
+stdout | tests/integration/modules.test.ts > Modules API Integration > GET /health > should return 200 and ok:true
+<-- GET /health
+--> GET /health [32m200[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > GET /api/v1/modules > should return 200 and list of modules
+<-- GET /api/v1/modules
+--> GET /api/v1/modules [32m200[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > POST /api/v1/modules > should return 201 on success
+<-- POST /api/v1/modules
+--> POST /api/v1/modules [32m201[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > POST /api/v1/modules > should return 409 on duplicate slug
+<-- POST /api/v1/modules
+--> POST /api/v1/modules [33m409[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > POST /api/v1/modules > should return 422 on invalid slug
+<-- POST /api/v1/modules
+--> POST /api/v1/modules [33m422[0m 1ms
+
+ ✓ tests/integration/modules.test.ts  (7 tests) 7ms
+stdout | tests/integration/modules.test.ts > Modules API Integration > PATCH /api/v1/modules/:slug > should return 200 on success
+<-- PATCH /api/v1/modules/test
+--> PATCH /api/v1/modules/test [32m200[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > PATCH /api/v1/modules/:slug > should return 404 if not found
+<-- PATCH /api/v1/modules/non-existent
+--> PATCH /api/v1/modules/non-existent [33m404[0m 0ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should allow system_administrator to list users
+<-- GET /api/v1/users
+--> GET /api/v1/users [32m200[0m 0ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should allow hr_manager to list users
+<-- GET /api/v1/users
+--> GET /api/v1/users [32m200[0m 0ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should block warehouse_operator from listing users
+<-- GET /api/v1/users
+--> GET /api/v1/users [33m403[0m 1ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should allow hr_manager to create user
+<-- POST /api/v1/users
+--> POST /api/v1/users [32m201[0m 0ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should allow admin to lock a user and invalidate session
+<-- PATCH /api/v1/users/user-to-lock/status
+--> PATCH /api/v1/users/user-to-lock/status [32m200[0m 0ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should prevent self-locking
+<-- PATCH /api/v1/users/admin-id/status
+--> PATCH /api/v1/users/admin-id/status [33m400[0m 0ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should allow system_administrator to change user role and invalidate session
+<-- PATCH /api/v1/users/user-to-promote/role
+--> PATCH /api/v1/users/user-to-promote/role [32m200[0m 0ms
+
+stdout | tests/integration/users.test.ts > Users Route Integration > should allow hr_manager to change roles
+<-- PATCH /api/v1/users/some-id/role
+--> PATCH /api/v1/users/some-id/role [32m200[0m 0ms
+
+ ✓ tests/integration/users.test.ts  (9 tests) 1061ms
+stdout | tests/integration/users.test.ts > Users Route Integration > should return 422 for unknown role
+<-- PATCH /api/v1/users/some-id/role
+--> PATCH /api/v1/users/some-id/role [33m422[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should login successfully with valid credentials
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should return 401 for invalid credentials
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should return 401 for locked user
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should ignore remember_me field
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 0ms
+
+ ✓ tests/integration/auth.route.test.ts  (6 tests) 4ms
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should invalidate session on logout
+<-- POST /api/v1/auth/logout
+--> POST /api/v1/auth/logout [32m200[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should return current user info on /me
+<-- GET /api/v1/auth/me
+--> GET /api/v1/auth/me [32m200[0m 0ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/status-history.route.test.ts > Status History Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/status-history.route.test.ts > Status History Route Integration > should return 401 if not authenticated
+<-- GET /api/v1/status-history?entityType=import_plan&entityId=f59d8b18-d737-483c-9517-8a4b8d280507
+--> GET /api/v1/status-history?entityType=import_plan&entityId=f59d8b18-d737-483c-9517-8a4b8d280507 [33m401[0m 0ms
+
+stdout | tests/integration/status-history.route.test.ts > Status History Route Integration > should return 400 for invalid entityType
+<-- GET /api/v1/status-history?entityType=invalid&entityId=f59d8b18-d737-483c-9517-8a4b8d280507
+
+stdout | tests/integration/status-history.route.test.ts > Status History Route Integration > should return 400 for invalid entityType
+--> GET /api/v1/status-history?entityType=invalid&entityId=f59d8b18-d737-483c-9517-8a4b8d280507 [33m400[0m 2ms
+
+stdout | tests/integration/status-history.route.test.ts > Status History Route Integration > should return 200 with history ordered by date ASC
+<-- GET /api/v1/status-history?entityType=import_plan&entityId=f59d8b18-d737-483c-9517-8a4b8d280507
+--> GET /api/v1/status-history?entityType=import_plan&entityId=f59d8b18-d737-483c-9517-8a4b8d280507 [32m200[0m 2ms
+
+stdout | tests/integration/status-history.route.test.ts > Status History Route Integration > should return 200 with empty array for unknown entityId
+<-- GET /api/v1/status-history?entityType=import_plan&entityId=f8bcfbf8-070a-458e-9f8e-08d81665745b
+--> GET /api/v1/status-history?entityType=import_plan&entityId=f8bcfbf8-070a-458e-9f8e-08d81665745b [32m200[0m 1ms
+
+ ✓ tests/integration/status-history.route.test.ts  (4 tests) 1063ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/webhooks.test.ts > Webhooks Integration > POST /api/v1/webhooks/audit > should return 200 and process record.created
+<-- POST /api/v1/webhooks/audit
+--> POST /api/v1/webhooks/audit [32m200[0m 1ms
+
+stdout | tests/integration/webhooks.test.ts > Webhooks Integration > POST /api/v1/webhooks/audit > should return 200 and skip if already processed
+<-- POST /api/v1/webhooks/audit
+--> POST /api/v1/webhooks/audit [32m200[0m 0ms
+
+ ✓ tests/integration/webhooks.test.ts  (3 tests) 4ms
+stdout | tests/integration/webhooks.test.ts > Webhooks Integration > POST /api/v1/webhooks/notification > should return 200 and process notification
+<-- POST /api/v1/webhooks/notification
+--> POST /api/v1/webhooks/notification [32m200[0m 0ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > GET /api/v1/notifications > should return 200 and paginated notifications
+<-- GET /api/v1/notifications?page=1&limit=20
+--> GET /api/v1/notifications?page=1&limit=20 [32m200[0m 1ms
+
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > PATCH /api/v1/notifications/:id/dismiss > should return 200 on success
+<-- PATCH /api/v1/notifications/n1/dismiss
+--> PATCH /api/v1/notifications/n1/dismiss [32m200[0m 1ms
+
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > PATCH /api/v1/notifications/:id/dismiss > should return 404 on failure
+<-- PATCH /api/v1/notifications/missing/dismiss
+--> PATCH /api/v1/notifications/missing/dismiss [33m404[0m 0ms
+
+ ✓ tests/integration/notifications.test.ts  (4 tests) 4ms
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > PATCH /api/v1/notifications/dismiss-all > should return 200 and count
+<-- PATCH /api/v1/notifications/dismiss-all
+--> PATCH /api/v1/notifications/dismiss-all [32m200[0m 0ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/reference.test.ts > Reference Data Routes Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/reference.test.ts > Reference Data Routes Integration > should allow quality_management_staff to view products
+<-- GET /api/v1/products
+--> GET /api/v1/products [32m200[0m 2ms
+
+stdout | tests/integration/reference.test.ts > Reference Data Routes Integration > should allow accounting_staff to view products
+<-- GET /api/v1/products
+--> GET /api/v1/products [32m200[0m 1ms
+
+stdout | tests/integration/reference.test.ts > Reference Data Routes Integration > should allow quality_management_staff to view suppliers
+<-- GET /api/v1/suppliers
+--> GET /api/v1/suppliers [32m200[0m 1ms
+
+ ✓ tests/integration/reference.test.ts  (4 tests) 1120ms
+stdout | tests/integration/reference.test.ts > Reference Data Routes Integration > should allow quality_management_staff to view warehouses
+<-- GET /api/v1/warehouses
+--> GET /api/v1/warehouses [32m200[0m 1ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/seed.test.ts > Admin Seed Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/seed.test.ts > Admin Seed Integration > should allow the seeded admin to login
+<-- POST /api/v1/auth/login
+
+stdout | tests/integration/seed.test.ts > Admin Seed Integration > should allow the seeded admin to login
+--> POST /api/v1/auth/login [32m200[0m 64ms
+
+ ✓ tests/integration/seed.test.ts  (2 tests) 1283ms
+stdout | tests/integration/auth.test.ts > Auth Integration > should logout successfully and block further requests
+<-- GET /api/v1/notifications
+--> GET /api/v1/notifications [32m200[0m 0ms
+<-- POST /api/v1/auth/logout
+--> POST /api/v1/auth/logout [32m200[0m 0ms
+
+stdout | tests/integration/auth.test.ts > Auth Integration > should require auth for media signing
+<-- POST /api/v1/media/sign
+--> POST /api/v1/media/sign [33m401[0m 0ms
+
+ ✓ tests/integration/auth.test.ts  (3 tests) 3ms
+stdout | tests/integration/auth.test.ts > Auth Integration > should sign media upload when authenticated
+<-- POST /api/v1/media/sign
+--> POST /api/v1/media/sign [32m200[0m 1ms
+
+stdout | tests/integration/db-schema.test.ts > Database Schema Integration
+Bootstrapping database schema...
+
+ ✓ tests/integration/db-schema.test.ts  (3 tests) 2199ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/scheduler.route.test.ts > Internal Scheduler Route Integration
+Bootstrapping database schema...
+
+stdout | tests/integration/scheduler.route.test.ts > Internal Scheduler Route Integration > should return 401 if secret is missing and not from loopback
+<-- POST /api/v1/internal/scheduler/send-purchase-orders
+--> POST /api/v1/internal/scheduler/send-purchase-orders [33m401[0m 0ms
+
+stdout | tests/integration/scheduler.route.test.ts > Internal Scheduler Route Integration > should return 200 with correct secret
+<-- POST /api/v1/internal/scheduler/send-purchase-orders
+--> POST /api/v1/internal/scheduler/send-purchase-orders [32m200[0m 2ms
+
+stdout | tests/integration/scheduler.route.test.ts > Internal Scheduler Route Integration > should return 200 from localhost without secret
+<-- POST /api/v1/internal/scheduler/send-purchase-orders
+--> POST /api/v1/internal/scheduler/send-purchase-orders [32m200[0m 1ms
+
+ ✓ tests/integration/scheduler.route.test.ts  (3 tests) 1039ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+ ✓ tests/integration/statuses.test.ts  (1 test) 2ms
+stdout | tests/integration/statuses.test.ts > Document Statuses API Integration > GET /api/v1/statuses > should return 200 and list of statuses
+<-- GET /api/v1/statuses
+--> GET /api/v1/statuses [32m200[0m 1ms
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/goods-receipt.route.test.ts > GoodsReceipt Route Integration > runs full defect resolution workflow
+ FAIL  tests/integration/goods-receipt.route.test.ts > GoodsReceipt Route Integration > returns 403 for unauthorized role calling resolve-defect
+error: null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+ ❯ pe.Oe ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:432:11
+ ❯ pe.Xe ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:210:16
+ ❯ pe.parse ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:102:25
+ ❯ ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pglite/src/pglite.ts:610:9
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:5647098
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2448657
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2478644
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2479248
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:5304952
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:3893895
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 430, severity: 'ERROR', code: '23502', detail: 'Failing row contains (e185194d-eac9-4e0a-950e-b6e85e2bf270, PO-GR-001, e22fab96-d580-47b7-b81d-96044cc3055b, sup-gr-001, null, WAITING_RECEIVING, null, null, null, null, null, 2026-05-09 02:11:58.326+07, 2026-05-09 02:11:58.326+07).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'purchase_orders', column: 'warehouse_id', dataType: undefined, constraint: undefined, file: 'execMain.c', line: '1988', routine: 'ExecConstraints', query: 'insert into "purchase_orders" ("id", "order_code", "request_id", "supplier_id", "warehouse_id", "status", "sent_at", "cancelled_at", "cancel_reason", "cancel_actor_id", "notes", "created_at", "updated_at") values (default, $1, $2, $3, default, $4, default, default, default, default, default, default, default) returning "id", "order_code", "request_id", "supplier_id", "warehouse_id", "status", "sent_at", "cancelled_at", "cancel_reason", "cancel_actor_id", "notes", "created_at", "updated_at"', params: [ 'PO-GR-001', 'e22fab96-d580-47b7-b81d-96044cc3055b', 'sup-gr-001', 'WAITING_RECEIVING' ], queryOptions: { rowMode: 'array', parsers: { '1082': 'Function<1082>', '1114': 'Function<1114>', '1184': 'Function<1184>', '1186': 'Function<1186>' } } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed | 20 passed (21)
+      Tests  2 failed | 103 passed (105)
+   Start at  02:11:37
+   Duration  42.49s (transform 307ms, setup 0ms, collect 20.01s, tests 21.98s, environment 0ms, prepare 45ms)
+
+undefined
+/home/trung/Documents/data/2026/schools/express/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run tests/integration/

@@ -1,0 +1,107 @@
+
+> @wms/api@1.0.0 test /home/trung/Documents/data/2026/schools/express/apps/api
+> vitest run tests/unit/goods-receipt.service.test.ts
+
+
+ RUN  v1.6.1 /home/trung/Documents/data/2026/schools/express/apps/api
+
+stdout | tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red)
+Bootstrapping database schema...
+
+ ❯ tests/unit/goods-receipt.service.test.ts  (23 tests | 23 failed) 2817ms
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > creates GR in UNDER_INSPECTION with receivedAt and receiverName
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > creates status history entry for transition to UNDER_INSPECTION
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > throws DUPLICATE_GR when GR already exists for PO
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > throws PO_NOT_AWAITING_RECEIVING when PO status is not WAITING_RECEIVING
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > recordInspection > transitions UNDER_INSPECTION to INSPECTION_PASSED on success
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > recordInspection > transitions UNDER_INSPECTION to HAS_DEFECTS and records description
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > recordInspection > throws error if defectDescription is too short
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > handleDefect > transitions HAS_DEFECTS to PROCESSING_WITH_SUPPLIER
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > resolveDefect > transitions PROCESSING_WITH_SUPPLIER to INSPECTION_PASSED when accepted
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > resolveDefect > transitions PROCESSING_WITH_SUPPLIER to CANCELLED when rejected
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > sign > transitions INSPECTION_PASSED to SIGNED and sets signed fields
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > sign > rejects sign when receipt is not INSPECTION_PASSED
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > creates items/packages and transitions to GR_CREATED
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > returns QUANTITY_EXCEEDS_PO warning and writes nothing when !force
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > bypasses warning with force=true
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > auto-creates missing product
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > confirmLabels > transitions GR_CREATED->LABELS_PRINTED and marks package labels printed
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > confirmLabels > rejects confirmLabels when status is not GR_CREATED
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > completeInspection > transitions LABELS_PRINTED->PENDING_WAREHOUSE_IN
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > completeInspection > rejects completeInspection when status is not LABELS_PRINTED
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > getLabels > returns print label data shape with product and location join
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > startWarehousing > transitions PENDING_WAREHOUSE_IN to WAREHOUSING
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+   ❯ tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > confirmWarehouseIn > transitions WAREHOUSING->COMPLETED and updates inventory
+     → null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > creates GR in UNDER_INSPECTION with receivedAt and receiverName
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > creates status history entry for transition to UNDER_INSPECTION
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > throws DUPLICATE_GR when GR already exists for PO
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > throws PO_NOT_AWAITING_RECEIVING when PO status is not WAITING_RECEIVING
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > recordInspection > transitions UNDER_INSPECTION to INSPECTION_PASSED on success
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > recordInspection > transitions UNDER_INSPECTION to HAS_DEFECTS and records description
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > recordInspection > throws error if defectDescription is too short
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > handleDefect > transitions HAS_DEFECTS to PROCESSING_WITH_SUPPLIER
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > resolveDefect > transitions PROCESSING_WITH_SUPPLIER to INSPECTION_PASSED when accepted
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > resolveDefect > transitions PROCESSING_WITH_SUPPLIER to CANCELLED when rejected
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > sign > transitions INSPECTION_PASSED to SIGNED and sets signed fields
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > sign > rejects sign when receipt is not INSPECTION_PASSED
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > creates items/packages and transitions to GR_CREATED
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > returns QUANTITY_EXCEEDS_PO warning and writes nothing when !force
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > bypasses warning with force=true
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > createGrDocument > auto-creates missing product
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > confirmLabels > transitions GR_CREATED->LABELS_PRINTED and marks package labels printed
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > confirmLabels > rejects confirmLabels when status is not GR_CREATED
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > completeInspection > transitions LABELS_PRINTED->PENDING_WAREHOUSE_IN
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > completeInspection > rejects completeInspection when status is not LABELS_PRINTED
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > getLabels > returns print label data shape with product and location join
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > startWarehousing > transitions PENDING_WAREHOUSE_IN to WAREHOUSING
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red) > confirmWarehouseIn > transitions WAREHOUSING->COMPLETED and updates inventory
+error: null value in column "warehouse_id" of relation "purchase_orders" violates not-null constraint
+ ❯ pe.Oe ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:432:11
+ ❯ pe.Xe ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:210:16
+ ❯ pe.parse ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:102:25
+ ❯ ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pglite/src/pglite.ts:610:9
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:5647098
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2448657
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2478644
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2479248
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:5304952
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:3893895
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 440, severity: 'ERROR', code: '23502', detail: 'Failing row contains (11111111-1111-4111-8111-111111111111, PO-202605-0001, 22222222-2222-4222-8222-222222222222, sup-gr-test-001, null, WAITING_RECEIVING, null, null, null, null, null, 2026-05-09 02:11:03.637+07, 2026-05-09 02:11:03.637+07).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'purchase_orders', column: 'warehouse_id', dataType: undefined, constraint: undefined, file: 'execMain.c', line: '1988', routine: 'ExecConstraints', query: 'insert into "purchase_orders" ("id", "order_code", "request_id", "supplier_id", "warehouse_id", "status", "sent_at", "cancelled_at", "cancel_reason", "cancel_actor_id", "notes", "created_at", "updated_at") values ($1, $2, $3, $4, default, $5, default, default, default, default, default, default, default)', params: [ '11111111-1111-4111-8111-111111111111', 'PO-202605-0001', '22222222-2222-4222-8222-222222222222', 'sup-gr-test-001', 'WAITING_RECEIVING' ], queryOptions: { rowMode: 'object', parsers: { '1082': 'Function<1082>', '1114': 'Function<1114>', '1184': 'Function<1184>', '1186': 'Function<1186>' } } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ Test Files  1 failed (1)
+      Tests  23 failed (23)
+   Start at  02:11:00
+   Duration  3.41s (transform 106ms, setup 0ms, collect 336ms, tests 2.82s, environment 0ms, prepare 56ms)
+
+/home/trung/Documents/data/2026/schools/express/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wms/api@1.0.0 test: `vitest run tests/unit/goods-receipt.service.test.ts`
+Exit status 1

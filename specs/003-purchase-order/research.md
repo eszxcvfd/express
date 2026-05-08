@@ -1,78 +1,106 @@
-# Research: Quy trình đặt hàng (Purchase Order Workflow)
+# Research: Bổ sung vai trò Nhà Cung Cấp (Supplier Portal) vào Quy trình đặt hàng
 
-**Branch**: `003-purchase-order` | **Date**: 2026-05-08
+**Branch**: `003-purchase-order` | **Updated**: 2026-05-09
 
-## 1. Scheduler strategy for auto-send to supplier
+---
 
-**Decision**: Use a Node.js `setInterval`-based in-process scheduler running every 5 minutes (not a cron library).
+## 1. Cơ chế xác thực và phân quyền hiện tại
 
-**Rationale**: The project already uses `@upstash/qstash` for async events. However, the "check if period has arrived" job needs to be a periodic pull, not an event push. Since the stack is a single Node.js process (Hono + `@hono/node-server`), a `setInterval` started in `server.ts` at startup is the simplest solution that doesn't add new dependencies. QStash is already present and could be used for the webhook delivery once an order is "ready", but the scheduler trigger itself remains in-process.
+**Decision**: Thêm role `supplier_portal` vào bảng `ROLE_PERMISSIONS` trong `rbac.ts` và cột `supplierId` vào bảng `users`.
+
+**Rationale**:
+- Hệ thống đã có bảng `users` với cột `role` (`varchar(64)`) — chỉ cần thêm giá trị mới `supplier_portal`.
+- Bảng `suppliers` đã có `id varchar(32)` làm PK — dùng để liên kết với `users.supplierId`.
+- JWT token đã trả về `role` khi login — supplier user có thể xác định quyền qua role.
+- Cần thêm cột `supplierId varchar(32) FK → suppliers.id` vào bảng `users` để biết user này đại diện NCC nào.
 
 **Alternatives considered**:
-- External cron (e.g., pg_cron, Upstash QStash scheduled messages): adds infrastructure dependency not currently in the stack.
-- `node-cron` package: extra dependency for trivial interval; `setInterval` suffices.
+- Tạo bảng `supplier_users` riêng biệt: Phức tạp hơn, không cần thiết vì hệ thống auth đã dùng `users` làm single source of truth.
+- Dùng `metadata` JSON field: Không type-safe, khó query.
 
 ---
 
-## 2. Auto-create `import_request` on accounting approval
+## 2. Phạm vi quyền của Supplier Portal
 
-**Decision**: Inline service call inside the accounting-approval route handler — no separate event/queue.
+**Decision**: Role `supplier_portal` chỉ được phép:
+- `purchase-orders:view-own` — xem đơn hàng của NCC mình
+- `purchase-orders:respond` — ghi nhận phản hồi (có/không có hàng)
 
-**Rationale**: The import_request is a direct 1:1 synchronous consequence of accounting approval. The existing pattern (service methods called directly from route handlers, audit logged immediately) matches this perfectly. No eventual-consistency guarantees are needed here.
+**Rationale**:
+- NCC không được xem đơn hàng của NCC khác (data isolation).
+- NCC không được tạo, phê duyệt, hay hủy — chỉ phản hồi.
+- Endpoint `GET /purchase-orders` cần filter theo `supplierId` của user khi role là `supplier_portal`.
+- Endpoint `POST /purchase-orders/:id/record-response` cần cho phép cả `accounting_staff` và `supplier_portal`.
 
 **Alternatives considered**:
-- QStash webhook: over-engineered for a synchronous requirement.
-- DB trigger: logic belongs in application layer per constitution (readable, maintainable code).
+- Tạo endpoint riêng `/supplier/purchase-orders`: Không cần thiết vì có thể tái sử dụng endpoint hiện tại với filter theo supplierId.
 
 ---
 
-## 3. Polymorphic `status_history` vs. per-table history
+## 3. Luồng xác nhận đơn hàng từ phía NCC
 
-**Decision**: Use a single `status_history` table with `entity_type` + `entity_id` columns (polymorphic).
+**Decision**: Thêm User Story mới vào spec-003:
 
-**Rationale**: The spec defines history across three entity types (import_plan, import_request, purchase_order). A single table reduces duplication and provides a unified audit trail. The existing `audit_entries` table uses a similar pattern (`record_table` + `record_id`). No joins across entity types are needed — queries are always filtered by entity_type + entity_id.
+> **User Story 5B**: NCC đăng nhập vào hệ thống, xem danh sách đơn hàng đang chờ phản hồi của mình, và ghi nhận phản hồi trực tiếp.
+
+Luồng:
+1. Admin/HR tạo tài khoản `supplier_portal` cho NCC, liên kết với `supplierId`.
+2. NCC đăng nhập bằng tài khoản.
+3. NCC thấy danh sách đơn ở trạng thái `SENT_TO_SUPPLIER` thuộc về NCC mình.
+4. NCC chọn đơn và nhấn "Xác nhận có hàng" hoặc "Không có hàng".
+5. Hệ thống cập nhật trạng thái đơn và tạo `supplier_response`.
+
+**Rationale**: Đây là yêu cầu nghiệp vụ thực tế — thay vì kế toán nhập phản hồi thay cho NCC, NCC tự vào hệ thống xác nhận, giảm sai sót và tăng minh bạch.
+
+---
+
+## 4. Tác động đến schema hiện tại
+
+**Decision**: Thêm cột `supplierId` vào bảng `users` (nullable).
+
+**Rationale**:
+- Chỉ user có role `supplier_portal` mới cần `supplierId`.
+- Internal users (admin, accounting, warehouse...) có `supplierId = null`.
+- Migration: `ALTER TABLE users ADD COLUMN supplier_id varchar(32) REFERENCES suppliers(id)`.
+- Drizzle schema: `supplierId: varchar('supplier_id', { length: 32 }).references(() => suppliers.id)`.
 
 **Alternatives considered**:
-- Per-table history tables: 3× duplication of identical schema.
-- Reuse `audit_entries`: audit_entries is for cross-cutting security audit; status_history is domain-specific workflow state. Keeping them separate preserves single-responsibility.
+- Profile table riêng: Quá phức tạp cho scope này.
 
 ---
 
-## 4. Enum representation in PostgreSQL + Drizzle
+## 5. Frontend — Trang Supplier Portal
 
-**Decision**: Use `varchar` columns with a TypeScript string union type, matching the existing schema pattern (`status` fields throughout schema.ts use `varchar`). Do NOT use PostgreSQL native `CREATE TYPE ENUM`.
+**Decision**: Tạo trang `SupplierPortalPage.tsx` riêng trong `apps/web` cho NCC.
 
-**Rationale**: The existing schema uses `varchar` for all enum-like fields (e.g., `users.role`, `users.status`, `qstash_events.status`). Native PG enums require a migration to add values; varchar is more flexible. Drizzle's type inference with `$type<>()` provides TypeScript safety.
-
----
-
-## 5. Supplier-product validation
-
-**Decision**: Validate `product_id` ∈ supplier's products at the service layer (not DB constraint), querying `supplier_products` before insert.
-
-**Rationale**: The business rule is "a product in an import_plan_item must be supplied by the chosen supplier". This is a business constraint, not a pure referential integrity constraint. Service-layer validation produces clear Vietnamese error messages per constitution III. A DB CHECK constraint cannot easily express this cross-table rule.
+**Rationale**:
+- NCC có UX khác internal users: không có sidebar phức tạp, chỉ cần xem đơn hàng của mình.
+- Dùng lại `PurchaseOrderListPage` logic nhưng filtered.
+- Có thể dùng route guard `requireRole(['supplier_portal'])`.
 
 ---
 
-## 6. Frontend page structure
+## 6. RBAC — Điều chỉnh quyền `record-response`
 
-**Decision**: Add three new pages under `apps/web/src/pages/`:
-- `ImportPlanListPage.tsx` — QUALITY_STAFF creates plans, ACCOUNTING_STAFF reviews them
-- `ImportRequestPage.tsx` — WAREHOUSE_DIRECTOR reviews requests
-- `PurchaseOrderPage.tsx` — ACCOUNTING_STAFF records supplier response + cancellation
+**Decision**: Cho phép cả `accounting_staff` VÀ `supplier_portal` gọi `POST /purchase-orders/:id/record-response`.
 
-**Rationale**: Follows the existing pattern (one page per major list view). Shared components (`PageHeader`, status badges) reused per constitution III.
+**Rationale**:
+- Kế toán vẫn có thể nhập thay NCC (backward compatible).
+- NCC tự nhập khi đã có tài khoản.
+- Middleware check: nếu role là `supplier_portal`, xác minh đơn hàng thuộc về `users.supplierId`.
 
 ---
 
-## 7. RBAC permissions to add
+## 7. Seed data cho NCC user
 
-New permissions needed in `rbac.ts`:
+**Decision**: Thêm 5 user `supplier_portal` vào seed data, mỗi user tương ứng 1 NCC.
 
-```
-quality_management_staff: import_plans:create, import_plans:view
-accounting_staff: import_plans:review, purchase_orders:respond, purchase_orders:cancel, import_plans:view
-warehouse_director: import_requests:review, import_requests:view
-```
+| username | supplierId | fullName |
+|----------|-----------|----------|
+| ncc_luongthuc | sup-001 | NCC Lương Thực Miền Nam |
+| ncc_giavi | sup-002 | NCC Gia Vị Việt |
+| ncc_thucpham | sup-003 | NCC Thực Phẩm Sạch |
+| ncc_nongsản | sup-004 | NCC Nông Sản Đồng Bằng |
+| ncc_haisan | sup-005 | NCC Hải Sản Tươi |
 
-These extend the existing `ROLE_PERMISSIONS` map — no structural changes to RBAC middleware required.
+Mật khẩu mặc định: `Ncc@123456` (buộc đổi lần đầu — ngoài scope hiện tại).

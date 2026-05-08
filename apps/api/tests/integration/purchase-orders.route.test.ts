@@ -96,6 +96,7 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-TEST-001',
         supplierId: testSupplierId,
         requestId: request.id,
+        warehouseId: testWarehouseId,
         status: 'WAITING_PERIOD'
       });
 
@@ -139,6 +140,7 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-DETAIL',
         supplierId: testSupplierId,
         requestId: request.id,
+        warehouseId: testWarehouseId,
         status: 'SENT_TO_SUPPLIER'
       }).returning();
 
@@ -190,6 +192,7 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-RESP-1',
         supplierId: testSupplierId,
         requestId: request.id,
+        warehouseId: testWarehouseId,
         status: 'SENT_TO_SUPPLIER'
       }).returning();
 
@@ -227,7 +230,8 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-RESP-2',
         supplierId: testSupplierId,
         requestId: request.id,
-        status: 'WAITING_PERIOD'
+        warehouseId: testWarehouseId,
+        status: 'CANCELLED'
       }).returning();
 
       const res = await app.request(`/api/v1/purchase-orders/${order.id}/record-response`, {
@@ -241,8 +245,9 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
 
       expect(res.status).toBe(400);
       const body = await res.json();
-      expect(body.error.message).toContain('chưa được gửi');
+      expect(body.error.message).toContain('không ở trạng thái có thể phản hồi');
     });
+
 
     it('should return 409 when response already exists', async () => {
       const [plan] = await db.insert(importPlans).values({
@@ -263,6 +268,7 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-RESP-3',
         supplierId: testSupplierId,
         requestId: request.id,
+        warehouseId: testWarehouseId,
         status: 'SENT_TO_SUPPLIER'
       }).returning();
 
@@ -305,6 +311,7 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-CANCEL-1',
         supplierId: testSupplierId,
         requestId: request.id,
+        warehouseId: testWarehouseId,
         status: 'SUPPLIER_CONFIRMED_UNAVAILABLE'
       }).returning();
 
@@ -342,6 +349,7 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-CANCEL-2',
         supplierId: testSupplierId,
         requestId: request.id,
+        warehouseId: testWarehouseId,
         status: 'SUPPLIER_CONFIRMED_UNAVAILABLE'
       }).returning();
 
@@ -376,6 +384,7 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
         orderCode: 'PO-CANCEL-3',
         supplierId: testSupplierId,
         requestId: request.id,
+        warehouseId: testWarehouseId,
         status: 'SENT_TO_SUPPLIER'
       }).returning();
 
@@ -391,4 +400,180 @@ describe('Purchase Orders Route Integration', { timeout: 60000, hookTimeout: 600
       expect(res.status).toBe(400);
     });
   });
+
+  describe('Admin Bypass Logic', () => {
+    let adminToken: string;
+    let adminId: string;
+
+    beforeEach(async () => {
+      const [admin] = await db.insert(users).values({
+        username: 'admin_user',
+        passwordHash: 'hash',
+        fullName: 'System Admin',
+        employeeCode: 'ADM_001',
+        role: 'system_administrator'
+      }).returning();
+      adminId = admin.id;
+      adminToken = await signAccessToken(adminId, 'admin_user', 'System Admin', 'system_administrator');
+      await redis.set(`session:active:${adminId}`, '1');
+    });
+
+    it('should allow admin to force send a PO in WAITING_PERIOD', async () => {
+      const [plan] = await db.insert(importPlans).values({
+        planCode: 'KH-ADMIN-1',
+        warehouseId: testWarehouseId,
+        expectedDate: new Date(Date.now() + 86400000), // Future
+        status: 'ACCOUNTING_APPROVED',
+        qualityStaffId: qualityStaffId
+      }).returning();
+
+      const [request] = await db.insert(importRequests).values({
+        requestCode: 'YC-ADMIN-1',
+        planId: plan.id,
+        status: 'WAREHOUSE_DIRECTOR_APPROVED'
+      }).returning();
+
+      const [order] = await db.insert(purchaseOrders).values({
+        orderCode: 'PO-ADMIN-1',
+        supplierId: testSupplierId,
+        requestId: request.id,
+        warehouseId: testWarehouseId,
+        status: 'WAITING_PERIOD'
+      }).returning();
+
+      const res = await app.request(`/api/v1/purchase-orders/${order.id}/send`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${adminToken}` }
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.data.status).toBe('SENT_TO_SUPPLIER');
+    });
+
+    it('should allow admin to record response even if not SENT_TO_SUPPLIER', async () => {
+      const [plan] = await db.insert(importPlans).values({
+        planCode: 'KH-ADMIN-2',
+        warehouseId: testWarehouseId,
+        expectedDate: new Date(),
+        status: 'ACCOUNTING_APPROVED',
+        qualityStaffId: qualityStaffId
+      }).returning();
+
+      const [request] = await db.insert(importRequests).values({
+        requestCode: 'YC-ADMIN-2',
+        planId: plan.id,
+        status: 'WAREHOUSE_DIRECTOR_APPROVED'
+      }).returning();
+
+      const [order] = await db.insert(purchaseOrders).values({
+        orderCode: 'PO-ADMIN-2',
+        supplierId: testSupplierId,
+        requestId: request.id,
+        warehouseId: testWarehouseId,
+        status: 'WAITING_PERIOD'
+      }).returning();
+
+      const res = await app.request(`/api/v1/purchase-orders/${order.id}/record-response`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ hasStock: true, responseNote: 'Admin bypass' })
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.data.order.status).toBe('SUPPLIER_CONFIRMED_AVAILABLE');
+    });
+
+    it('should allow admin to cancel even if not CONFIRMED_UNAVAILABLE', async () => {
+      const [plan] = await db.insert(importPlans).values({
+        planCode: 'KH-ADMIN-3',
+        warehouseId: testWarehouseId,
+        expectedDate: new Date(),
+        status: 'ACCOUNTING_APPROVED',
+        qualityStaffId: qualityStaffId
+      }).returning();
+
+      const [request] = await db.insert(importRequests).values({
+        requestCode: 'YC-ADMIN-3',
+        planId: plan.id,
+        status: 'WAREHOUSE_DIRECTOR_APPROVED'
+      }).returning();
+
+      const [order] = await db.insert(purchaseOrders).values({
+        orderCode: 'PO-ADMIN-3',
+        supplierId: testSupplierId,
+        requestId: request.id,
+        warehouseId: testWarehouseId,
+        status: 'SENT_TO_SUPPLIER'
+      }).returning();
+
+
+      const res = await app.request(`/api/v1/purchase-orders/${order.id}/cancel`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ reason: 'Admin force cancel' })
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.data.status).toBe('CANCELLED');
+    });
+
+    it('should allow warehouse_director to record response even if WAITING_PERIOD', async () => {
+      const [wd] = await db.insert(users).values({
+        username: 'wd_user',
+        passwordHash: 'hash',
+        fullName: 'Warehouse Director',
+        employeeCode: 'WD_001',
+        role: 'warehouse_director'
+      }).returning();
+      const wdToken = await signAccessToken(wd.id, 'wd_user', 'Warehouse Director', 'warehouse_director');
+      await redis.set(`session:active:${wd.id}`, '1');
+
+      const [plan] = await db.insert(importPlans).values({
+        planCode: 'KH-WD-1',
+        warehouseId: testWarehouseId,
+        expectedDate: new Date(),
+        status: 'ACCOUNTING_APPROVED',
+        qualityStaffId: qualityStaffId
+      }).returning();
+
+      const [request] = await db.insert(importRequests).values({
+        requestCode: 'YC-WD-1',
+        planId: plan.id,
+        status: 'WAREHOUSE_DIRECTOR_APPROVED'
+      }).returning();
+
+      const [order] = await db.insert(purchaseOrders).values({
+        orderCode: 'PO-WD-1',
+        supplierId: testSupplierId,
+        requestId: request.id,
+        warehouseId: testWarehouseId,
+        status: 'WAITING_PERIOD'
+      }).returning();
+
+
+      const res = await app.request(`/api/v1/purchase-orders/${order.id}/record-response`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${wdToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ hasStock: true, responseNote: 'WD confirming early' })
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.data.order.status).toBe('SUPPLIER_CONFIRMED_AVAILABLE');
+    });
+  });
 });
+
+

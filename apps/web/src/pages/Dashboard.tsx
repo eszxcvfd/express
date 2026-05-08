@@ -11,9 +11,16 @@ import {
 import { PageHeader } from '@/components/ui/PageHeader';
 import { MetricCard } from '@/components/dashboard/MetricCard';
 import { ModuleGrid } from '@/components/dashboard/ModuleGrid';
+import { useAuthStore } from '../stores/auth.store';
+import { Navigate } from 'react-router-dom';
 
 const Dashboard: React.FC = () => {
   const { t } = useTranslation();
+  const user = useAuthStore((state) => state.user);
+
+  if (user?.role === 'supplier_portal') {
+    return <Navigate to="/supplier-portal" replace />;
+  }
 
   const metrics = [
     {

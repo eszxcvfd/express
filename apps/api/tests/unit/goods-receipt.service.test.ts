@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { db, bootstrap } from '../../src/db';
 import { goodsReceiptItems, goodsReceipts, inventory, inventoryMovements, importPlans, importRequests, packages, products, purchaseOrderItems, purchaseOrders, statusHistory, storageLocations, suppliers, users, warehouses } from '../../src/db/schema';
 import { eq } from 'drizzle-orm';
-import { completeInspection, confirmLabels, confirmWarehouseIn, createGrDocument, getLabels, sign, startReceiving, startWarehousing } from '../../src/services/goods-receipt.service';
+import { completeInspection, confirmLabels, confirmWarehouseIn, createGrDocument, getLabels, handleDefect, recordInspection, resolveDefect, sign, startReceiving, startWarehousing } from '../../src/services/goods-receipt.service';
 
 describe('GoodsReceiptService - startReceiving (red)', () => {
   let qcUserId: string;
@@ -85,6 +85,7 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
       orderCode: 'PO-202605-0001',
       requestId,
       supplierId,
+      warehouseId,
       status: 'WAITING_RECEIVING',
     });
 
@@ -171,6 +172,125 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
       }, qcUserId)
     ).rejects.toMatchObject({
       error: { code: 'PO_NOT_AWAITING_RECEIVING' },
+    });
+  });
+
+  describe('recordInspection', () => {
+    it('transitions UNDER_INSPECTION to INSPECTION_PASSED on success', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-INSP-001',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'UNDER_INSPECTION',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await recordInspection(db, receipt.id, {
+        result: 'PASS',
+        inspectionResult: { note: 'All good' }
+      }, qcUserId);
+
+      expect(result.status).toBe('INSPECTION_PASSED');
+      const saved = await db.query.goodsReceipts.findFirst({ where: eq(goodsReceipts.id, receipt.id) });
+      expect(saved?.status).toBe('INSPECTION_PASSED');
+      expect(saved?.inspectionResult).toEqual({ note: 'All good' });
+    });
+
+    it('transitions UNDER_INSPECTION to HAS_DEFECTS and records description', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-INSP-002',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'UNDER_INSPECTION',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await recordInspection(db, receipt.id, {
+        result: 'DEFECT',
+        inspectionResult: { note: 'Broken' },
+        defectDescription: 'Some items are broken during transport'
+      }, qcUserId);
+
+      expect(result.status).toBe('HAS_DEFECTS');
+      const saved = await db.query.goodsReceipts.findFirst({ where: eq(goodsReceipts.id, receipt.id) });
+      expect(saved?.status).toBe('HAS_DEFECTS');
+      expect(saved?.defectDescription).toBe('Some items are broken during transport');
+    });
+
+    it('throws error if defectDescription is too short', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-INSP-003',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'UNDER_INSPECTION',
+        createdById: qcUserId,
+      }).returning();
+
+      await expect(recordInspection(db, receipt.id, {
+        result: 'DEFECT',
+        inspectionResult: {},
+        defectDescription: 'short'
+      }, qcUserId)).rejects.toMatchObject({
+        error: { code: 'BAD_REQUEST' }
+      });
+    });
+  });
+
+  describe('handleDefect', () => {
+    it('transitions HAS_DEFECTS to PROCESSING_WITH_SUPPLIER', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-DEF-001',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'HAS_DEFECTS',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await handleDefect(db, receipt.id, qcUserId);
+      expect(result.status).toBe('PROCESSING_WITH_SUPPLIER');
+      const saved = await db.query.goodsReceipts.findFirst({ where: eq(goodsReceipts.id, receipt.id) });
+      expect(saved?.status).toBe('PROCESSING_WITH_SUPPLIER');
+      expect(saved?.defectActorId).toBe(qcUserId);
+    });
+  });
+
+  describe('resolveDefect', () => {
+    it('transitions PROCESSING_WITH_SUPPLIER to INSPECTION_PASSED when accepted', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-RES-001',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'PROCESSING_WITH_SUPPLIER',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await resolveDefect(db, receipt.id, {
+        resolution: 'Supplier replaced items',
+        acceptGoods: true
+      }, qcUserId);
+
+      expect(result.status).toBe('INSPECTION_PASSED');
+      const logs = await db.select().from(statusHistory).where(eq(statusHistory.entityId, receipt.id));
+      const resLog = logs.find(l => l.action === 'RESOLVE_DEFECT');
+      expect(resLog?.toStatus).toBe('INSPECTION_PASSED');
+      expect(resLog?.reason).toBe('Supplier replaced items');
+    });
+
+    it('transitions PROCESSING_WITH_SUPPLIER to CANCELLED when rejected', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-RES-002',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'PROCESSING_WITH_SUPPLIER',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await resolveDefect(db, receipt.id, {
+        resolution: 'Refund requested',
+        acceptGoods: false
+      }, qcUserId);
+
+      expect(result.status).toBe('CANCELLED');
     });
   });
 

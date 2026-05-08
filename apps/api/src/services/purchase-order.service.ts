@@ -10,7 +10,9 @@ import {
   products,
   statusHistory,
   supplierResponses,
+  goodsReceipts,
 } from '../db/schema'
+
 import { eq, and, lte, sql, inArray } from 'drizzle-orm'
 
 type DB = typeof db
@@ -113,6 +115,7 @@ export async function createFromRequest(
       orderCode,
       requestId,
       supplierId,
+      warehouseId: plan.warehouseId,
       status: 'WAITING_PERIOD',
     })
     .returning()
@@ -191,9 +194,14 @@ export async function checkAndSendPendingOrders(
 
 export async function listOrders(
   filters: { status?: string; supplierId?: string; limit?: number; offset?: number },
-  dbInstance: DB = db
+  dbInstance: DB = db,
+  userSupplierId?: string
 ) {
-  const { limit = 20, offset = 0, status, supplierId: supplierFilter } = filters
+  let { limit = 20, offset = 0, status, supplierId: supplierFilter } = filters
+
+  if (userSupplierId) {
+    supplierFilter = userSupplierId
+  }
 
   const conditions = []
   if (status) conditions.push(eq(purchaseOrders.status, status))
@@ -229,40 +237,50 @@ export async function listOrders(
   return { orders: rows, total: Number(count) }
 }
 
-export async function getOrderDetail(orderId: string, dbInstance: DB = db) {
-  const order = await dbInstance.query.purchaseOrders.findFirst({
-    where: eq(purchaseOrders.id, orderId),
-  })
-  if (!order) {
-    throw { error: { status: 404, message: 'Đơn hàng không tồn tại' } }
-  }
-
-  const items = await dbInstance
-    .select({
-      id: purchaseOrderItems.id,
-      productId: purchaseOrderItems.productId,
-      productName: products.name,
-      quantity: purchaseOrderItems.quantity,
-      unitPrice: purchaseOrderItems.unitPrice,
-      subtotal: purchaseOrderItems.subtotal,
+export async function getOrderDetail(orderId: string, dbInstance: DB = db, userSupplierId?: string) {
+  try {
+    const order = await dbInstance.query.purchaseOrders.findFirst({
+      where: eq(purchaseOrders.id, orderId),
     })
-    .from(purchaseOrderItems)
-    .leftJoin(products, eq(products.id, purchaseOrderItems.productId))
-    .where(eq(purchaseOrderItems.orderId, orderId))
+    if (!order) {
+      throw { error: { status: 404, message: 'Đơn hàng không tồn tại' } }
+    }
 
-  const [supplier] = await dbInstance
-    .select()
-    .from(suppliers)
-    .where(eq(suppliers.id, order.supplierId))
+    if (userSupplierId && order.supplierId !== userSupplierId) {
+      throw { error: { status: 403, message: 'Bạn không có quyền truy cập đơn hàng này' } }
+    }
 
-  return { ...order, items, supplier: supplier ?? null }
+    const items = await dbInstance
+      .select({
+        id: purchaseOrderItems.id,
+        productId: purchaseOrderItems.productId,
+        productName: products.name,
+        quantity: purchaseOrderItems.quantity,
+        unitPrice: purchaseOrderItems.unitPrice,
+        subtotal: purchaseOrderItems.subtotal,
+      })
+      .from(purchaseOrderItems)
+      .leftJoin(products, eq(products.id, purchaseOrderItems.productId))
+      .where(eq(purchaseOrderItems.orderId, orderId))
+
+    const [supplier] = await dbInstance
+      .select()
+      .from(suppliers)
+      .where(eq(suppliers.id, order.supplierId))
+
+    return { ...order, items, supplier: supplier ?? null }
+  } catch (err: any) {
+    console.error('[PurchaseOrderService] getOrderDetail error:', err)
+    if (err.error) throw err
+    throw { error: { status: 500, message: err.message || 'Internal Server Error' } }
+  }
 }
 
-export async function recordResponse(
+
+export async function sendOrderNow(
   dbInstance: DB,
   orderId: string,
-  actorId: string,
-  data: { hasStock: boolean; responseNote?: string }
+  actorId: string
 ) {
   const order = await dbInstance.query.purchaseOrders.findFirst({
     where: eq(purchaseOrders.id, orderId),
@@ -270,15 +288,63 @@ export async function recordResponse(
   if (!order) {
     throw { error: { code: 'NOT_FOUND', status: 404, message: 'Đơn hàng không tồn tại' } }
   }
+
+  if (order.status !== 'WAITING_PERIOD') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Đơn hàng đã được xử lý hoặc không ở trạng thái chờ gửi' } }
+  }
+
+  const now = new Date()
+  const [updatedOrder] = await dbInstance
+    .update(purchaseOrders)
+    .set({ status: 'SENT_TO_SUPPLIER', sentAt: now, updatedAt: now })
+    .where(eq(purchaseOrders.id, orderId))
+    .returning()
+
+  await logStatusChange(dbInstance, {
+    entityType: 'purchase_order',
+    entityId: orderId,
+    action: 'MANUAL_SEND',
+    fromStatus: 'WAITING_PERIOD',
+    toStatus: 'SENT_TO_SUPPLIER',
+    actorId,
+    actorRole: 'system_administrator',
+    reason: 'Admin forced send bypassing waiting period',
+  })
+
+  return updatedOrder
+}
+
+export async function recordResponse(
+  dbInstance: DB,
+  orderId: string,
+  actorId: string,
+  data: { hasStock: boolean; responseNote?: string },
+  userSupplierId?: string,
+  actorRole?: string
+) {
+  const order = await dbInstance.query.purchaseOrders.findFirst({
+    where: eq(purchaseOrders.id, orderId),
+  })
+  if (!order) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Đơn hàng không tồn tại' } }
+  }
+
+  if (userSupplierId && order.supplierId !== userSupplierId) {
+    throw { error: { code: 'FORBIDDEN', status: 403, message: 'Bạn không có quyền phản hồi đơn hàng này' } }
+  }
   const existing = await dbInstance.query.supplierResponses.findFirst({
     where: eq(supplierResponses.orderId, orderId),
   })
   if (existing) {
     throw { error: { code: 'CONFLICT', status: 409, message: 'Phản hồi đã được ghi nhận' } }
   }
-  if (order.status !== 'SENT_TO_SUPPLIER') {
-    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Đơn hàng chưa được gửi cho nhà cung cấp' } }
+
+  // Allow responding if SENT_TO_SUPPLIER or if it is still in WAITING_PERIOD (early confirmation)
+  const validStatuses = ['SENT_TO_SUPPLIER', 'WAITING_PERIOD']
+  if (!validStatuses.includes(order.status) && actorRole !== 'system_administrator') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Đơn hàng không ở trạng thái có thể phản hồi' } }
   }
+
 
   const newStatus = data.hasStock ? 'SUPPLIER_CONFIRMED_AVAILABLE' : 'SUPPLIER_CONFIRMED_UNAVAILABLE'
   const now = new Date()
@@ -300,25 +366,52 @@ export async function recordResponse(
     .where(eq(purchaseOrders.id, orderId))
     .returning()
 
+
   await logStatusChange(dbInstance, {
     entityType: 'purchase_order',
     entityId: orderId,
     action: 'SUPPLIER_RESPONSE',
-    fromStatus: 'SENT_TO_SUPPLIER',
+    fromStatus: order.status,
     toStatus: newStatus,
     actorId,
-    actorRole: 'accounting_staff',
+    actorRole: actorRole ?? 'accounting_staff',
     reason: data.responseNote,
   })
 
+  // Auto-create goods_receipt when supplier confirms available
+  if (data.hasStock) {
+    const { startReceiving } = await import('./goods-receipt.service')
+    const alreadyExists = await dbInstance.query.goodsReceipts.findFirst({
+      where: eq(goodsReceipts.purchaseOrderId, orderId),
+    })
+    if (!alreadyExists) {
+      try {
+        await startReceiving(
+          dbInstance,
+          {
+            purchaseOrderId: orderId,
+            warehouseId: updatedOrder.warehouseId!,
+            receivedAt: now.toISOString(),
+            receiverName: 'Hệ thống (tự động)',
+          },
+          actorId
+        )
+      } catch (grErr: any) {
+        console.warn('[recordResponse] Could not auto-create goods receipt:', grErr?.error?.message || grErr)
+      }
+    }
+  }
+
   return { order: updatedOrder, response }
 }
+
 
 export async function cancelOrder(
   dbInstance: DB,
   orderId: string,
   actorId: string,
-  reason: string
+  reason: string,
+  actorRole?: string
 ) {
   const order = await dbInstance.query.purchaseOrders.findFirst({
     where: eq(purchaseOrders.id, orderId),
@@ -326,7 +419,9 @@ export async function cancelOrder(
   if (!order) {
     throw { error: { code: 'NOT_FOUND', status: 404, message: 'Đơn hàng không tồn tại' } }
   }
-  if (order.status !== 'SUPPLIER_CONFIRMED_UNAVAILABLE') {
+
+  // Admin can bypass status check
+  if (order.status !== 'SUPPLIER_CONFIRMED_UNAVAILABLE' && actorRole !== 'system_administrator') {
     throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Chỉ có thể hủy đơn hàng khi NCC không có hàng' } }
   }
   if (!reason || reason.trim().length < 5) {
@@ -350,11 +445,13 @@ export async function cancelOrder(
     entityType: 'purchase_order',
     entityId: orderId,
     action: 'CANCEL',
-    fromStatus: 'SUPPLIER_CONFIRMED_UNAVAILABLE',
+    fromStatus: order.status,
     toStatus: 'CANCELLED',
     actorId,
+    actorRole: actorRole ?? 'accounting_staff',
     reason,
   })
 
   return updatedOrder
 }
+

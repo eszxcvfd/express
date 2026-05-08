@@ -52,6 +52,21 @@ export class UserService {
       throw error;
     }
 
+    // Check supplier_portal requirements
+    if (data.role === 'supplier_portal') {
+      if (!data.supplierId) {
+        throw new Error('Role supplier_portal yêu cầu supplierId');
+      }
+      const existingSupplierUser = await db.query.users.findFirst({
+        where: eq(users.supplierId, data.supplierId)
+      });
+      if (existingSupplierUser) {
+        const error = new Error('Nhà cung cấp này đã có tài khoản portal');
+        (error as any).code = 'SUPPLIER_USER_EXISTS';
+        throw error;
+      }
+    }
+
     const passwordHash = await bcrypt.hash(data.password, 10);
     
     const [newUser] = await db.insert(users).values({
@@ -61,6 +76,7 @@ export class UserService {
       employeeCode: data.employeeCode,
       role: data.role,
       email: data.email,
+      supplierId: data.supplierId,
       status: 'active'
     }).returning();
 
@@ -78,6 +94,15 @@ export class UserService {
   async updateUser(id: string, data: UpdateUserRequest, actorId: string): Promise<any> {
     const existing = await db.query.users.findFirst({ where: eq(users.id, id) });
     if (!existing) throw new Error('Không tìm thấy người dùng');
+
+    if (data.supplierId && data.supplierId !== existing.supplierId) {
+      const existingSupplierUser = await db.query.users.findFirst({
+        where: and(eq(users.supplierId, data.supplierId), ne(users.id, id))
+      });
+      if (existingSupplierUser) {
+        throw new Error('Nhà cung cấp này đã có tài khoản portal');
+      }
+    }
 
     const [updated] = await db.update(users)
       .set({

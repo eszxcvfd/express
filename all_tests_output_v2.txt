@@ -1,0 +1,355 @@
+
+> @wms/api@1.0.0 test /home/trung/Documents/data/2026/schools/express/apps/api
+> vitest run
+
+
+ RUN  v1.6.1 /home/trung/Documents/data/2026/schools/express/apps/api
+
+stdout | tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red)
+Bootstrapping database schema...
+
+ ❯ tests/unit/goods-receipt.service.test.ts  (23 tests) 2305ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/purchase-orders.route.test.ts  (10 tests) 1054ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/goods-receipts.route.test.ts  (1 test) 1010ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/inventory.route.test.ts > Inventory Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/inventory.route.test.ts  (2 tests) 1056ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/supplier-portal.test.ts > Supplier Portal Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/supplier-portal.test.ts  (7 tests) 1041ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/import-requests.route.test.ts > Import Requests Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/import-requests.route.test.ts  (10 tests) 1084ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/import-plans.route.test.ts > Import Plans Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/import-plans.route.test.ts  (8 tests) 1062ms
+ ✓ tests/unit/rbac.test.ts  (13 tests) 7ms
+stdout | tests/unit/import-plan.service.test.ts > ImportPlanService
+Bootstrapping database schema...
+
+ ❯ tests/unit/import-plan.service.test.ts  (8 tests) 2090ms
+stdout | tests/unit/import-request.service.test.ts > ImportRequestService
+Bootstrapping database schema...
+
+ ❯ tests/unit/import-request.service.test.ts  (6 tests) 2048ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/audit.test.ts > Audit Log Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/audit.test.ts  (9 tests) 1049ms
+stdout | tests/unit/user.service.test.ts > UserService
+Bootstrapping database schema...
+
+ ❯ tests/unit/user.service.test.ts  (11 tests) 2034ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/goods-receipt.route.test.ts > GoodsReceipt Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/goods-receipt.route.test.ts  (2 tests) 1073ms
+stdout | src/services/__tests__/import-request.service.test.ts > ImportRequestService
+Bootstrapping database schema...
+
+ ❯ src/services/__tests__/import-request.service.test.ts  (9 tests) 2126ms
+stdout | src/services/__tests__/purchase-order.service.test.ts > PurchaseOrderService
+Bootstrapping database schema...
+
+ ❯ src/services/__tests__/purchase-order.service.test.ts  (6 tests) 2106ms
+stdout | tests/integration/user.service.test.ts > UserService Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/user.service.test.ts  (7 tests) 2092ms
+stdout | tests/unit/purchase-order.service.response.test.ts > Purchase Order Service: Response & Cancel
+Bootstrapping database schema...
+
+ ❯ tests/unit/purchase-order.service.response.test.ts  (7 tests) 2118ms
+stdout | tests/integration/modules.test.ts > Modules API Integration > GET /health > should return 200 and ok:true
+<-- GET /health
+--> GET /health [32m200[0m 2ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > GET /api/v1/modules > should return 200 and list of modules
+<-- GET /api/v1/modules
+--> GET /api/v1/modules [32m200[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > POST /api/v1/modules > should return 201 on success
+<-- POST /api/v1/modules
+--> POST /api/v1/modules [32m201[0m 1ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > POST /api/v1/modules > should return 409 on duplicate slug
+<-- POST /api/v1/modules
+--> POST /api/v1/modules [33m409[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > POST /api/v1/modules > should return 422 on invalid slug
+<-- POST /api/v1/modules
+--> POST /api/v1/modules [33m422[0m 2ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > PATCH /api/v1/modules/:slug > should return 200 on success
+<-- PATCH /api/v1/modules/test
+--> PATCH /api/v1/modules/test [32m200[0m 0ms
+
+stdout | tests/integration/modules.test.ts > Modules API Integration > PATCH /api/v1/modules/:slug > should return 404 if not found
+<-- PATCH /api/v1/modules/non-existent
+--> PATCH /api/v1/modules/non-existent [33m404[0m 0ms
+
+ ✓ tests/integration/modules.test.ts  (7 tests) 17ms
+ ✓ tests/unit/auth.middleware.test.ts  (6 tests) 3ms
+stdout | tests/integration/users.test.ts > Users Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/users.test.ts  (9 tests) 1117ms
+ ✓ tests/unit/module.service.test.ts  (5 tests) 4ms
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should login successfully with valid credentials
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 1ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should return 401 for invalid credentials
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should return 401 for locked user
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should ignore remember_me field
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should invalidate session on logout
+<-- POST /api/v1/auth/logout
+--> POST /api/v1/auth/logout [32m200[0m 0ms
+
+stdout | tests/integration/auth.route.test.ts > Auth Route Integration > should return current user info on /me
+<-- GET /api/v1/auth/me
+--> GET /api/v1/auth/me [32m200[0m 0ms
+
+ ✓ tests/integration/auth.route.test.ts  (6 tests) 8ms
+stdout | tests/unit/inventory.service.test.ts > InventoryService - updateInventory
+Bootstrapping database schema...
+
+ ❯ tests/unit/inventory.service.test.ts  (4 tests) 2214ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/status-history.route.test.ts > Status History Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/status-history.route.test.ts  (4 tests) 1139ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/webhooks.test.ts > Webhooks Integration > POST /api/v1/webhooks/audit > should return 200 and process record.created
+<-- POST /api/v1/webhooks/audit
+--> POST /api/v1/webhooks/audit [32m200[0m 1ms
+
+stdout | tests/integration/webhooks.test.ts > Webhooks Integration > POST /api/v1/webhooks/audit > should return 200 and skip if already processed
+<-- POST /api/v1/webhooks/audit
+--> POST /api/v1/webhooks/audit [32m200[0m 1ms
+
+stdout | tests/integration/webhooks.test.ts > Webhooks Integration > POST /api/v1/webhooks/notification > should return 200 and process notification
+<-- POST /api/v1/webhooks/notification
+--> POST /api/v1/webhooks/notification [32m200[0m 1ms
+
+ ✓ tests/integration/webhooks.test.ts  (3 tests) 6ms
+ ✓ tests/unit/auth.test.ts  (3 tests) 2ms
+ ✓ tests/unit/notification.service.test.ts  (4 tests) 3ms
+stdout | tests/unit/status-history.service.test.ts > StatusHistoryService
+Bootstrapping database schema...
+
+ ❯ tests/unit/status-history.service.test.ts  (3 tests) 2243ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > GET /api/v1/notifications > should return 200 and paginated notifications
+<-- GET /api/v1/notifications?page=1&limit=20
+--> GET /api/v1/notifications?page=1&limit=20 [32m200[0m 0ms
+
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > PATCH /api/v1/notifications/:id/dismiss > should return 200 on success
+<-- PATCH /api/v1/notifications/n1/dismiss
+--> PATCH /api/v1/notifications/n1/dismiss [32m200[0m 0ms
+
+ ✓ tests/integration/notifications.test.ts  (4 tests) 5ms
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > PATCH /api/v1/notifications/:id/dismiss > should return 404 on failure
+<-- PATCH /api/v1/notifications/missing/dismiss
+--> PATCH /api/v1/notifications/missing/dismiss [33m404[0m 0ms
+
+stdout | tests/integration/notifications.test.ts > Notifications API Integration > PATCH /api/v1/notifications/dismiss-all > should return 200 and count
+<-- PATCH /api/v1/notifications/dismiss-all
+--> PATCH /api/v1/notifications/dismiss-all [32m200[0m 0ms
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/reference.test.ts > Reference Data Routes Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/reference.test.ts  (4 tests) 1141ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/seed.test.ts > Admin Seed Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/seed.test.ts  (2 tests) 1144ms
+ ✓ tests/unit/auth.schema.test.ts  (8 tests) 2ms
+stdout | tests/integration/auth.test.ts > Auth Integration > should logout successfully and block further requests
+<-- GET /api/v1/notifications
+--> GET /api/v1/notifications [32m200[0m 1ms
+<-- POST /api/v1/auth/logout
+--> POST /api/v1/auth/logout [32m200[0m 0ms
+
+stdout | tests/integration/auth.test.ts > Auth Integration > should require auth for media signing
+<-- POST /api/v1/media/sign
+--> POST /api/v1/media/sign [33m401[0m 0ms
+
+ ✓ tests/integration/auth.test.ts  (3 tests) 8ms
+stdout | tests/integration/auth.test.ts > Auth Integration > should sign media upload when authenticated
+<-- POST /api/v1/media/sign
+--> POST /api/v1/media/sign [32m200[0m 1ms
+
+ ✓ tests/unit/qstash-verify.test.ts  (3 tests) 2ms
+ ✓ tests/unit/status.service.test.ts  (3 tests) 4ms
+stderr | tests/unit/status.service.test.ts > StatusService > listStatuses should handle redis failures gracefully
+Redis cache read failed: Error: Redis error
+    at /home/trung/Documents/data/2026/schools/express/apps/api/tests/unit/status.service.test.ts:61:43
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:135:14
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:60:26
+    at runTest (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:781:17)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSuite (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:909:15)
+    at runSuite (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:909:15)
+    at runFiles (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:958:5)
+    at startTests (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:967:3)
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/vitest@1.6.1_@types+node@20.19.39_jsdom@29.1.1/node_modules/vitest/dist/chunks/runtime-runBaseTests.oAvMKtQC.js:116:7
+Redis cache write failed: Error: Redis error
+    at /home/trung/Documents/data/2026/schools/express/apps/api/tests/unit/status.service.test.ts:63:43
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:135:14
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:60:26
+    at runTest (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:781:17)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSuite (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:909:15)
+    at runSuite (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:909:15)
+    at runFiles (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:958:5)
+    at startTests (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:967:3)
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/vitest@1.6.1_@types+node@20.19.39_jsdom@29.1.1/node_modules/vitest/dist/chunks/runtime-runBaseTests.oAvMKtQC.js:116:7
+
+stdout | tests/integration/db-schema.test.ts > Database Schema Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/db-schema.test.ts  (3 tests) 2276ms
+ ✓ tests/unit/publisher.test.ts  (2 tests) 3ms
+stderr | tests/unit/publisher.test.ts > publisher > should set status to failed if QStash publish fails
+Failed to publish event to QStash: Error: Network error
+    at /home/trung/Documents/data/2026/schools/express/apps/api/tests/unit/publisher.test.ts:58:58
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:135:14
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:60:26
+    at runTest (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:781:17)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSuite (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:909:15)
+    at runSuite (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:909:15)
+    at runFiles (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:958:5)
+    at startTests (file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/@vitest+runner@1.6.1/node_modules/@vitest/runner/dist/index.js:967:3)
+    at file:///home/trung/Documents/data/2026/schools/express/node_modules/.pnpm/vitest@1.6.1_@types+node@20.19.39_jsdom@29.1.1/node_modules/vitest/dist/chunks/runtime-runBaseTests.oAvMKtQC.js:116:7
+
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/scheduler.route.test.ts > Internal Scheduler Route Integration
+Bootstrapping database schema...
+
+ ❯ tests/integration/scheduler.route.test.ts  (3 tests) 1164ms
+stdout | src/lib/redis.ts:9:11
+Using Mock Redis (In-Memory)
+
+stdout | tests/integration/statuses.test.ts > Document Statuses API Integration > GET /api/v1/statuses > should return 200 and list of statuses
+<-- GET /api/v1/statuses
+--> GET /api/v1/statuses [32m200[0m 0ms
+
+ ✓ tests/integration/statuses.test.ts  (1 test) 4ms
+stdout | tests/unit/scheduler.test.ts > Scheduler Guard > should start interval if NODE_ENV is NOT test
+Scheduler started: period-check every 300000ms
+
+ ✓ tests/unit/scheduler.test.ts  (2 tests) 4ms
+ ✓ tests/unit/media.service.test.ts  (1 test) 1ms
+ ✓ tests/unit/audit.service.test.ts  (1 test) 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 24 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/audit.test.ts > Audit Log Integration
+ FAIL  tests/integration/db-schema.test.ts > Database Schema Integration
+ FAIL  tests/integration/goods-receipt.route.test.ts > GoodsReceipt Route Integration
+ FAIL  tests/integration/goods-receipts.route.test.ts > Goods Receipts Route Integration
+ FAIL  tests/integration/import-plans.route.test.ts > Import Plans Route Integration
+ FAIL  tests/integration/import-requests.route.test.ts > Import Requests Route Integration
+ FAIL  tests/integration/inventory.route.test.ts > Inventory Route Integration
+ FAIL  tests/integration/purchase-orders.route.test.ts > Purchase Orders Route Integration
+ FAIL  tests/integration/reference.test.ts > Reference Data Routes Integration
+ FAIL  tests/integration/scheduler.route.test.ts > Internal Scheduler Route Integration
+ FAIL  tests/integration/seed.test.ts > Admin Seed Integration
+ FAIL  tests/integration/status-history.route.test.ts > Status History Route Integration
+ FAIL  tests/integration/supplier-portal.test.ts > Supplier Portal Integration
+ FAIL  tests/integration/user.service.test.ts > UserService Integration
+ FAIL  tests/integration/users.test.ts > Users Route Integration
+ FAIL  tests/unit/goods-receipt.service.test.ts > GoodsReceiptService - startReceiving (red)
+ FAIL  tests/unit/import-plan.service.test.ts > ImportPlanService
+ FAIL  tests/unit/import-request.service.test.ts > ImportRequestService
+ FAIL  tests/unit/inventory.service.test.ts > InventoryService - updateInventory
+ FAIL  tests/unit/purchase-order.service.response.test.ts > Purchase Order Service: Response & Cancel
+ FAIL  tests/unit/status-history.service.test.ts > StatusHistoryService
+ FAIL  tests/unit/user.service.test.ts > UserService
+ FAIL  src/services/__tests__/import-request.service.test.ts > ImportRequestService
+ FAIL  src/services/__tests__/purchase-order.service.test.ts > PurchaseOrderService
+error: relation "document_statuses" does not exist
+ ❯ pe.Oe ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:432:11
+ ❯ pe.Xe ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:210:16
+ ❯ pe.parse ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pg-protocol/src/parser.ts:102:25
+ ❯ ../../node_modules/.pnpm/@electric-sql+pglite@0.4.5/node_modules/@electric-sql/pglite/src/pglite.ts:610:9
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:5647098
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2448657
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2478644
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:2479248
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:5304952
+ ❯ null.<anonymous> wasm:/wasm/021570fa:1:3893895
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 116, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: '22', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'parse_relation.c', line: '1452', routine: 'parserOpenTable', query: 'select count(*) from "document_statuses"', params: [], queryOptions: { rowMode: 'array', parsers: { '1082': 'Function<1082>', '1114': 'Function<1114>', '1184': 'Function<1184>', '1186': 'Function<1186>' } } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯
+
+ Test Files  24 failed | 18 passed (42)
+      Tests  75 passed (233)
+   Start at  02:00:47
+   Duration  60.30s (transform 420ms, setup 0ms, collect 21.95s, tests 37.87s, environment 0ms, prepare 46ms)
+
+/home/trung/Documents/data/2026/schools/express/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wms/api@1.0.0 test: `vitest run`
+Exit status 1

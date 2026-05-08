@@ -21,7 +21,8 @@
     "search_placeholder": "Tìm kiếm...",
     "select_all": "Tất cả",
     "all": "Tất cả",
-    "clear_filters": "Xóa bộ lọc"
+    "clear_filters": "Xóa bộ lọc",
+    "history": "Lịch sử"
   },
   "nav": {
     "dashboard": "Bảng điều khiển",
@@ -118,7 +119,8 @@
     "LABELS_PRINTED": "Đã in/dán nhãn",
     "PENDING_WAREHOUSE_IN": "Chờ nhập kho",
     "WAREHOUSING": "Đang nhập kho",
-    "COMPLETED": "Hoàn thành"
+    "COMPLETED": "Hoàn thành",
+    "CANCELLED": "Đã hủy"
   },
   "action": {
     "export": "Xuất dữ liệu",
@@ -128,6 +130,7 @@
     "startReceiving": "Ghi nhận hàng đến",
     "inspect": "Kiểm tra hàng",
     "handleDefect": "Xử lý sai sót",
+    "resolveDefect": "Quyết định xử lý sai sót",
     "sign": "Ký nhận",
     "createGr": "Tạo phiếu nhập kho",
     "confirmLabels": "Xác nhận đã dán nhãn",
@@ -135,11 +138,42 @@
     "startWarehousing": "Bắt đầu nhập kho",
     "confirmWarehouseIn": "Xác nhận nhập kho"
   },
+  "actions": {
+    "inspect": "Kiểm tra hàng",
+    "startProcessing": "Tiến hành xử lý sai sót",
+    "resolveDefect": "Hoàn tất xử lý",
+    "sign": "Ký nhận",
+    "createGr": "Tạo phiếu nhập kho",
+    "confirmLabels": "Xác nhận đã dán nhãn",
+    "completeInspection": "Hoàn thành kiểm tra",
+    "startWarehousing": "Bắt đầu nhập kho",
+    "confirmWarehouseIn": "Xác nhận nhập kho",
+    "printLabels": "In nhãn"
+  },
+  "roles": {
+    "system_administrator": "Quản trị viên hệ thống",
+    "warehouse_director": "Giám đốc kho",
+    "warehouse_manager": "Quản lý kho",
+    "warehouse_operator": "Nhân viên kho",
+    "quality_management_staff": "Nhân viên QC",
+    "accounting_staff": "Nhân viên kế toán"
+  },
   "goodsReceipt": {
+    "detailTitle": "Chi tiết phiếu nhập kho",
+    "purchaseOrder": "Đơn đặt hàng",
+    "warehouse": "Kho hàng",
+    "receiver": "Người nhận",
+    "receivedAt": "Thời gian nhận",
+    "signedBy": "Người ký nhận",
+    "defectDescription": "Mô tả sai sót",
+    "resolution": "Giải pháp",
+    "items": "Danh sách hàng hóa",
     "form": {
       "receiverName": "Người tiếp nhận",
       "receivedAt": "Thời gian tiếp nhận",
       "defectDescription": "Mô tả sai sót",
+      "resolution": "Giải pháp xử lý",
+      "acceptGoods": "Chấp nhận nhập hàng",
       "actualQuantity": "Số lượng thực tế",
       "plannedLocation": "Vị trí dự kiến",
       "actualLocation": "Vị trí thực tế"

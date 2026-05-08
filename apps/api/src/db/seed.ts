@@ -1,7 +1,8 @@
 import 'dotenv/config'
 import { db, bootstrap } from './index'
-import { products, suppliers, warehouses, supplierProducts, documentStatuses } from './schema'
+import { products, suppliers, warehouses, supplierProducts, documentStatuses, users } from './schema'
 import { DOCUMENT_STATUSES } from '@wms/shared'
+import bcrypt from 'bcryptjs'
 
 async function seedProducts() {
   console.log('Seeding products...')
@@ -79,6 +80,36 @@ async function seedSupplierProducts() {
   }
 }
 
+async function seedUsers() {
+  console.log('Seeding users...')
+  const passwordHash = await bcrypt.hash('password123', 10)
+  const data = [
+    { 
+      id: '00000000-0000-4000-a000-000000000001', 
+      username: 'supplier_001', 
+      passwordHash, 
+      fullName: 'NCC Miền Nam', 
+      employeeCode: 'SUP_001', 
+      role: 'supplier_portal', 
+      supplierId: 'sup-001', 
+      status: 'active' 
+    },
+    { 
+      id: '00000000-0000-4000-a000-000000000002', 
+      username: 'supplier_002', 
+      passwordHash, 
+      fullName: 'NCC Gia Vị Việt', 
+      employeeCode: 'SUP_002', 
+      role: 'supplier_portal', 
+      supplierId: 'sup-002', 
+      status: 'active' 
+    },
+  ]
+  for (const item of data) {
+    await db.insert(users).values(item).onConflictDoNothing()
+  }
+}
+
 async function seed() {
   await bootstrap()
   console.log('Seeding document statuses...')
@@ -105,6 +136,7 @@ async function seed() {
   await seedSuppliers()
   await seedWarehouses()
   await seedSupplierProducts()
+  await seedUsers()
   
   console.log('Seeding complete.')
 }

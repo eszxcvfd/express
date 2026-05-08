@@ -21,11 +21,13 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'audit:view',
     'import-requests:*',
     'purchase-orders:view',
+    'purchase-orders:respond',
     'products:view',
     'suppliers:view',
     'warehouses:view',
     'goods-receipts:view',
     'goods-receipts:handle-defects',
+    'goods-receipts:resolve-defects',
   ],
   warehouse_operations_manager: [
     'inventory:*',
@@ -68,9 +70,15 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'goods-receipts:view',
     'goods-receipts:create',
     'goods-receipts:inspect',
+    'goods-receipts:handle-defects',
     'goods-receipts:sign',
     'goods-receipts:label',
     'goods-receipts:complete-inspection',
+  ],
+  supplier_portal: [
+    'purchase-orders:view',
+    'purchase-orders:respond',
+    'products:view',
   ],
 };
 

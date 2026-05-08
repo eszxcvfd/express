@@ -28,14 +28,14 @@ async function loadKey(envVar: string): Promise<string> {
   }
 }
 
-export async function signAccessToken(userId: string, username: string, fullName: string, role: string) {
+export async function signAccessToken(userId: string, username: string, fullName: string, role: string, supplierId?: string | null) {
   const privateKey = await loadKey('JWT_PRIVATE_KEY_PATH')
   const alg = 'RS256'
   const jti = randomUUID()
   
   const pk = await jose.importPKCS8(privateKey, alg)
   
-  return await new jose.SignJWT({ username, fullName, role })
+  return await new jose.SignJWT({ username, fullName, role, supplierId })
     .setProtectedHeader({ alg })
     .setIssuedAt()
     .setIssuer(issuer)

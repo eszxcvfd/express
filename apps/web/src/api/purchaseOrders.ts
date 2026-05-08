@@ -53,11 +53,26 @@ export async function fetchPurchaseOrderDetail(id: string) {
   return res.data.data
 }
 
-// Phase 7 stubs
-export async function recordSupplierResponse(_id: string, _data: { hasStock: boolean; responseNote?: string }) {
-  // TODO: Phase 7-US5
+export async function recordSupplierResponse(id: string, data: { hasStock: boolean; responseNote?: string }) {
+  const res = await apiClient.post<{ ok: boolean; data: any }>(
+    `/api/v1/purchase-orders/${id}/record-response`,
+    data
+  )
+  return res.data.data
 }
 
-export async function cancelPurchaseOrder(_id: string, _reason: string) {
-  // TODO: Phase 7-US5
+export async function cancelPurchaseOrder(id: string, reason: string) {
+  const res = await apiClient.post<{ ok: boolean; data: any }>(
+    `/api/v1/purchase-orders/${id}/cancel`,
+    { reason }
+  )
+  return res.data.data
 }
+
+export async function sendPurchaseOrder(id: string) {
+  const res = await apiClient.post<{ ok: boolean; data: any }>(
+    `/api/v1/purchase-orders/${id}/send`
+  )
+  return res.data.data
+}
+

@@ -46,7 +46,7 @@ router.post('/login', async (c) => {
       }, 401)
     }
     
-    const token = await signAccessToken(user.id, user.username, user.fullName, user.role)
+    const token = await signAccessToken(user.id, user.username, user.fullName, user.role, user.supplierId)
     
     // Initialize sliding session in Redis
     await redis.set(`session:active:${user.id}`, '1', { ex: 3600 })
