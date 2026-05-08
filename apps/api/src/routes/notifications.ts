@@ -1,7 +1,8 @@
 import { Hono } from 'hono'
 import { notificationService } from '../services/notification.service'
+import { Env } from '../index'
 
-const router = new Hono()
+const router = new Hono<Env>()
 
 router.get('/', async (c) => {
   const user = c.get('user')
@@ -31,7 +32,7 @@ router.patch('/:id/dismiss', async (c) => {
       ok: true,
       data: updated,
     })
-  } catch (err) {
+  } catch (err: any) {
     return c.json({
       ok: false,
       error: { code: 'NOT_FOUND', message: err.message },

@@ -204,6 +204,87 @@ export async function bootstrap() {
       responded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
       responded_by UUID NOT NULL REFERENCES users(id)
     )`,
+    `CREATE TABLE IF NOT EXISTS storage_locations (
+      id VARCHAR(32) PRIMARY KEY,
+      warehouse_id VARCHAR(32) NOT NULL REFERENCES warehouses(id),
+      code VARCHAR(32) NOT NULL,
+      description TEXT,
+      status VARCHAR(16) DEFAULT 'active' NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
+      CONSTRAINT storage_locations_warehouse_code_unq UNIQUE (warehouse_id, code)
+    )`,
+    `CREATE TABLE IF NOT EXISTS goods_receipts (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      receipt_code VARCHAR(64) UNIQUE NOT NULL,
+      purchase_order_id UUID UNIQUE NOT NULL REFERENCES purchase_orders(id),
+      warehouse_id VARCHAR(32) NOT NULL REFERENCES warehouses(id),
+      status VARCHAR(64) NOT NULL,
+      received_at TIMESTAMP WITH TIME ZONE,
+      receiver_name VARCHAR(256),
+      inspection_result JSONB,
+      defect_description TEXT,
+      defect_actor_id UUID REFERENCES users(id),
+      defect_acted_at TIMESTAMP WITH TIME ZONE,
+      signed_by_id UUID REFERENCES users(id),
+      signed_at TIMESTAMP WITH TIME ZONE,
+      created_by_id UUID REFERENCES users(id),
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS goods_receipt_items (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      receipt_id UUID NOT NULL REFERENCES goods_receipts(id),
+      product_id VARCHAR(32) NOT NULL REFERENCES products(id),
+      expected_quantity INTEGER NOT NULL,
+      actual_quantity INTEGER NOT NULL,
+      planned_location_id VARCHAR(32) NOT NULL REFERENCES storage_locations(id),
+      actual_location_id VARCHAR(32) REFERENCES storage_locations(id),
+      mfg_date TIMESTAMP WITH TIME ZONE,
+      exp_date TIMESTAMP WITH TIME ZONE,
+      CONSTRAINT goods_receipt_items_receipt_product_unq UNIQUE (receipt_id, product_id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS packages (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      package_code VARCHAR(64) UNIQUE NOT NULL,
+      receipt_id UUID NOT NULL REFERENCES goods_receipts(id),
+      receipt_item_id UUID NOT NULL REFERENCES goods_receipt_items(id),
+      product_id VARCHAR(32) NOT NULL REFERENCES products(id),
+      quantity INTEGER NOT NULL,
+      location_id VARCHAR(32) NOT NULL REFERENCES storage_locations(id),
+      label_printed BOOLEAN DEFAULT FALSE NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS inventory (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      warehouse_id VARCHAR(32) NOT NULL REFERENCES warehouses(id),
+      product_id VARCHAR(32) NOT NULL REFERENCES products(id),
+      quantity INTEGER NOT NULL,
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
+      CONSTRAINT inventory_warehouse_product_unq UNIQUE (warehouse_id, product_id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS inventory_locations (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      location_id VARCHAR(32) NOT NULL REFERENCES storage_locations(id),
+      product_id VARCHAR(32) NOT NULL REFERENCES products(id),
+      quantity INTEGER NOT NULL,
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
+      CONSTRAINT inventory_locations_location_product_unq UNIQUE (location_id, product_id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS inventory_movements (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      warehouse_id VARCHAR(32) NOT NULL REFERENCES warehouses(id),
+      location_id VARCHAR(32) NOT NULL REFERENCES storage_locations(id),
+      product_id VARCHAR(32) NOT NULL REFERENCES products(id),
+      movement_type VARCHAR(32) NOT NULL,
+      quantity_delta INTEGER NOT NULL,
+      quantity_before INTEGER NOT NULL,
+      quantity_after INTEGER NOT NULL,
+      reference_id UUID NOT NULL,
+      reference_type VARCHAR(32) NOT NULL,
+      actor_id UUID REFERENCES users(id),
+      notes TEXT,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+    )`,
     `CREATE TABLE IF NOT EXISTS status_history (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       entity_type VARCHAR(32) NOT NULL,

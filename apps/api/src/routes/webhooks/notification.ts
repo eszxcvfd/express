@@ -3,8 +3,9 @@ import { db } from '../../db'
 import { notifications, qstashEvents } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 import { NotificationDispatchEventSchema } from '@wms/shared'
+import { Env } from '../../index'
 
-const router = new Hono()
+const router = new Hono<Env>()
 
 router.post('/', async (c) => {
   const messageId = c.req.header('Upstash-Message-Id')

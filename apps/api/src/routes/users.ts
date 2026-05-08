@@ -98,13 +98,19 @@ router.patch('/:id', async (c) => {
 // PATCH /api/v1/users/:id/status - Change user status
 router.patch('/:id/status', requirePermission('users:status'), async (c) => {
   const id = c.req.param('id');
+  if (!id) {
+    return c.json({ ok: false, error: { code: 'BAD_REQUEST', message: 'Thiếu ID người dùng' } }, 400);
+  }
   const user = c.get('user');
+  if (!user?.id) {
+    return c.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Chưa xác thực người dùng' } }, 401);
+  }
 
   try {
     const body = await c.req.json();
     const { status } = ChangeStatusSchema.parse(body);
 
-    await userService.changeStatus(id, status, user.id);
+    await userService.changeStatus(id, status, user.id!);
     
     // CRITICAL: Invalidate session in Redis if status is not active
     if (status !== 'active') {
@@ -123,13 +129,19 @@ router.patch('/:id/status', requirePermission('users:status'), async (c) => {
 // PATCH /api/v1/users/:id/role - Change user role
 router.patch('/:id/role', requirePermission('users:role'), async (c) => {
   const id = c.req.param('id');
+  if (!id) {
+    return c.json({ ok: false, error: { code: 'BAD_REQUEST', message: 'Thiếu ID người dùng' } }, 400);
+  }
   const user = c.get('user');
+  if (!user?.id) {
+    return c.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Chưa xác thực người dùng' } }, 401);
+  }
 
   try {
     const body = await c.req.json();
     const { role } = ChangeRoleSchema.parse(body);
 
-    await userService.changeRole(id, role, user.id);
+    await userService.changeRole(id, role, user.id!);
     
     // Invalidate session to force re-login with new role
     await redis.del(`session:active:${id}`);
@@ -159,6 +171,9 @@ router.patch('/:id/password', async (c) => {
         return c.json({ ok: false, error: { code: 'BAD_REQUEST', message: 'Cần mật khẩu hiện tại để đổi mật khẩu' } }, 400);
       }
       const targetUser = await userService.findById(id);
+      if (!targetUser || !targetUser.passwordHash) {
+        return c.json({ ok: false, error: { code: 'NOT_FOUND', message: 'Không tìm thấy người dùng' } }, 404);
+      }
       const isMatch = await userService.verifyPassword(currentPassword, targetUser.passwordHash);
       if (!isMatch) {
         return c.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Mật khẩu hiện tại không chính xác' } }, 401);

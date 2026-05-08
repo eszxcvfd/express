@@ -187,7 +187,10 @@ export class UserService {
     const countResult = await db.execute(sql`SELECT count(*) FROM users WHERE ${whereClause}`);
     const total = Number(countResult.rows[0].count);
 
-    const safeUsers = results.map(({ passwordHash, ...u }) => u);
+    const safeUsers = results.map((record: any) => {
+      const { passwordHash, ...u } = record;
+      return u;
+    });
     return { users: safeUsers, total };
   }
 

@@ -194,3 +194,94 @@ export const statusHistory = pgTable('status_history', {
   idx: index('status_history_entity_created_idx').on(table.entityType, table.entityId, table.createdAt),
 }))
 
+export const storageLocations = pgTable('storage_locations', {
+  id: varchar('id', { length: 32 }).primaryKey(),
+  warehouseId: varchar('warehouse_id', { length: 32 }).references(() => warehouses.id).notNull(),
+  code: varchar('code', { length: 32 }).notNull(),
+  description: text('description'),
+  status: varchar('status', { length: 16 }).default('active').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  unq: uniqueIndex('storage_locations_warehouse_code_unq').on(table.warehouseId, table.code),
+}))
+
+export const goodsReceipts = pgTable('goods_receipts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  receiptCode: varchar('receipt_code', { length: 64 }).unique().notNull(),
+  purchaseOrderId: uuid('purchase_order_id').references(() => purchaseOrders.id).unique().notNull(),
+  warehouseId: varchar('warehouse_id', { length: 32 }).references(() => warehouses.id).notNull(),
+  status: varchar('status', { length: 64 }).notNull(),
+  receivedAt: timestamp('received_at', { withTimezone: true }),
+  receiverName: varchar('receiver_name', { length: 256 }),
+  inspectionResult: jsonb('inspection_result'),
+  defectDescription: text('defect_description'),
+  defectActorId: uuid('defect_actor_id').references(() => users.id),
+  defectActedAt: timestamp('defect_acted_at', { withTimezone: true }),
+  signedById: uuid('signed_by_id').references(() => users.id),
+  signedAt: timestamp('signed_at', { withTimezone: true }),
+  createdById: uuid('created_by_id').references(() => users.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const goodsReceiptItems = pgTable('goods_receipt_items', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  receiptId: uuid('receipt_id').references(() => goodsReceipts.id).notNull(),
+  productId: varchar('product_id', { length: 32 }).references(() => products.id).notNull(),
+  expectedQuantity: integer('expected_quantity').notNull(),
+  actualQuantity: integer('actual_quantity').notNull(),
+  plannedLocationId: varchar('planned_location_id', { length: 32 }).references(() => storageLocations.id).notNull(),
+  actualLocationId: varchar('actual_location_id', { length: 32 }).references(() => storageLocations.id),
+  mfgDate: timestamp('mfg_date', { withTimezone: true }),
+  expDate: timestamp('exp_date', { withTimezone: true }),
+}, (table) => ({
+  unq: uniqueIndex('goods_receipt_items_receipt_product_unq').on(table.receiptId, table.productId),
+}))
+
+export const packages = pgTable('packages', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  packageCode: varchar('package_code', { length: 64 }).unique().notNull(),
+  receiptId: uuid('receipt_id').references(() => goodsReceipts.id).notNull(),
+  receiptItemId: uuid('receipt_item_id').references(() => goodsReceiptItems.id).notNull(),
+  productId: varchar('product_id', { length: 32 }).references(() => products.id).notNull(),
+  quantity: integer('quantity').notNull(),
+  locationId: varchar('location_id', { length: 32 }).references(() => storageLocations.id).notNull(),
+  labelPrinted: boolean('label_printed').default(false).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const inventory = pgTable('inventory', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  warehouseId: varchar('warehouse_id', { length: 32 }).references(() => warehouses.id).notNull(),
+  productId: varchar('product_id', { length: 32 }).references(() => products.id).notNull(),
+  quantity: integer('quantity').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  unq: uniqueIndex('inventory_warehouse_product_unq').on(table.warehouseId, table.productId),
+}))
+
+export const inventoryLocations = pgTable('inventory_locations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  locationId: varchar('location_id', { length: 32 }).references(() => storageLocations.id).notNull(),
+  productId: varchar('product_id', { length: 32 }).references(() => products.id).notNull(),
+  quantity: integer('quantity').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  unq: uniqueIndex('inventory_locations_location_product_unq').on(table.locationId, table.productId),
+}))
+
+export const inventoryMovements = pgTable('inventory_movements', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  warehouseId: varchar('warehouse_id', { length: 32 }).references(() => warehouses.id).notNull(),
+  locationId: varchar('location_id', { length: 32 }).references(() => storageLocations.id).notNull(),
+  productId: varchar('product_id', { length: 32 }).references(() => products.id).notNull(),
+  movementType: varchar('movement_type', { length: 32 }).notNull(),
+  quantityDelta: integer('quantity_delta').notNull(),
+  quantityBefore: integer('quantity_before').notNull(),
+  quantityAfter: integer('quantity_after').notNull(),
+  referenceId: uuid('reference_id').notNull(),
+  referenceType: varchar('reference_type', { length: 32 }).notNull(),
+  actorId: uuid('actor_id').references(() => users.id),
+  notes: text('notes'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})

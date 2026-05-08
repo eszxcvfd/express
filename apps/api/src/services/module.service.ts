@@ -18,28 +18,17 @@ export class ModuleService {
   async listModules(query: { page?: number; limit?: number; search?: string; isActive?: boolean } = {}) {
     const { page = 1, limit = 20, search, isActive } = query
     const offset = (page - 1) * limit
-
-    const { modules: modulesQuery } = db.query
-    
-    // In findMany, we can use 'where' and 'limit'/'offset'
-    // For simplicity, we'll use the 'findMany' syntax which is easier for basic filtering
-    
-    const whereConditions: any[] = []
-    
-    // We need to import 'or', 'like', 'and' from drizzle-orm if we use them
-    // But since I'm already inside the file, I'll check imports
+    const conditions = []
+    if (search) {
+      conditions.push(or(like(modules.slug, `%${search}%`), like(modules.displayNameVi, `%${search}%`)))
+    }
+    if (typeof isActive !== 'undefined') {
+      conditions.push(eq(modules.enabled, isActive ? 1 : 0))
+    }
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
     
     const results = await db.query.modules.findMany({
-      where: (modules, { or, like, and, eq }) => {
-        const conditions = []
-        if (search) {
-          conditions.push(or(like(modules.slug, `%${search}%`), like(modules.displayNameVi, `%${search}%`)))
-        }
-        if (typeof isActive !== 'undefined') {
-          conditions.push(eq(modules.enabled, isActive ? 1 : 0))
-        }
-        return conditions.length > 0 ? and(...conditions) : undefined
-      },
+      where: whereClause,
       orderBy: [asc(modules.navOrder)],
       limit,
       offset,
@@ -48,16 +37,7 @@ export class ModuleService {
     const [{ count: total }] = await db
       .select({ count: sql<number>`count(*)` })
       .from(modules)
-      .where((modules) => {
-        const conditions = []
-        if (search) {
-          conditions.push(or(like(modules.slug, `%${search}%`), like(modules.displayNameVi, `%${search}%`)))
-        }
-        if (typeof isActive !== 'undefined') {
-          conditions.push(eq(modules.enabled, isActive ? 1 : 0))
-        }
-        return conditions.length > 0 ? and(...conditions) : undefined
-      })
+      .where(whereClause)
 
     return {
       data: results,
