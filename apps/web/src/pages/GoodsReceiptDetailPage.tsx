@@ -59,6 +59,7 @@ type Detail = {
     quantity: number
     unitPrice: number
   }>
+  availableLocations?: Array<{ id: string; code: string }>
   packages?: Array<{ id: string; packageCode: string; productId: string; quantity: number; locationId: string; labelPrinted: boolean }>
 }
 
@@ -440,6 +441,7 @@ const GoodsReceiptDetailPage: React.FC = () => {
           id={id}
           items={detail.items}
           poItems={detail.poItems}
+          availableLocations={detail.availableLocations}
           open={createGrOpen}
           onClose={() => setCreateGrOpen(false)}
           onDone={load}

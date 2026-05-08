@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { Button } from '../ui/Button'
-import { Input } from '../ui/Input'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/Dialog'
 import { createGr } from '../../api/goodsReceipts'
 import { AlertTriangle } from 'lucide-react'
@@ -20,10 +19,16 @@ interface PoItemRow {
   quantity: number
 }
 
+interface LocationRow {
+  id: string
+  code: string
+}
+
 interface Props {
   id: string
   items: ItemRow[]
   poItems?: PoItemRow[]
+  availableLocations?: LocationRow[]
   open: boolean
   onClose: () => void
   onDone: () => void
@@ -37,7 +42,7 @@ interface GrItemForm {
   plannedLocationId: string
 }
 
-export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], open, onClose, onDone }) => {
+export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], availableLocations = [], open, onClose, onDone }) => {
   // Dùng goodsReceiptItems nếu có, fallback về poItems từ đơn hàng
   const sourceItems = items.length > 0 ? items : poItems.map(p => ({
     id: p.id,
@@ -47,13 +52,19 @@ export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], open,
     plannedLocationId: '',
   }))
 
+  // Auto-assign: mỗi sản phẩm lấy location theo thứ tự (round-robin)
+  const defaultLocation = (idx: number) => {
+    if (availableLocations.length === 0) return ''
+    return availableLocations[idx % availableLocations.length].id
+  }
+
   const [rows, setRows] = useState<GrItemForm[]>(() =>
-    sourceItems.map(it => ({
+    sourceItems.map((it, idx) => ({
       productId: it.productId,
       productName: it.productName ?? it.productId,
       expectedQuantity: it.expectedQuantity ?? 0,
       actualQuantity: String(it.expectedQuantity ?? 0),
-      plannedLocationId: it.plannedLocationId ?? '',
+      plannedLocationId: it.plannedLocationId || defaultLocation(idx),
     }))
   )
   const [loading, setLoading] = useState(false)
@@ -67,7 +78,7 @@ export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], open,
   const handleSubmit = async (force = false) => {
     for (const row of rows) {
       if (!row.plannedLocationId.trim()) {
-        alert(`Vui lòng nhập vị trí lưu kho cho sản phẩm: ${row.productName}`)
+        alert(`Vui lòng chọn vị trí lưu kho cho sản phẩm: ${row.productName}`)
         return
       }
       if (!row.actualQuantity || Number(row.actualQuantity) <= 0) {
@@ -106,6 +117,11 @@ export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], open,
     }
   }
 
+  const locationLabel = (id: string) => {
+    const loc = availableLocations.find(l => l.id === id)
+    return loc ? loc.code : id
+  }
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl">
@@ -141,21 +157,39 @@ export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], open,
                   <tr key={row.productId}>
                     <td className="px-4 py-3 font-medium text-slate-900">{row.productName}</td>
                     <td className="px-4 py-3 text-right text-slate-500">{row.expectedQuantity}</td>
-                    <td className="px-4 py-3 text-right w-32">
-                      <Input
+                    <td className="px-4 py-3 text-right w-28">
+                      <input
                         type="number"
-                        className={`text-right ${overrun ? 'border-amber-400 focus:ring-amber-400' : ''}`}
+                        min={1}
+                        className={`w-full border rounded-md px-2 py-1.5 text-right text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 ${overrun ? 'border-amber-400' : 'border-slate-200'}`}
                         value={row.actualQuantity}
                         onChange={e => updateRow(idx, 'actualQuantity', e.target.value)}
                       />
                       {overrun && <p className="text-xs text-amber-600 mt-1">Vượt SL đặt hàng</p>}
                     </td>
-                    <td className="px-4 py-3 w-48">
-                      <Input
-                        placeholder="VD: loc-wh-001-a1-1"
-                        value={row.plannedLocationId}
-                        onChange={e => updateRow(idx, 'plannedLocationId', e.target.value)}
-                      />
+                    <td className="px-4 py-3 w-44">
+                      {availableLocations.length > 0 ? (
+                        <select
+                          className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+                          value={row.plannedLocationId}
+                          onChange={e => updateRow(idx, 'plannedLocationId', e.target.value)}
+                        >
+                          <option value="">-- Chọn vị trí --</option>
+                          {availableLocations.map(loc => (
+                            <option key={loc.id} value={loc.id}>{loc.code}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                          placeholder="VD: loc-wh-001-a1-1"
+                          value={row.plannedLocationId}
+                          onChange={e => updateRow(idx, 'plannedLocationId', e.target.value)}
+                        />
+                      )}
+                      {row.plannedLocationId && availableLocations.length > 0 && (
+                        <p className="text-xs text-emerald-600 mt-0.5">✓ {locationLabel(row.plannedLocationId)}</p>
+                      )}
                     </td>
                   </tr>
                 )
@@ -163,6 +197,12 @@ export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], open,
             </tbody>
           </table>
         </div>
+
+        {availableLocations.length === 0 && (
+          <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+            Chưa có vị trí kho nào trong warehouse. Vui lòng nhập mã vị trí thủ công.
+          </p>
+        )}
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={loading}>Hủy</Button>

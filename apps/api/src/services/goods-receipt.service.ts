@@ -610,5 +610,14 @@ export async function getReceiptDetail(dbInstance: DB, id: string) {
     .from(packages)
     .where(eq(packages.receiptId, id));
 
-  return { ...receipt, items, poItems, packages: packageRows };
+  // Lấy vị trí kho còn active cho warehouse của phiếu
+  const availableLocations = await dbInstance
+    .select({ id: storageLocations.id, code: storageLocations.code })
+    .from(storageLocations)
+    .where(and(
+      eq(storageLocations.warehouseId, receipt.warehouseId),
+      eq(storageLocations.status, 'active')
+    ));
+
+  return { ...receipt, items, poItems, packages: packageRows, availableLocations };
 }
