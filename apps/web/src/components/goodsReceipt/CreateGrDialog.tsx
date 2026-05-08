@@ -1,0 +1,165 @@
+import React, { useState } from 'react'
+import { Button } from '../ui/Button'
+import { Input } from '../ui/Input'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/Dialog'
+import { createGr } from '../../api/goodsReceipts'
+import { AlertTriangle } from 'lucide-react'
+
+interface ItemRow {
+  id: string
+  productId: string
+  productName?: string
+  expectedQuantity?: number
+  plannedLocationId?: string
+}
+
+interface Props {
+  id: string
+  items: ItemRow[]
+  open: boolean
+  onClose: () => void
+  onDone: () => void
+}
+
+interface GrItemForm {
+  productId: string
+  productName: string
+  expectedQuantity: number
+  actualQuantity: string
+  plannedLocationId: string
+}
+
+export const CreateGrDialog: React.FC<Props> = ({ id, items, open, onClose, onDone }) => {
+  const [rows, setRows] = useState<GrItemForm[]>(() =>
+    items.map(it => ({
+      productId: it.productId,
+      productName: it.productName ?? it.productId,
+      expectedQuantity: it.expectedQuantity ?? 0,
+      actualQuantity: String(it.expectedQuantity ?? 0),
+      plannedLocationId: it.plannedLocationId ?? '',
+    }))
+  )
+  const [loading, setLoading] = useState(false)
+  const [warnings, setWarnings] = useState<string[]>([])
+  const [forceMode, setForceMode] = useState(false)
+
+  const updateRow = (idx: number, field: keyof GrItemForm, value: string) => {
+    setRows(prev => prev.map((r, i) => i === idx ? { ...r, [field]: value } : r))
+  }
+
+  const handleSubmit = async (force = false) => {
+    for (const row of rows) {
+      if (!row.plannedLocationId.trim()) {
+        alert(`Vui lòng nhập vị trí lưu kho cho sản phẩm: ${row.productName}`)
+        return
+      }
+      if (!row.actualQuantity || Number(row.actualQuantity) <= 0) {
+        alert(`Số lượng thực tế phải lớn hơn 0 cho: ${row.productName}`)
+        return
+      }
+    }
+    setLoading(true)
+    try {
+      const result = await createGr(id, {
+        items: rows.map(r => ({
+          productId: r.productId,
+          actualQuantity: Number(r.actualQuantity),
+          plannedLocationId: r.plannedLocationId,
+        })),
+        packages: rows.map(r => ({
+          productId: r.productId,
+          quantity: Number(r.actualQuantity),
+          locationId: r.plannedLocationId,
+        })),
+      }, force)
+
+      if ((result as any)?.warnings?.includes('QUANTITY_EXCEEDS_PO')) {
+        setWarnings(['Số lượng nhập vượt quá số lượng trong đơn đặt hàng. Bạn có muốn tiếp tục không?'])
+        setForceMode(true)
+        setLoading(false)
+        return
+      }
+
+      onDone()
+      onClose()
+    } catch (e: any) {
+      alert(e?.response?.data?.error?.message ?? 'Thao tác thất bại')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Tạo phiếu nhập kho</DialogTitle>
+          <DialogDescription>Xác nhận số lượng thực tế và vị trí lưu kho cho từng sản phẩm.</DialogDescription>
+        </DialogHeader>
+
+        {warnings.length > 0 && (
+          <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5 shrink-0" />
+            <div className="space-y-2">
+              {warnings.map((w, i) => <p key={i} className="text-sm text-amber-800">{w}</p>)}
+            </div>
+          </div>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50">
+              <tr>
+                <th className="text-left px-4 py-3 font-semibold text-slate-600">Sản phẩm</th>
+                <th className="text-right px-4 py-3 font-semibold text-slate-600">SL đặt hàng</th>
+                <th className="text-right px-4 py-3 font-semibold text-slate-600">SL thực tế</th>
+                <th className="text-left px-4 py-3 font-semibold text-slate-600">Vị trí lưu kho</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((row, idx) => {
+                const qty = Number(row.actualQuantity)
+                const overrun = qty > row.expectedQuantity
+                return (
+                  <tr key={row.productId}>
+                    <td className="px-4 py-3 font-medium text-slate-900">{row.productName}</td>
+                    <td className="px-4 py-3 text-right text-slate-500">{row.expectedQuantity}</td>
+                    <td className="px-4 py-3 text-right w-32">
+                      <Input
+                        type="number"
+                        className={`text-right ${overrun ? 'border-amber-400 focus:ring-amber-400' : ''}`}
+                        value={row.actualQuantity}
+                        onChange={e => updateRow(idx, 'actualQuantity', e.target.value)}
+                      />
+                      {overrun && <p className="text-xs text-amber-600 mt-1">Vượt SL đặt hàng</p>}
+                    </td>
+                    <td className="px-4 py-3 w-48">
+                      <Input
+                        placeholder="VD: loc-wh-001-a1-1"
+                        value={row.plannedLocationId}
+                        onChange={e => updateRow(idx, 'plannedLocationId', e.target.value)}
+                      />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={loading}>Hủy</Button>
+          {forceMode ? (
+            <Button onClick={() => handleSubmit(true)} disabled={loading} className="bg-amber-500 hover:bg-amber-600">
+              {loading ? 'Đang xử lý...' : 'Xác nhận vượt số lượng'}
+            </Button>
+          ) : (
+            <Button onClick={() => handleSubmit(false)} disabled={loading}>
+              {loading ? 'Đang xử lý...' : 'Tạo phiếu nhập kho'}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
