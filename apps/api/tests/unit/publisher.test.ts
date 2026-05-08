@@ -24,6 +24,7 @@ import { qstashClient } from '../../src/lib/qstash'
 describe('publisher', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    process.env.API_BASE_URL = 'http://localhost:3001'
     
     // Chain mock for insert
     ;(db.insert as any).mockReturnValue({

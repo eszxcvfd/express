@@ -2,6 +2,7 @@ import { and, eq, ilike, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { goodsReceiptItems, goodsReceipts, packages, products, purchaseOrderItems, purchaseOrders, storageLocations } from '../db/schema';
 import { logStatusChange } from './status-history.service';
+import { updateInventory } from './inventory.service';
 
 type DB = typeof db;
 
@@ -374,6 +375,122 @@ export async function getLabels(dbInstance: DB, id: string) {
       ...item,
       receiptCode: receipt.receiptCode,
     })),
+  };
+}
+
+export async function startWarehousing(dbInstance: DB, id: string, actorId: string) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+  if (receipt.status !== 'PENDING_WAREHOUSE_IN') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Phiếu chưa sẵn sàng nhập kho' } };
+  }
+
+  await dbInstance.update(goodsReceipts).set({
+    status: 'WAREHOUSING',
+    updatedAt: new Date(),
+  }).where(eq(goodsReceipts.id, id));
+
+  await logStatusChange(dbInstance, {
+    entityType: 'goods_receipt',
+    entityId: id,
+    actorId,
+    actorRole: 'warehouse_operator',
+    action: 'START_WAREHOUSING',
+    fromStatus: 'PENDING_WAREHOUSE_IN',
+    toStatus: 'WAREHOUSING',
+  });
+
+  return { id, status: 'WAREHOUSING' };
+}
+
+export async function confirmWarehouseIn(
+  dbInstance: DB,
+  id: string,
+  data: { itemUpdates: Array<{ itemId: string; actualLocationId: string }> },
+  actorId: string
+) {
+  const receipt = await dbInstance.query.goodsReceipts.findFirst({
+    where: eq(goodsReceipts.id, id),
+  });
+  if (!receipt) {
+    throw { error: { code: 'NOT_FOUND', status: 404, message: 'Phiếu nhập kho không tồn tại' } };
+  }
+  if (receipt.status !== 'WAREHOUSING') {
+    throw { error: { code: 'BAD_REQUEST', status: 400, message: 'Phiếu chưa ở trạng thái đang nhập kho' } };
+  }
+
+  for (const itemUpdate of data.itemUpdates) {
+    await dbInstance.update(goodsReceiptItems).set({
+      actualLocationId: itemUpdate.actualLocationId,
+    }).where(eq(goodsReceiptItems.id, itemUpdate.itemId));
+  }
+
+  const items = await dbInstance
+    .select({
+      productId: goodsReceiptItems.productId,
+      actualQuantity: goodsReceiptItems.actualQuantity,
+      locationId: goodsReceiptItems.actualLocationId,
+    })
+    .from(goodsReceiptItems)
+    .where(eq(goodsReceiptItems.receiptId, id));
+
+  for (const item of items) {
+    const existingProduct = await dbInstance.query.products.findFirst({
+      where: eq(products.id, item.productId),
+    });
+    if (!existingProduct) {
+      await dbInstance.insert(products).values({
+        id: item.productId,
+        name: item.productId,
+        sku: item.productId,
+        category: 'Chua phan loai',
+        unit: 'cai',
+        price: 0,
+      });
+    }
+  }
+
+  const inventoryItems = items.map((item: {
+    productId: string;
+    actualQuantity: number;
+    locationId: string | null;
+  }) => ({
+    productId: item.productId,
+    warehouseId: receipt.warehouseId,
+    locationId: item.locationId ?? '',
+    actualQuantity: item.actualQuantity,
+  }));
+
+  const inventoryResult = await updateInventory(dbInstance, {
+    receiptId: id,
+    actorId,
+    items: inventoryItems,
+  });
+
+  await dbInstance.update(goodsReceipts).set({
+    status: 'COMPLETED',
+    updatedAt: new Date(),
+  }).where(eq(goodsReceipts.id, id));
+
+  await logStatusChange(dbInstance, {
+    entityType: 'goods_receipt',
+    entityId: id,
+    actorId,
+    actorRole: 'warehouse_operator',
+    action: 'CONFIRM_WAREHOUSE_IN',
+    fromStatus: 'WAREHOUSING',
+    toStatus: 'COMPLETED',
+  });
+
+  return {
+    id,
+    status: 'COMPLETED',
+    inventoryUpdated: true,
+    movementsCreated: inventoryResult.movementsCreated,
   };
 }
 

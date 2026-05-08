@@ -180,20 +180,20 @@ Use RTK especially when running:
 
 ```bash
 rtk git status
-tkr git diff
-tkr git log -n 10
-tkr ls .
-tkr grep "<term>" .
-tkr read <file>
-tkr tsc
-tkr lint
-tkr test npm test
-tkr test pnpm test
-tkr npm test
-tkr pnpm test
-tkr vitest
-tkr jest
-tkr next build
+rtk git diff
+rtk git log -n 10
+rtk ls .
+rtk grep "<term>" .
+rtk read <file>
+rtk tsc
+rtk lint
+rtk test npm test
+rtk test pnpm test
+rtk npm test
+rtk pnpm test
+rtk vitest
+rtk jest
+rtk next build
 ```
 
 Avoid raw noisy commands unless absolutely necessary:

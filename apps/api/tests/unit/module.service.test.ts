@@ -12,6 +12,7 @@ const { mockDb } = vi.hoisted(() => ({
     },
     insert: vi.fn(),
     update: vi.fn(),
+    select: vi.fn(),
   }
 }))
 
@@ -38,10 +39,15 @@ describe('ModuleService', () => {
     it('should return modules sorted by navOrder', async () => {
       const mockModules = [{ slug: 'a', navOrder: 1 }, { slug: 'b', navOrder: 2 }]
       ;(db.query.modules.findMany as any).mockResolvedValue(mockModules)
+      ;(db.select as any).mockReturnValue({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue([{ count: 2 }]),
+      })
 
       const result = await service.listModules()
 
-      expect(result).toEqual(mockModules)
+      expect(result.data).toEqual(mockModules)
+      expect(result.meta.total).toBe(2)
       expect(db.query.modules.findMany).toHaveBeenCalled()
     })
   })
@@ -70,6 +76,8 @@ describe('ModuleService', () => {
       expect(publishEvent).toHaveBeenCalledWith({
         eventType: 'record.created',
         payload: mockNewModule,
+        actor: undefined,
+        metadata: { table: 'modules' },
       })
     })
 
@@ -112,6 +120,8 @@ describe('ModuleService', () => {
           before: mockExisting,
           after: mockUpdated,
         },
+        actor: undefined,
+        metadata: { table: 'modules' },
       })
     })
 

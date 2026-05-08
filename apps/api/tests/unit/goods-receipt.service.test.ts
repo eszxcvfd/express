@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { db, bootstrap } from '../../src/db';
-import { goodsReceiptItems, goodsReceipts, importPlans, importRequests, packages, products, purchaseOrderItems, purchaseOrders, statusHistory, storageLocations, suppliers, users, warehouses } from '../../src/db/schema';
+import { goodsReceiptItems, goodsReceipts, inventory, inventoryMovements, importPlans, importRequests, packages, products, purchaseOrderItems, purchaseOrders, statusHistory, storageLocations, suppliers, users, warehouses } from '../../src/db/schema';
 import { eq } from 'drizzle-orm';
-import { completeInspection, confirmLabels, createGrDocument, getLabels, sign, startReceiving } from '../../src/services/goods-receipt.service';
+import { completeInspection, confirmLabels, confirmWarehouseIn, createGrDocument, getLabels, sign, startReceiving, startWarehousing } from '../../src/services/goods-receipt.service';
 
 describe('GoodsReceiptService - startReceiving (red)', () => {
   let qcUserId: string;
@@ -21,6 +21,8 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
 
   beforeEach(async () => {
     await db.delete(statusHistory);
+    await db.delete(inventoryMovements);
+    await db.delete(inventory);
     await db.delete(packages);
     await db.delete(goodsReceiptItems);
     await db.delete(goodsReceipts);
@@ -407,6 +409,59 @@ describe('GoodsReceiptService - startReceiving (red)', () => {
       expect(result.packages[0].productName).toBe('Product 001');
       expect(result.packages[0].locationCode).toBe('A1-1');
       expect(result.packages[0].receiptCode).toBe('GR-202605-0012');
+    });
+  });
+
+  describe('startWarehousing', () => {
+    it('transitions PENDING_WAREHOUSE_IN to WAREHOUSING', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0013',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'PENDING_WAREHOUSE_IN',
+        createdById: qcUserId,
+      }).returning();
+
+      const result = await startWarehousing(db, receipt.id, qcUserId);
+      expect(result.status).toBe('WAREHOUSING');
+      const saved = await db.query.goodsReceipts.findFirst({ where: eq(goodsReceipts.id, receipt.id) });
+      expect(saved?.status).toBe('WAREHOUSING');
+    });
+  });
+
+  describe('confirmWarehouseIn', () => {
+    it('transitions WAREHOUSING->COMPLETED and updates inventory', async () => {
+      const [receipt] = await db.insert(goodsReceipts).values({
+        receiptCode: 'GR-202605-0014',
+        purchaseOrderId: poId,
+        warehouseId,
+        status: 'WAREHOUSING',
+        createdById: qcUserId,
+      }).returning();
+
+      const [item] = await db.insert(goodsReceiptItems).values({
+        receiptId: receipt.id,
+        productId: 'prod-001',
+        expectedQuantity: 10,
+        actualQuantity: 6,
+        plannedLocationId: locationId,
+      }).returning();
+
+      const result = await confirmWarehouseIn(db, receipt.id, {
+        itemUpdates: [{ itemId: item.id, actualLocationId: locationId }],
+      }, qcUserId);
+
+      expect(result.status).toBe('COMPLETED');
+      expect(result.inventoryUpdated).toBe(true);
+      expect(result.movementsCreated).toBe(1);
+
+      const savedItem = await db.query.goodsReceiptItems.findFirst({ where: eq(goodsReceiptItems.id, item.id) });
+      expect(savedItem?.actualLocationId).toBe(locationId);
+
+      const inv = await db.query.inventory.findFirst({
+        where: eq(inventory.warehouseId, warehouseId),
+      });
+      expect(inv?.quantity).toBe(6);
     });
   });
 });
