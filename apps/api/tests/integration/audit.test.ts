@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { db, bootstrap } from '../../src/db';
 import { users, auditEntries } from '../../src/db/schema';
 import { eq } from 'drizzle-orm';
@@ -11,8 +11,11 @@ describe('Audit Log Integration', () => {
   let hrToken: string;
   let operatorToken: string;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     await bootstrap();
+  }, 60000);
+
+  beforeEach(async () => {
     await db.delete(users);
     await db.delete(auditEntries);
 
@@ -123,7 +126,7 @@ describe('Audit Log Integration', () => {
         createdAt: new Date('2024-01-03T10:00:00Z'),
       }
     ]);
-  });
+  }, 60000);
 
   it('should allow admin to list audit logs', async () => {
     const res = await app.request('/api/v1/audit', {

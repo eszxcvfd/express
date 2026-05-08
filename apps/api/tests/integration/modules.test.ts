@@ -57,7 +57,10 @@ describe('Modules API Integration', () => {
   describe('GET /api/v1/modules', () => {
     it('should return 200 and list of modules', async () => {
       const mockModules = [{ slug: 'a', navOrder: 1 }]
-      ;(moduleService.listModules as any).mockResolvedValue(mockModules)
+      ;(moduleService.listModules as any).mockResolvedValue({
+        data: mockModules,
+        meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+      })
 
       const res = await app.request('/api/v1/modules')
       expect(res.status).toBe(200)

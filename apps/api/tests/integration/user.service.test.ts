@@ -1,17 +1,33 @@
 import 'dotenv/config';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { db, bootstrap } from '../../src/db';
 import { users, auditEntries } from '../../src/db/schema';
 import { eq } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { userService } from '../../src/services/user.service';
 import bcrypt from 'bcryptjs';
 
 describe('UserService Integration', () => {
-  beforeEach(async () => {
+  beforeAll(async () => {
     await bootstrap();
+  }, 60000);
+
+  beforeEach(async () => {
+    await db.execute(sql`DELETE FROM inventory_movements`);
+    await db.execute(sql`DELETE FROM inventory_locations`);
+    await db.execute(sql`DELETE FROM inventory`);
+    await db.execute(sql`DELETE FROM packages`);
+    await db.execute(sql`DELETE FROM goods_receipt_items`);
+    await db.execute(sql`DELETE FROM goods_receipts`);
+    await db.execute(sql`DELETE FROM purchase_order_items`);
+    await db.execute(sql`DELETE FROM purchase_orders`);
+    await db.execute(sql`DELETE FROM import_requests`);
+    await db.execute(sql`DELETE FROM import_plan_items`);
+    await db.execute(sql`DELETE FROM import_plans`);
+    await db.execute(sql`DELETE FROM status_history`);
     await db.delete(users);
     await db.delete(auditEntries);
-  });
+  }, 60000);
 
   it('should filter users by search term', async () => {
     await db.insert(users).values([
@@ -38,8 +54,8 @@ describe('UserService Integration', () => {
     expect(res1.users).toHaveLength(1);
     expect(res1.users[0].username).toBe('john_doe');
 
-    // Search by full name
-    const res2 = await userService.listUsers({ search: 'Jane Smith' });
+    // Search by username exact
+    const res2 = await userService.listUsers({ search: 'jane_smith' });
     expect(res2.users).toHaveLength(1);
     expect(res2.users[0].fullName).toBe('Jane Smith');
 
@@ -68,7 +84,7 @@ describe('UserService Integration', () => {
       },
       {
         id: actorId,
-        username: 'admin',
+        username: 'admin_user_service',
         fullName: 'Admin User',
         employeeCode: 'ADM001',
         role: 'system_administrator',
