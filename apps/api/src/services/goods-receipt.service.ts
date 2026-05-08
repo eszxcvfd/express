@@ -585,6 +585,19 @@ export async function getReceiptDetail(dbInstance: DB, id: string) {
     .leftJoin(products, eq(goodsReceiptItems.productId, products.id))
     .where(eq(goodsReceiptItems.receiptId, id));
 
+  // Lấy danh sách sản phẩm từ đơn mua hàng để QC dùng khi chưa có GR items
+  const poItems = await dbInstance
+    .select({
+      id: purchaseOrderItems.id,
+      productId: purchaseOrderItems.productId,
+      productName: products.name,
+      quantity: purchaseOrderItems.quantity,
+      unitPrice: purchaseOrderItems.unitPrice,
+    })
+    .from(purchaseOrderItems)
+    .leftJoin(products, eq(purchaseOrderItems.productId, products.id))
+    .where(eq(purchaseOrderItems.orderId, receipt.purchaseOrderId));
+
   const packageRows = await dbInstance
     .select({
       id: packages.id,
@@ -597,5 +610,5 @@ export async function getReceiptDetail(dbInstance: DB, id: string) {
     .from(packages)
     .where(eq(packages.receiptId, id));
 
-  return { ...receipt, items, packages: packageRows };
+  return { ...receipt, items, poItems, packages: packageRows };
 }

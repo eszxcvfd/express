@@ -1,30 +1,47 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/Dialog'
 import { inspect } from '../../api/goodsReceipts'
 
+interface PoItem {
+  id: string
+  productId: string
+  productName?: string | null
+  quantity: number
+}
+
 interface Props {
   id: string
   open: boolean
   onClose: () => void
   onDone: () => void
+  poItems?: PoItem[]
 }
 
-export const InspectDialog: React.FC<Props> = ({ id, open, onClose, onDone }) => {
+export const InspectDialog: React.FC<Props> = ({ id, open, onClose, onDone, poItems = [] }) => {
   const [result, setResult] = useState<'PASS' | 'DEFECT'>('PASS')
   const [exterior, setExterior] = useState('Tốt')
   const [quantityDelivery, setQuantityDelivery] = useState('')
-  const [quantityPo, setQuantityPo] = useState('')
   const [quality, setQuality] = useState('Đạt')
   const [packaging, setPackaging] = useState('Nguyên đai nguyên kiện')
   const [defectDescription, setDefectDescription] = useState('')
   const [loading, setLoading] = useState(false)
 
+  // Tổng số lượng từ PO
+  const totalPoQty = poItems.reduce((s, i) => s + i.quantity, 0)
+
+  // Auto-fill quantityDelivery từ PO khi mở dialog
+  useEffect(() => {
+    if (open && totalPoQty > 0) {
+      setQuantityDelivery(String(totalPoQty))
+    }
+  }, [open, totalPoQty])
+
   const handleSubmit = async () => {
-    if (!quantityDelivery || !quantityPo) {
-      alert('Vui lòng nhập số lượng theo phiếu giao hàng và số lượng theo đơn đặt hàng')
+    if (!quantityDelivery) {
+      alert('Vui lòng nhập số lượng theo phiếu giao hàng')
       return
     }
     if (result === 'DEFECT' && defectDescription.trim().length < 10) {
@@ -38,7 +55,7 @@ export const InspectDialog: React.FC<Props> = ({ id, open, onClose, onDone }) =>
         inspectionResult: {
           exterior,
           quantityDelivery: Number(quantityDelivery),
-          quantityPo: Number(quantityPo),
+          quantityPo: totalPoQty,
           quality,
           packaging,
         },
@@ -55,12 +72,41 @@ export const InspectDialog: React.FC<Props> = ({ id, open, onClose, onDone }) =>
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>Kiểm tra hàng hóa</DialogTitle>
           <DialogDescription>Ghi nhận kết quả kiểm tra ngoại quan, số lượng và chất lượng hàng hóa.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
+          {/* Danh sách sản phẩm từ PO */}
+          {poItems.length > 0 && (
+            <div className="rounded-md border border-slate-200 overflow-hidden">
+              <div className="bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                Sản phẩm theo đơn đặt hàng
+              </div>
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-slate-500">
+                  <tr>
+                    <th className="text-left px-3 py-2 font-medium">Sản phẩm</th>
+                    <th className="text-right px-3 py-2 font-medium">SL đặt</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {poItems.map(item => (
+                    <tr key={item.id}>
+                      <td className="px-3 py-2 text-slate-800">{item.productName ?? item.productId}</td>
+                      <td className="px-3 py-2 text-right font-medium text-slate-700">{item.quantity}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-blue-50">
+                    <td className="px-3 py-2 text-xs font-semibold text-blue-700">Tổng cộng</td>
+                    <td className="px-3 py-2 text-right text-sm font-bold text-blue-700">{totalPoQty}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+
           <div className="flex gap-3">
             <button
               onClick={() => setResult('PASS')}
@@ -85,7 +131,12 @@ export const InspectDialog: React.FC<Props> = ({ id, open, onClose, onDone }) =>
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">SL theo đơn đặt hàng</label>
-              <Input type="number" placeholder="Số lượng theo PO" value={quantityPo} onChange={e => setQuantityPo(e.target.value)} />
+              <Input
+                type="number"
+                value={totalPoQty > 0 ? String(totalPoQty) : ''}
+                readOnly
+                className="bg-slate-50 text-slate-500 cursor-not-allowed"
+              />
             </div>
           </div>
 

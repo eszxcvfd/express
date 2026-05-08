@@ -52,6 +52,13 @@ type Detail = {
     plannedLocationId?: string
     actualLocationId?: string | null
   }>
+  poItems?: Array<{
+    id: string
+    productId: string
+    productName?: string | null
+    quantity: number
+    unitPrice: number
+  }>
   packages?: Array<{ id: string; packageCode: string; productId: string; quantity: number; locationId: string; labelPrinted: boolean }>
 }
 
@@ -236,8 +243,11 @@ const GoodsReceiptDetailPage: React.FC = () => {
 
           {/* Items table */}
           <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <h3 className="font-semibold text-slate-900">Danh sách hàng hóa</h3>
+              {detail.items?.length === 0 && (detail.poItems?.length ?? 0) > 0 && (
+                <span className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Từ đơn đặt hàng — chưa có GR items</span>
+              )}
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -265,9 +275,20 @@ const GoodsReceiptDetailPage: React.FC = () => {
                         <td className="px-6 py-4 text-slate-600">{item.actualLocationId ?? '—'}</td>
                       </tr>
                     ))
+                  ) : (detail.poItems?.length ?? 0) > 0 ? (
+                    // Hiển thị sản phẩm từ PO khi chưa có GR items (giai đoạn UNDER_INSPECTION/INSPECTION_PASSED)
+                    detail.poItems!.map((item) => (
+                      <tr key={item.id} className="hover:bg-slate-50/50">
+                        <td className="px-6 py-4 font-medium text-slate-900">{item.productName ?? item.productId}</td>
+                        <td className="px-6 py-4 text-right text-slate-600">{item.quantity}</td>
+                        <td className="px-6 py-4 text-right text-slate-400">—</td>
+                        <td className="px-6 py-4 text-slate-400">—</td>
+                        <td className="px-6 py-4 text-slate-400">—</td>
+                      </tr>
+                    ))
                   ) : (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center text-slate-400">Chưa có danh sách hàng hóa (sẽ được điền khi tạo phiếu nhập kho)</td>
+                      <td colSpan={5} className="px-6 py-12 text-center text-slate-400">Chưa có danh sách hàng hóa</td>
                     </tr>
                   )}
                 </tbody>
@@ -412,12 +433,13 @@ const GoodsReceiptDetailPage: React.FC = () => {
       </div>
 
       {/* Dialogs */}
-      <InspectDialog id={id} open={inspectOpen} onClose={() => setInspectOpen(false)} onDone={load} />
+      <InspectDialog id={id} open={inspectOpen} onClose={() => setInspectOpen(false)} onDone={load} poItems={detail.poItems} />
 
       {createGrOpen && (
         <CreateGrDialog
           id={id}
           items={detail.items}
+          poItems={detail.poItems}
           open={createGrOpen}
           onClose={() => setCreateGrOpen(false)}
           onDone={load}

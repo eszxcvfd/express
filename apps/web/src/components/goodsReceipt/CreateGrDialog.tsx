@@ -13,9 +13,17 @@ interface ItemRow {
   plannedLocationId?: string
 }
 
+interface PoItemRow {
+  id: string
+  productId: string
+  productName?: string | null
+  quantity: number
+}
+
 interface Props {
   id: string
   items: ItemRow[]
+  poItems?: PoItemRow[]
   open: boolean
   onClose: () => void
   onDone: () => void
@@ -29,9 +37,18 @@ interface GrItemForm {
   plannedLocationId: string
 }
 
-export const CreateGrDialog: React.FC<Props> = ({ id, items, open, onClose, onDone }) => {
+export const CreateGrDialog: React.FC<Props> = ({ id, items, poItems = [], open, onClose, onDone }) => {
+  // Dùng goodsReceiptItems nếu có, fallback về poItems từ đơn hàng
+  const sourceItems = items.length > 0 ? items : poItems.map(p => ({
+    id: p.id,
+    productId: p.productId,
+    productName: p.productName ?? p.productId,
+    expectedQuantity: p.quantity,
+    plannedLocationId: '',
+  }))
+
   const [rows, setRows] = useState<GrItemForm[]>(() =>
-    items.map(it => ({
+    sourceItems.map(it => ({
       productId: it.productId,
       productName: it.productName ?? it.productId,
       expectedQuantity: it.expectedQuantity ?? 0,
