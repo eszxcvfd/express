@@ -6,6 +6,14 @@ export const DomainEventSchema = <T extends z.ZodTypeAny>(payloadSchema: T) =>
     eventType: z.string(),
     version: z.literal('1.0'),
     timestamp: z.string().datetime(),
+    actor: z.object({
+      id: z.string(),
+      name: z.string(),
+      role: z.string().optional(),
+    }).optional(),
+    metadata: z.object({
+      table: z.string().optional(),
+    }).optional(),
     payload: payloadSchema,
   })
 

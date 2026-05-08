@@ -7,17 +7,27 @@ import { eq } from 'drizzle-orm'
 export interface PublishEventOptions {
   eventType: string
   payload: any
+  actor?: {
+    id: string
+    name: string
+    role?: string
+  }
+  metadata?: {
+    table?: string
+  }
 }
 
-export async function publishEvent({ eventType, payload }: PublishEventOptions) {
+export async function publishEvent({ eventType, payload, actor, metadata }: PublishEventOptions) {
   const eventId = uuidv4()
   const timestamp = new Date().toISOString()
 
   const domainEvent = {
     eventId,
     eventType,
-    version: '1.0',
+    version: '1.0' as const,
     timestamp,
+    actor,
+    metadata,
     payload,
   }
 
@@ -33,28 +43,33 @@ export async function publishEvent({ eventType, payload }: PublishEventOptions) 
 
   try {
     // 2. POST to QStash API
-    // Note: In a real world scenario, the destination would be another service or a webhook.
-    // For this monorepo foundation, we might be sending it to our own webhook endpoints.
-    // The specific topic or URL would usually be configured per eventType.
-    // For now, we'll use a generic approach or a placeholder.
+    const baseUrl = process.env.API_BASE_URL || 'http://localhost:' + (process.env.API_PORT || '3001')
+    const destination = baseUrl + '/api/v1/webhooks/qstash/' + eventType.split('.')[0]
     
-    const destination = process.env.API_BASE_URL + '/api/v1/webhooks/qstash/' + eventType.split('.')[0]
+    // In local dev without ngrok, QStash cannot call us back. 
+    // For production/staging, ensure API_BASE_URL is set correctly.
+    let messageId = 'mock-id-' + eventId
     
-    const result = await qstashClient.publishJSON({
-      url: destination,
-      body: domainEvent,
-    })
+    if (process.env.NODE_ENV === 'production' || process.env.API_BASE_URL) {
+      const result = await qstashClient.publishJSON({
+        url: destination,
+        body: domainEvent,
+      })
+      messageId = result.messageId
+    } else {
+      console.warn(`[Local Dev] Skipping real QStash publish. Destination would be: ${destination}`)
+    }
 
     // 3. Update row status='published' with qstash_message_id
     await db
       .update(qstashEvents)
       .set({
-        qstashMessageId: result.messageId,
+        qstashMessageId: messageId,
         status: 'published',
       })
       .where(eq(qstashEvents.id, eventRecord.id))
 
-    return { success: true, messageId: result.messageId }
+    return { success: true, messageId }
   } catch (error) {
     console.error('Failed to publish event to QStash:', error)
     

@@ -3,11 +3,11 @@ import { importRequests, importPlans, importPlanItems, products, suppliers } fro
 import { eq, and, sql, desc, ilike } from 'drizzle-orm'
 import { logStatusChange } from './status-history.service'
 
-export async function generateRequestCode(trx: any): Promise<string> {
+export async function generateRequestCode(): Promise<string> {
   const now = new Date()
   const yearMonth = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`
   const prefix = `YC-${yearMonth}-`
-  const result = await trx
+  const result = await db
     .select({ count: sql<number>`count(*)` })
     .from(importRequests)
     .where(ilike(importRequests.requestCode, `${prefix}%`))
@@ -16,41 +16,36 @@ export async function generateRequestCode(trx: any): Promise<string> {
   return `${prefix}${nextNumber}`
 }
 
-export async function createFromPlan(planId: string, actorId: string, trx?: any) {
-  const run = async (t: any) => {
-    const existing = await t
-      .select()
-      .from(importRequests)
-      .where(eq(importRequests.planId, planId))
-      .limit(1)
-    if (existing.length > 0) {
-      throw {
-        ok: false,
-        error: { code: 'ALREADY_EXISTS', message: 'Phiếu yêu cầu cho kế hoạch này đã tồn tại', status: 409 },
-      }
+export async function createFromPlan(planId: string, actorId: string) {
+  const existing = await db
+    .select()
+    .from(importRequests)
+    .where(eq(importRequests.planId, planId))
+    .limit(1)
+  if (existing.length > 0) {
+    throw {
+      ok: false,
+      error: { code: 'ALREADY_EXISTS', message: 'Phiếu yêu cầu cho kế hoạch này đã tồn tại', status: 409 },
     }
-
-    const requestCode = await generateRequestCode(t)
-    const [request] = await t
-      .insert(importRequests)
-      .values({ requestCode, planId, status: 'PENDING_WAREHOUSE_DIRECTOR' })
-      .returning()
-
-    await logStatusChange(t, {
-      entityType: 'import_request',
-      entityId: request.id,
-      actorId,
-      actorRole: 'accounting_staff',
-      action: 'CREATE',
-      fromStatus: null,
-      toStatus: 'PENDING_WAREHOUSE_DIRECTOR',
-    })
-
-    return request
   }
 
-  if (trx) return await run(trx)
-  return await db.transaction(run)
+  const requestCode = await generateRequestCode()
+  const [request] = await db
+    .insert(importRequests)
+    .values({ requestCode, planId, status: 'PENDING_WAREHOUSE_DIRECTOR' })
+    .returning()
+
+  await logStatusChange(db, {
+    entityType: 'import_request',
+    entityId: request.id,
+    actorId,
+    actorRole: 'accounting_staff',
+    action: 'CREATE',
+    fromStatus: null,
+    toStatus: 'PENDING_WAREHOUSE_DIRECTOR',
+  })
+
+  return request
 }
 
 export async function listRequests(filters: {
@@ -141,44 +136,42 @@ export async function getRequestDetail(requestId: string) {
 }
 
 export async function approveRequest(requestId: string, actorId: string) {
-  return await db.transaction(async (trx: any) => {
-    const [request] = await trx
-      .select()
-      .from(importRequests)
-      .where(eq(importRequests.id, requestId))
-      .limit(1)
-    if (!request) {
-      throw { ok: false, error: { code: 'NOT_FOUND', message: 'Phiếu yêu cầu không tồn tại', status: 404 } }
-    }
-    if (request.status !== 'PENDING_WAREHOUSE_DIRECTOR') {
-      throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Phiếu yêu cầu không ở trạng thái chờ duyệt', status: 400 } }
-    }
+  const [request] = await db
+    .select()
+    .from(importRequests)
+    .where(eq(importRequests.id, requestId))
+    .limit(1)
+  if (!request) {
+    throw { ok: false, error: { code: 'NOT_FOUND', message: 'Phiếu yêu cầu không tồn tại', status: 404 } }
+  }
+  if (request.status !== 'PENDING_WAREHOUSE_DIRECTOR') {
+    throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Phiếu yêu cầu không ở trạng thái chờ duyệt', status: 400 } }
+  }
 
-    const [updated] = await trx
-      .update(importRequests)
-      .set({
-        status: 'WAREHOUSE_DIRECTOR_APPROVED',
-        warehouseDirectorActorId: actorId,
-        warehouseDirectorActedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(importRequests.id, requestId))
-      .returning()
-
-    await logStatusChange(trx, {
-      entityType: 'import_request',
-      entityId: requestId,
-      actorId,
-      actorRole: 'warehouse_director',
-      action: 'APPROVE',
-      fromStatus: 'PENDING_WAREHOUSE_DIRECTOR',
-      toStatus: 'WAREHOUSE_DIRECTOR_APPROVED',
+  const [updated] = await db
+    .update(importRequests)
+    .set({
+      status: 'WAREHOUSE_DIRECTOR_APPROVED',
+      warehouseDirectorActorId: actorId,
+      warehouseDirectorActedAt: new Date(),
+      updatedAt: new Date(),
     })
+    .where(eq(importRequests.id, requestId))
+    .returning()
 
-    const { createFromRequest } = await import('./purchase-order.service')
-    const order = await createFromRequest(trx, requestId, actorId)
-    return { request: updated, order }
+  await logStatusChange(db, {
+    entityType: 'import_request',
+    entityId: requestId,
+    actorId,
+    actorRole: 'warehouse_director',
+    action: 'APPROVE',
+    fromStatus: 'PENDING_WAREHOUSE_DIRECTOR',
+    toStatus: 'WAREHOUSE_DIRECTOR_APPROVED',
   })
+
+  const { createFromRequest } = await import('./purchase-order.service')
+  const order = await createFromRequest(db, requestId, actorId)
+  return { request: updated, order }
 }
 
 export async function rejectRequest(requestId: string, actorId: string, reason: string) {
@@ -186,42 +179,40 @@ export async function rejectRequest(requestId: string, actorId: string, reason: 
     throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Lý do từ chối phải có ít nhất 5 ký tự', status: 400 } }
   }
 
-  return await db.transaction(async (trx: any) => {
-    const [request] = await trx
-      .select()
-      .from(importRequests)
-      .where(eq(importRequests.id, requestId))
-      .limit(1)
-    if (!request) {
-      throw { ok: false, error: { code: 'NOT_FOUND', message: 'Phiếu yêu cầu không tồn tại', status: 404 } }
-    }
-    if (request.status !== 'PENDING_WAREHOUSE_DIRECTOR') {
-      throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Phiếu yêu cầu không ở trạng thái chờ duyệt', status: 400 } }
-    }
+  const [request] = await db
+    .select()
+    .from(importRequests)
+    .where(eq(importRequests.id, requestId))
+    .limit(1)
+  if (!request) {
+    throw { ok: false, error: { code: 'NOT_FOUND', message: 'Phiếu yêu cầu không tồn tại', status: 404 } }
+  }
+  if (request.status !== 'PENDING_WAREHOUSE_DIRECTOR') {
+    throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Phiếu yêu cầu không ở trạng thái chờ duyệt', status: 400 } }
+  }
 
-    const [updated] = await trx
-      .update(importRequests)
-      .set({
-        status: 'WAREHOUSE_DIRECTOR_REJECTED',
-        warehouseDirectorNote: reason,
-        warehouseDirectorActorId: actorId,
-        warehouseDirectorActedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(importRequests.id, requestId))
-      .returning()
-
-    await logStatusChange(trx, {
-      entityType: 'import_request',
-      entityId: requestId,
-      actorId,
-      actorRole: 'warehouse_director',
-      action: 'REJECT',
-      fromStatus: 'PENDING_WAREHOUSE_DIRECTOR',
-      toStatus: 'WAREHOUSE_DIRECTOR_REJECTED',
-      reason,
+  const [updated] = await db
+    .update(importRequests)
+    .set({
+      status: 'WAREHOUSE_DIRECTOR_REJECTED',
+      warehouseDirectorNote: reason,
+      warehouseDirectorActorId: actorId,
+      warehouseDirectorActedAt: new Date(),
+      updatedAt: new Date(),
     })
+    .where(eq(importRequests.id, requestId))
+    .returning()
 
-    return updated
+  await logStatusChange(db, {
+    entityType: 'import_request',
+    entityId: requestId,
+    actorId,
+    actorRole: 'warehouse_director',
+    action: 'REJECT',
+    fromStatus: 'PENDING_WAREHOUSE_DIRECTOR',
+    toStatus: 'WAREHOUSE_DIRECTOR_REJECTED',
+    reason,
   })
+
+  return updated
 }

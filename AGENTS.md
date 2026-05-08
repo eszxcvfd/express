@@ -938,6 +938,109 @@ Treat cass as a way to avoid re-solving problems other agents already handled.
 
 ---
 
+# srcwalk — Codebase Navigator CLI for AI Agents
+
+`srcwalk` is a code-intelligence CLI for AI agents. It provides tree-sitter outlines, symbol search, caller/callee graphs, dependency blast-radius checks, and token-aware repository maps.
+
+**Scope boundary:** `srcwalk` handles _where the relevant code is_ and _how symbols/files relate_.
+
+It does **not** decide _what to work on_ — use `br`/`bv` for task triage.  
+It does **not** perform safe codemods — use `ast-grep` for structural rewrites.  
+It does **not** replace exact text search — use `ripgrep` when you already know the exact string.
+
+**CRITICAL: Use `srcwalk` before reading whole files.** Start with outlines, symbols, callers/callees, and deps. Only use raw/full file reads after narrowing scope.
+
+---
+
+## srcwalk Commands
+
+### Read — structural outline by default
+- `srcwalk <file>` → structural outline (not raw content)
+- `srcwalk <file> --section <name|line|range>` → focused drill into symbol/section/line
+- `srcwalk <file> --full` → capped raw page only when explicitly requested
+
+### Find — tree-sitter definitions first, then usages
+- `srcwalk <symbol> --scope <dir>` → definitions first, then usages
+- `srcwalk "<query>, <query>" --scope <dir>` → multi-symbol search
+- `srcwalk <symbol> --expand` → inline source + resolved callees for key hits
+
+### Callers — reverse call graph
+- `srcwalk <symbol> --callers --scope <dir>` → single-hop callers
+- `srcwalk <symbol> --callers --depth <N> --scope <dir>` → multi-hop BFS (up to 5 hops)
+- `srcwalk <symbol> --callers --depth <N> --json` → JSON trace with stats
+- **Warnings:** hub guard (high-degree nodes flagged), collision warnings for ambiguous calls
+
+### Callees — forward call graph
+- `srcwalk <symbol> --callees --scope <dir>` → direct callees
+- `srcwalk <symbol> --callees --depth <N> --scope <dir>` → transitive callees with depth support
+- Shows both resolved and unresolved calls
+
+### Deps — blast-radius
+- `srcwalk <file> --deps` → imports AND dependents of a file
+- Use before editing shared files, utilities, route handlers, domain services, or data access modules
+
+### Map — token-annotated directory skeleton
+- `srcwalk --map --scope <dir>` → token-aware directory map
+- Respects `.gitignore`, `.ignore`, git excludes, and parent ignores
+- Use as entry point for repository overview
+
+---
+
+## Workflow: Outline First, Drill Down Second
+
+```
+srcwalk --map --scope .                         # Start: token-aware repo map
+srcwalk "<feature-or-symbol>" --scope src/      # Find: definitions + usages
+srcwalk "<symbol>" --scope src/ --expand        # Expand: inline source + callees
+srcwalk "<symbol>" --callers --scope src/       # Trace: reverse call graph
+srcwalk "<symbol>" --callees --scope src/       # Trace: forward call graph
+srcwalk path/to/file.ts --deps                  # Blast: file dependencies
+```
+
+---
+
+## When to Use What
+
+| Scenario | Command | Why |
+|----------|---------|-----|
+| Cheap repo overview | `srcwalk --map --scope src/` | Token-aware skeleton, respects ignores |
+| Read large file safely | `srcwalk <file>` | Structural outline by default |
+| Drill into symbol/range | `srcwalk <file> --section <name>` | Focused context |
+| Get raw page explicitly | `srcwalk <file> --full` | Only when needed, capped |
+| Find definitions/usages | `srcwalk <symbol> --scope src/` | Tree-sitter definitions first |
+| Inline source + callees | `srcwalk <symbol> --expand` | Key hits with context |
+| Who calls this function? | `srcwalk <symbol> --callers` | BFS up to 5 hops, hub guard |
+| What does it call? | `srcwalk <symbol> --callees` | Forward graph, resolved + unresolved |
+| File blast radius | `srcwalk <file> --deps` | Imports AND dependents |
+| Exact text search | `ripgrep` | Faster when you know the string |
+| Structural refactor | `ast-grep` | Pattern-based codemods |
+
+---
+
+## Anti-Patterns
+
+- **Don't** `cat` large files before `srcwalk`
+- **Don't** use `srcwalk` for exact strings when `ripgrep` suffices
+- **Don't** use `srcwalk` for codemods; use `ast-grep`
+- **Don't** run global unscoped searches in large repos; use `--scope`
+- **Don't** trust single match; check definitions, usages, callers, deps
+- **Don't** edit shared modules without `--deps` + `--callers`
+
+---
+
+## Minimal Agent Instruction
+
+```
+Use srcwalk: Read — outline (not raw), use --section or capped --full for raw pages.
+Find — tree-sitter definitions first, then usages.
+Callers — BFS up to 5 hops, hub guard warnings.
+Callees — forward graph, resolved + unresolved.
+Deps — imports AND dependents (blast-radius).
+Map — token-annotated, respects .gitignore and parent ignores.
+```
+
+---
+
 <!-- bv-agent-instructions-v2 -->
 
 ---

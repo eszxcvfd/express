@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { ColumnDef } from '@tanstack/react-table'
 import {
   listUsersApi,
   createUserApi,
@@ -232,10 +233,6 @@ const UserManagementPage: React.FC = () => {
       setFormError('Mật khẩu phải có ít nhất 8 ký tự')
       return
     }
-    if (newPassword !== confirmPassword) {
-      setFormError('Mật khẩu xác nhận không khớp')
-      return
-    }
     setSubmitting(true)
     setFormError(null)
     try {
@@ -253,40 +250,53 @@ const UserManagementPage: React.FC = () => {
 
   const totalPages = Math.ceil(total / limit)
 
-  const columns = [
+  const columns: ColumnDef<UserResponse>[] = [
     {
       header: 'Người dùng',
-      accessor: (user: UserResponse) => (
+      accessorFn: (user) => user.fullName,
+      id: 'fullName',
+      cell: ({ row }) => (
         <div>
-          <div className="font-medium text-slate-900">{user.fullName}</div>
-          <div className="text-xs text-slate-500">@{user.username}</div>
+          <div className="font-medium text-slate-900">{row.original.fullName}</div>
+          <div className="text-xs text-slate-500">@{row.original.username}</div>
         </div>
       ),
     },
-    { header: 'Mã NV', accessor: (u: UserResponse) => u.employeeCode },
+    {
+      header: 'Mã NV',
+      accessorKey: 'employeeCode',
+      cell: ({ row }) => row.original.employeeCode,
+    },
     {
       header: 'Vai trò',
-      accessor: (user: UserResponse) => (
+      accessorKey: 'role',
+      cell: ({ row }) => (
         <span className="capitalize text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-          {ROLE_LABELS[user.role] ?? user.role}
+          {ROLE_LABELS[row.original.role] ?? row.original.role}
         </span>
       ),
     },
     {
       header: 'Trạng thái',
-      accessor: (user: UserResponse) => <StatusBadge status={user.status} />,
+      accessorKey: 'status',
+      cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
       header: 'Thao tác',
-      accessor: (user: UserResponse) => (
+      id: 'actions',
+      cell: ({ row }) => (
         <div className="flex gap-1 flex-wrap">
-          {isAdmin && (
-            <>
-              <Button variant="outline" size="sm" onClick={() => openEdit(user)}>Sửa</Button>
-              <Button variant="outline" size="sm" onClick={() => openChangeRole(user)}>Vai trò</Button>
-              <Button variant="outline" size="sm" onClick={() => openChangeStatus(user)}>Trạng thái</Button>
-              <Button variant="outline" size="sm" onClick={() => openChangePassword(user)}>Mật khẩu</Button>
-            </>
+          {canCreate && (
+            row.original.role === 'system_administrator' ? (
+              <Button variant="outline" size="sm" onClick={() => openChangePassword(row.original)}>Mật khẩu</Button>
+            ) : (
+              <>
+                <Button variant="outline" size="sm" onClick={() => openEdit(row.original)}>Sửa</Button>
+                <Button variant="outline" size="sm" onClick={() => openChangeRole(row.original)}>Vai trò</Button>
+                <Button variant="outline" size="sm" onClick={() => openChangeStatus(row.original)}>Trạng thái</Button>
+                <Button variant="outline" size="sm" onClick={() => openChangePassword(row.original)}>Mật khẩu</Button>
+              </>
+            )
           )}
         </div>
       ),
@@ -462,10 +472,6 @@ const UserManagementPage: React.FC = () => {
             <div>
               <label className="block text-sm font-medium mb-1">Mật khẩu mới *</label>
               <input type="password" className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Xác nhận mật khẩu *</label>
-              <input type="password" className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
             </div>
           </div>
           <DialogFooter>

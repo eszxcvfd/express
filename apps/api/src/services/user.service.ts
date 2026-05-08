@@ -1,6 +1,6 @@
 import { db } from '../db';
 import { users, auditEntries } from '../db/schema';
-import { eq, and, ne } from 'drizzle-orm';
+import { eq, and, ne, or, ilike } from 'drizzle-orm';
 import { CreateUserRequest, UpdateUserRequest, UserRole, UserStatus } from '@wms/shared';
 import bcrypt from 'bcryptjs';
 
@@ -167,10 +167,13 @@ export class UserService {
     }
 
     if (search) {
-      // Basic search logic for simplicity
       whereClause = and(
         whereClause,
-        sql`(${users.username} = ${search} OR ${users.fullName} = ${search} OR ${users.employeeCode} = ${search})`
+        or(
+          ilike(users.username, `%${search}%`),
+          ilike(users.fullName, `%${search}%`),
+          ilike(users.employeeCode, `%${search}%`)
+        )
       );
     }
 
@@ -183,8 +186,9 @@ export class UserService {
 
     const countResult = await db.execute(sql`SELECT count(*) FROM users WHERE ${whereClause}`);
     const total = Number(countResult.rows[0].count);
-    
-    return { users: results, total };
+
+    const safeUsers = results.map(({ passwordHash, ...u }) => u);
+    return { users: safeUsers, total };
   }
 
   async changePassword(id: string, plain: string, actorId: string): Promise<void> {

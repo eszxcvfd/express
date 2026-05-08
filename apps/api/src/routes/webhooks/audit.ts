@@ -1,10 +1,11 @@
 import { Hono } from 'hono'
 import { db } from '../../db'
+import { Env } from '../../index'
 import { auditEntries, qstashEvents } from '../../db/schema'
-import { eq, and } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { RecordCreatedEventSchema, RecordUpdatedEventSchema } from '@wms/shared'
 
-const router = new Hono()
+const router = new Hono<Env>()
 
 router.post('/', async (c) => {
   const messageId = c.req.header('Upstash-Message-Id')
@@ -25,17 +26,18 @@ router.post('/', async (c) => {
 
   try {
     // 2. Parse payload
-    const { eventType, payload: data } = payload
+    const { eventType, actor, metadata, payload: data } = payload as any
+    const recordTable = metadata?.table || 'unknown'
+    const actorId = actor?.id || 'system'
+    const actorName = actor?.name || 'System'
     
     if (eventType === 'record.created') {
       const validated = RecordCreatedEventSchema.parse(payload)
-      // Note: RecordCreatedEventSchema expects the FULL domain event structure
-      // Insert into audit_entries
       await db.insert(auditEntries).values({
         recordId: validated.payload.id,
-        recordTable: 'modules', // Simplified for now, or extract from eventType if needed
-        actorId: 'system', // TODO: extract from event if available
-        actorName: 'System',
+        recordTable,
+        actorId,
+        actorName,
         actionType: 'CREATE',
         diff: { after: validated.payload },
       })
@@ -43,11 +45,20 @@ router.post('/', async (c) => {
       const validated = RecordUpdatedEventSchema.parse(payload)
       await db.insert(auditEntries).values({
         recordId: validated.payload.after.id,
-        recordTable: 'modules',
-        actorId: 'system',
-        actorName: 'System',
+        recordTable,
+        actorId,
+        actorName,
         actionType: 'UPDATE',
         diff: validated.payload,
+      })
+    } else if (eventType === 'record.deleted') {
+      await db.insert(auditEntries).values({
+        recordId: data.id,
+        recordTable,
+        actorId,
+        actorName,
+        actionType: 'DELETE',
+        diff: { before: data },
       })
     }
 

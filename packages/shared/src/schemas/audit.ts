@@ -1,14 +1,16 @@
 import { z } from 'zod'
 
-export const ActionTypeSchema = z.enum(['created', 'updated', 'deleted', 'restored'])
+// Keep backward-compat export used in types/index.ts
+export const ActionTypeSchema = z.string()
 
 export const AuditEntrySchema = z.object({
   id: z.string().uuid(),
   actorId: z.string(),
   actorName: z.string(),
-  actionType: ActionTypeSchema,
+  actionType: z.string(),
   recordTable: z.string(),
   recordId: z.string().uuid(),
-  diff: z.record(z.any()).optional(),
-  createdAt: z.string().datetime(),
+  diff: z.record(z.any()).nullable().optional(),
+  createdAt: z.string(),
 })
+

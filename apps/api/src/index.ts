@@ -47,6 +47,7 @@ import internalSchedulerRouter from './routes/internal/scheduler'
 import statusHistoryRouter from './routes/status-history'
 import importPlansRouter from './routes/import-plans'
 import importRequestsRouter from './routes/import-requests'
+import referenceDataRouter from './routes/reference-data'
 
 import { authMiddleware } from './middleware/auth'
 import { qstashVerifyMiddleware } from './middleware/qstash-verify'
@@ -92,6 +93,7 @@ app.route('/api/v1/internal/scheduler', internalSchedulerRouter)
 app.route('/api/v1/status-history', statusHistoryRouter)
 app.route('/api/v1/import-plans', importPlansRouter)
 app.route('/api/v1/import-requests', importRequestsRouter)
+app.route('/api/v1', referenceDataRouter)
 
 app.all('*', (c) => {
   return c.json({ ok: false, message: 'Không tìm thấy' }, 404)

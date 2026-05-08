@@ -10,8 +10,7 @@ import { auditEntries } from '../db/schema';
 const ROLE_PERMISSIONS: Record<string, string[]> = {
   system_administrator: ['*'],
   hr_manager: [
-    'users:view',
-    'users:create',
+    'users:*',
     'audit:view',
   ],
   warehouse_director: [
@@ -20,24 +19,48 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'reports:view',
     'users:view',
     'audit:view',
+    'import-requests:*',
+    'purchase-orders:view',
+    'products:view',
+    'suppliers:view',
+    'warehouses:view',
   ],
   warehouse_operations_manager: [
     'inventory:*',
     'orders:*',
     'tasks:*',
     'reports:view',
+    'products:view',
+    'suppliers:view',
+    'warehouses:view',
   ],
   warehouse_operator: [
     'inventory:view',
     'tasks:execute',
+    'products:view',
   ],
   accounting_staff: [
     'reports:view',
     'inventory:view',
+    'import-plans:view',
+    'import-plans:approve',
+    'import-plans:reject',
+    'purchase-orders:view',
+    'purchase-orders:respond',
+    'purchase-orders:cancel',
+    'products:view',
+    'suppliers:view',
+    'warehouses:view',
   ],
   quality_management_staff: [
     'inventory:view',
     'quality:*',
+    'import-plans:view',
+    'import-plans:create',
+    'import-plans:submit',
+    'products:view',
+    'suppliers:view',
+    'warehouses:view',
   ],
 };
 
@@ -100,5 +123,20 @@ export const requirePermission = (permission: string) => {
 
     await next();
   };
+};
+
+/**
+ * Check if a user has a specific permission.
+ */
+export const hasPermission = (user: any, permission: string): boolean => {
+  if (!user) return false;
+  const permissions = ROLE_PERMISSIONS[user.role] || [];
+  return (
+    permissions.includes('*') ||
+    permissions.includes(permission) ||
+    permissions.some(
+      (p) => p.endsWith(':*') && permission.startsWith(p.split(':')[0] + ':')
+    )
+  );
 };
 

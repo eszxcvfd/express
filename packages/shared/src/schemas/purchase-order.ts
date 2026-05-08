@@ -36,14 +36,15 @@ export const STATUS_HISTORY_ENTITY_TYPES = [
 // ---------------------------------------------------------------------------
 
 export const ImportPlanItemInputSchema = z.object({
-  productId: z.string().uuid('ID sản phẩm không hợp lệ'),
-  supplierId: z.string().uuid('ID nhà cung cấp không hợp lệ'),
+  productId: z.string().max(32, 'ID sản phẩm không hợp lệ'),
+  supplierId: z.string().max(32, 'ID nhà cung cấp không hợp lệ'),
   quantity: z.number().int().positive('Số lượng phải lớn hơn 0'),
-  estimatedPrice: z.number().positive('Đơn giá phải lớn hơn 0'),
+  expectedPrice: z.number().positive('Đơn giá phải lớn hơn 0'),
+  notes: z.string().optional(),
 });
 
 export const CreateImportPlanSchema = z.object({
-  warehouseId: z.string().uuid('ID kho không hợp lệ'),
+  warehouseId: z.string().max(32, 'ID kho không hợp lệ'),
   // FR-019: expectedDate must be today or future
   expectedDate: z
     .string()
@@ -110,7 +111,7 @@ export type ImportPlanItem = {
   productId: string;
   supplierId: string;
   quantity: number;
-  estimatedPrice: number;
+  expectedPrice: number;
 };
 
 export type ImportPlan = {
@@ -155,7 +156,7 @@ export type PurchaseOrderItem = {
   orderId: string;
   productId: string;
   quantity: number;
-  estimatedPrice: number;
+  expectedPrice: number;
 };
 
 export type SupplierResponse = {

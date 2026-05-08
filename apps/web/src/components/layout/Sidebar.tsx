@@ -16,7 +16,9 @@ import {
   Factory,
   ChevronLeft,
   ChevronRight,
-  HelpCircle
+  HelpCircle,
+  ClipboardList,
+  FileCheck,
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useTranslation } from 'react-i18next'
@@ -47,6 +49,9 @@ export const Sidebar: React.FC = () => {
 
     const canViewUsers = user?.role && ['system_administrator', 'hr_manager'].includes(user.role)
     const canViewAudit = user?.role && ['system_administrator', 'hr_manager', 'warehouse_director'].includes(user.role)
+    const canViewImportPlans = user?.role && ['quality_management_staff', 'accounting_staff', 'system_administrator'].includes(user.role)
+    const canViewImportRequests = user?.role && ['warehouse_director', 'system_administrator'].includes(user.role)
+    const canViewPurchaseOrders = user?.role && ['accounting_staff', 'warehouse_director', 'system_administrator'].includes(user.role)
 
         return (
           <aside 
@@ -114,6 +119,37 @@ export const Sidebar: React.FC = () => {
                       icon={History} 
                       label="Nhật ký" 
                       collapsed={!sidebarOpen} 
+                    />
+                  )}
+                </div>
+              )}
+              {canViewImportPlans && (
+                <div className="pt-4 mt-4 border-t border-slate-800 space-y-1">
+                  <div className={cn("px-3 mb-2 text-[10px] uppercase font-bold tracking-wider text-slate-500", !sidebarOpen && "sr-only")}>
+                    Đặt hàng
+                  </div>
+                  {canViewImportPlans && (
+                    <NavItem
+                      to="/import-plans"
+                      icon={ClipboardList}
+                      label="Kế hoạch đặt hàng"
+                      collapsed={!sidebarOpen}
+                    />
+                  )}
+                  {canViewImportRequests && (
+                    <NavItem
+                      to="/import-requests"
+                      icon={FileCheck}
+                      label="Phiếu yêu cầu đặt hàng"
+                      collapsed={!sidebarOpen}
+                    />
+                  )}
+                  {canViewPurchaseOrders && (
+                    <NavItem
+                      to="/purchase-orders"
+                      icon={ShoppingCart}
+                      label="Đơn hàng mua"
+                      collapsed={!sidebarOpen}
                     />
                   )}
                 </div>

@@ -37,20 +37,24 @@ export class AuditService {
     const offset = options.offset || 0
 
     const conditions = []
-    if (options.actorId) {
+    const actorId = options.actorId && options.actorId !== 'undefined' ? options.actorId : undefined
+    const actionType = options.actionType && options.actionType !== 'undefined' ? options.actionType : undefined
+    const dateFrom = options.dateFrom && options.dateFrom !== 'undefined' ? options.dateFrom : undefined
+    const dateTo = options.dateTo && options.dateTo !== 'undefined' ? options.dateTo : undefined
+
+    if (actorId) {
       conditions.push(
         or(
-          ilike(auditEntries.actorName, `%${options.actorId}%`),
-          eq(auditEntries.actorId, options.actorId)
+          ilike(auditEntries.actorName, `%${actorId}%`),
+          eq(auditEntries.actorId, actorId)
         )
       )
     }
-    if (options.actionType) conditions.push(eq(auditEntries.actionType, options.actionType))
-    if (options.dateFrom) conditions.push(sql`${auditEntries.createdAt} >= ${options.dateFrom}`)
-    if (options.dateTo) {
-      // If dateTo is just a date string (YYYY-MM-DD), make it include the full day
-      const dateTo = options.dateTo.includes('T') ? options.dateTo : `${options.dateTo} 23:59:59.999`
-      conditions.push(sql`${auditEntries.createdAt} <= ${dateTo}`)
+    if (actionType) conditions.push(eq(auditEntries.actionType, actionType))
+    if (dateFrom) conditions.push(sql`${auditEntries.createdAt} >= ${dateFrom}`)
+    if (dateTo) {
+      const dateToStr = dateTo.includes('T') ? dateTo : `${dateTo} 23:59:59.999`
+      conditions.push(sql`${auditEntries.createdAt} <= ${dateToStr}`)
     }
 
     const where = conditions.length > 0 ? and(...conditions) : undefined

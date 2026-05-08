@@ -10,11 +10,11 @@ import {
 import { eq, and, sql, desc, ilike } from 'drizzle-orm'
 import { logStatusChange } from './status-history.service'
 
-export async function generatePlanCode(trx: any): Promise<string> {
+export async function generatePlanCode(): Promise<string> {
   const now = new Date()
   const yearMonth = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`
   const prefix = `KH-${yearMonth}-`
-  const result = await trx
+  const result = await db
     .select({ count: sql<number>`count(*)` })
     .from(importPlans)
     .where(ilike(importPlans.planCode, `${prefix}%`))
@@ -24,99 +24,96 @@ export async function generatePlanCode(trx: any): Promise<string> {
 }
 
 export async function createPlan(staffId: string, data: any) {
-  return await db.transaction(async (trx: any) => {
-    for (const item of data.items) {
-      const sp = await trx
-        .select()
-        .from(supplierProducts)
-        .where(
-          and(
-            eq(supplierProducts.productId, item.productId),
-            eq(supplierProducts.supplierId, item.supplierId),
-            eq(supplierProducts.isActive, true)
-          )
+  // Validate all items against supplier_products
+  for (const item of data.items) {
+    const sp = await db
+      .select()
+      .from(supplierProducts)
+      .where(
+        and(
+          eq(supplierProducts.productId, item.productId),
+          eq(supplierProducts.supplierId, item.supplierId),
+          eq(supplierProducts.isActive, true)
         )
-        .limit(1)
-      if (sp.length === 0) {
-        throw {
-          ok: false,
-          error: {
-            code: 'INVALID_SUPPLIER_PRODUCT',
-            message: `Sản phẩm ${item.productId} không thuộc nhà cung cấp ${item.supplierId}`,
-            status: 422,
-          },
-        }
+      )
+      .limit(1)
+    if (sp.length === 0) {
+      throw {
+        ok: false,
+        error: {
+          code: 'INVALID_SUPPLIER_PRODUCT',
+          message: `Sản phẩm ${item.productId} không thuộc nhà cung cấp ${item.supplierId}`,
+          status: 422,
+        },
       }
     }
+  }
 
-    const planCode = await generatePlanCode(trx)
-    const [plan] = await trx
-      .insert(importPlans)
-      .values({
-        planCode,
-        qualityStaffId: staffId,
-        warehouseId: data.warehouseId,
-        expectedDate: new Date(data.expectedDate),
-        periodNote: data.periodNote,
-        status: 'DRAFT',
-      })
-      .returning()
-
-    const itemsToInsert = data.items.map((item: any) => ({
-      planId: plan.id,
-      productId: item.productId,
-      supplierId: item.supplierId,
-      quantity: item.quantity,
-      expectedPrice: item.expectedPrice,
-      notes: item.notes,
-    }))
-    await trx.insert(importPlanItems).values(itemsToInsert)
-
-    await logStatusChange(trx, {
-      entityType: 'import_plan',
-      entityId: plan.id,
-      actorId: staffId,
-      actorRole: 'quality_management_staff',
-      action: 'CREATE',
-      fromStatus: null,
-      toStatus: 'DRAFT',
+  const planCode = await generatePlanCode()
+  const [plan] = await db
+    .insert(importPlans)
+    .values({
+      planCode,
+      qualityStaffId: staffId,
+      warehouseId: data.warehouseId,
+      expectedDate: new Date(data.expectedDate),
+      periodNote: data.periodNote,
+      status: 'DRAFT',
     })
+    .returning()
 
-    return plan
+  const itemsToInsert = data.items.map((item: any) => ({
+    planId: plan.id,
+    productId: item.productId,
+    supplierId: item.supplierId,
+    quantity: item.quantity,
+    expectedPrice: item.expectedPrice,
+    notes: item.notes,
+  }))
+  await db.insert(importPlanItems).values(itemsToInsert)
+
+  await logStatusChange(db, {
+    entityType: 'import_plan',
+    entityId: plan.id,
+    actorId: staffId,
+    actorRole: 'quality_management_staff',
+    action: 'CREATE',
+    fromStatus: null,
+    toStatus: 'DRAFT',
   })
+
+  return plan
 }
 
 export async function submitPlan(planId: string, staffId: string) {
-  return await db.transaction(async (trx: any) => {
-    const [plan] = await trx.select().from(importPlans).where(eq(importPlans.id, planId)).limit(1)
-    if (!plan) {
-      throw { ok: false, error: { code: 'NOT_FOUND', message: 'Không tìm thấy kế hoạch', status: 404 } }
-    }
-    if (plan.qualityStaffId !== staffId) {
-      throw { ok: false, error: { code: 'FORBIDDEN', message: 'Chỉ người tạo kế hoạch mới có thể gửi duyệt', status: 403 } }
-    }
-    if (plan.status !== 'DRAFT') {
-      throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Kế hoạch không ở trạng thái DRAFT', status: 400 } }
-    }
+  const [plan] = await db.select().from(importPlans).where(eq(importPlans.id, planId)).limit(1)
+  if (!plan) {
+    throw { ok: false, error: { code: 'NOT_FOUND', message: 'Không tìm thấy kế hoạch', status: 404 } }
+  }
+  if (plan.qualityStaffId !== staffId) {
+    throw { ok: false, error: { code: 'FORBIDDEN', message: 'Chỉ người tạo kế hoạch mới có thể gửi duyệt', status: 403 } }
+  }
+  if (plan.status !== 'DRAFT') {
+    throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Kế hoạch không ở trạng thái DRAFT', status: 400 } }
+  }
 
-    const [updatedPlan] = await trx
-      .update(importPlans)
-      .set({ status: 'PENDING_ACCOUNTING', updatedAt: new Date() })
-      .where(eq(importPlans.id, planId))
-      .returning()
+  const [updatedPlan] = await db
+    .update(importPlans)
+    .set({ status: 'PENDING_ACCOUNTING', updatedAt: new Date() })
+    .where(eq(importPlans.id, planId))
+    .returning()
 
-    await logStatusChange(trx, {
-      entityType: 'import_plan',
-      entityId: planId,
-      actorId: staffId,
-      actorRole: 'quality_management_staff',
-      action: 'SUBMIT',
-      fromStatus: 'DRAFT',
-      toStatus: 'PENDING_ACCOUNTING',
-    })
-
-    return updatedPlan
+  await logStatusChange(db, {
+    entityType: 'import_plan',
+    entityId: planId,
+    actorId: staffId,
+    actorRole: 'quality_management_staff',
+    action: 'SUBMIT',
+    fromStatus: 'DRAFT',
+    toStatus: 'PENDING_ACCOUNTING',
   })
+
+  return updatedPlan
 }
 
 export async function listPlans(
@@ -210,40 +207,38 @@ export async function getPlanDetail(planId: string) {
 }
 
 export async function approvePlan(planId: string, actorId: string) {
-  return await db.transaction(async (trx: any) => {
-    const [plan] = await trx.select().from(importPlans).where(eq(importPlans.id, planId)).limit(1)
-    if (!plan) {
-      throw { ok: false, error: { code: 'NOT_FOUND', message: 'Kế hoạch không tồn tại', status: 404 } }
-    }
-    if (plan.status !== 'PENDING_ACCOUNTING') {
-      throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Kế hoạch không ở trạng thái chờ kế toán duyệt', status: 400 } }
-    }
+  const [plan] = await db.select().from(importPlans).where(eq(importPlans.id, planId)).limit(1)
+  if (!plan) {
+    throw { ok: false, error: { code: 'NOT_FOUND', message: 'Kế hoạch không tồn tại', status: 404 } }
+  }
+  if (plan.status !== 'PENDING_ACCOUNTING') {
+    throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Kế hoạch không ở trạng thái chờ kế toán duyệt', status: 400 } }
+  }
 
-    const [updatedPlan] = await trx
-      .update(importPlans)
-      .set({
-        status: 'ACCOUNTING_APPROVED',
-        accountingActorId: actorId,
-        accountingActedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(importPlans.id, planId))
-      .returning()
-
-    await logStatusChange(trx, {
-      entityType: 'import_plan',
-      entityId: planId,
-      actorId,
-      actorRole: 'accounting_staff',
-      action: 'ACCOUNTING_APPROVE',
-      fromStatus: 'PENDING_ACCOUNTING',
-      toStatus: 'ACCOUNTING_APPROVED',
+  const [updatedPlan] = await db
+    .update(importPlans)
+    .set({
+      status: 'ACCOUNTING_APPROVED',
+      accountingActorId: actorId,
+      accountingActedAt: new Date(),
+      updatedAt: new Date(),
     })
+    .where(eq(importPlans.id, planId))
+    .returning()
 
-    const { createFromPlan } = await import('./import-request.service')
-    const request = await createFromPlan(planId, actorId, trx)
-    return { plan: updatedPlan, request }
+  await logStatusChange(db, {
+    entityType: 'import_plan',
+    entityId: planId,
+    actorId,
+    actorRole: 'accounting_staff',
+    action: 'ACCOUNTING_APPROVE',
+    fromStatus: 'PENDING_ACCOUNTING',
+    toStatus: 'ACCOUNTING_APPROVED',
   })
+
+  const { createFromPlan } = await import('./import-request.service')
+  const request = await createFromPlan(planId, actorId)
+  return { plan: updatedPlan, request }
 }
 
 export async function rejectPlan(planId: string, actorId: string, reason: string) {
@@ -251,38 +246,36 @@ export async function rejectPlan(planId: string, actorId: string, reason: string
     throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Lý do từ chối phải có ít nhất 5 ký tự', status: 400 } }
   }
 
-  return await db.transaction(async (trx: any) => {
-    const [plan] = await trx.select().from(importPlans).where(eq(importPlans.id, planId)).limit(1)
-    if (!plan) {
-      throw { ok: false, error: { code: 'NOT_FOUND', message: 'Kế hoạch không tồn tại', status: 404 } }
-    }
-    if (plan.status !== 'PENDING_ACCOUNTING') {
-      throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Kế hoạch không ở trạng thái chờ kế toán duyệt', status: 400 } }
-    }
+  const [plan] = await db.select().from(importPlans).where(eq(importPlans.id, planId)).limit(1)
+  if (!plan) {
+    throw { ok: false, error: { code: 'NOT_FOUND', message: 'Kế hoạch không tồn tại', status: 404 } }
+  }
+  if (plan.status !== 'PENDING_ACCOUNTING') {
+    throw { ok: false, error: { code: 'BAD_REQUEST', message: 'Kế hoạch không ở trạng thái chờ kế toán duyệt', status: 400 } }
+  }
 
-    const [updatedPlan] = await trx
-      .update(importPlans)
-      .set({
-        status: 'ACCOUNTING_REJECTED',
-        accountingNote: reason,
-        accountingActorId: actorId,
-        accountingActedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(importPlans.id, planId))
-      .returning()
-
-    await logStatusChange(trx, {
-      entityType: 'import_plan',
-      entityId: planId,
-      actorId,
-      actorRole: 'accounting_staff',
-      action: 'ACCOUNTING_REJECT',
-      fromStatus: 'PENDING_ACCOUNTING',
-      toStatus: 'ACCOUNTING_REJECTED',
-      reason,
+  const [updatedPlan] = await db
+    .update(importPlans)
+    .set({
+      status: 'ACCOUNTING_REJECTED',
+      accountingNote: reason,
+      accountingActorId: actorId,
+      accountingActedAt: new Date(),
+      updatedAt: new Date(),
     })
+    .where(eq(importPlans.id, planId))
+    .returning()
 
-    return updatedPlan
+  await logStatusChange(db, {
+    entityType: 'import_plan',
+    entityId: planId,
+    actorId,
+    actorRole: 'accounting_staff',
+    action: 'ACCOUNTING_REJECT',
+    fromStatus: 'PENDING_ACCOUNTING',
+    toStatus: 'ACCOUNTING_REJECTED',
+    reason,
   })
+
+  return updatedPlan
 }

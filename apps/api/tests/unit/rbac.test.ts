@@ -90,5 +90,64 @@ describe('RBAC Middleware', () => {
       })
     }), 401);
   });
+
+  it('should allow quality_management_staff to create and submit import plans', async () => {
+    const next = vi.fn();
+    const c = {
+      get: vi.fn().mockReturnValue({ role: 'quality_management_staff', id: 'q1', fullName: 'Quality' }),
+      json: vi.fn()
+    } as any;
+
+    await requirePermission('import-plans:create')(c, next);
+    expect(next).toHaveBeenCalledTimes(1);
+
+    await requirePermission('import-plans:submit')(c, next);
+    expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it('should allow accounting_staff to approve and reject import plans', async () => {
+    const next = vi.fn();
+    const c = {
+      get: vi.fn().mockReturnValue({ role: 'accounting_staff', id: 'a1', fullName: 'Accounting' }),
+      json: vi.fn()
+    } as any;
+
+    await requirePermission('import-plans:approve')(c, next);
+    expect(next).toHaveBeenCalledTimes(1);
+
+    await requirePermission('import-plans:reject')(c, next);
+    expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it('should allow warehouse_director to manage import requests', async () => {
+    const next = vi.fn();
+    const c = {
+      get: vi.fn().mockReturnValue({ role: 'warehouse_director', id: 'd1', fullName: 'Director' }),
+      json: vi.fn()
+    } as any;
+
+    await requirePermission('import-requests:approve')(c, next);
+    expect(next).toHaveBeenCalledTimes(1);
+
+    await requirePermission('import-requests:reject')(c, next);
+    expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it('should allow viewing reference data for all workflow roles', async () => {
+    const roles = ['quality_management_staff', 'accounting_staff', 'warehouse_director'];
+    const permissions = ['products:view', 'suppliers:view', 'warehouses:view'];
+
+    for (const role of roles) {
+      for (const permission of permissions) {
+        const next = vi.fn();
+        const c = {
+          get: vi.fn().mockReturnValue({ role, id: 'u1', fullName: 'User' }),
+          json: vi.fn()
+        } as any;
+        await requirePermission(permission)(c, next);
+        expect(next, `Role ${role} should have permission ${permission}`).toHaveBeenCalled();
+      }
+    }
+  });
 });
 

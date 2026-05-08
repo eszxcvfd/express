@@ -41,7 +41,7 @@ export const CreateUserSchema = z.object({
   fullName: z.string().min(1),
   employeeCode: z.string().min(1),
   role: UserRoleSchema,
-  email: z.string().email().optional(),
+  email: z.union([z.string().email(), z.literal('')]).optional().transform(v => v === '' ? undefined : v),
 });
 
 export const UpdateUserSchema = z.object({

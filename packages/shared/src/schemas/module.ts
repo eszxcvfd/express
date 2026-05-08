@@ -11,6 +11,7 @@ export const ModuleSchema = z.object({
     return val;
   }, z.boolean()),
   routePath: z.string(),
+  category: z.string().optional().nullable(),
   createdAt: z.union([z.string().datetime(), z.date()]),
 })
 

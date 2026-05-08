@@ -1,6 +1,6 @@
 import { db } from '../db'
 import { modules } from '../db/schema'
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, sql, or, like, and } from 'drizzle-orm'
 import { publishEvent } from '../events/publisher'
 import { CreateModuleSchema, UpdateModuleSchema } from '@wms/shared'
 import { z } from 'zod'
@@ -8,12 +8,66 @@ import { z } from 'zod'
 export type CreateModuleInput = z.infer<typeof CreateModuleSchema>
 export type UpdateModuleInput = z.infer<typeof UpdateModuleSchema>
 
+export interface ServiceActor {
+  id: string
+  name: string
+  role?: string
+}
+
 export class ModuleService {
-  async listModules() {
-    const { modules: query } = db.query
-    return await query.findMany({
+  async listModules(query: { page?: number; limit?: number; search?: string; isActive?: boolean } = {}) {
+    const { page = 1, limit = 20, search, isActive } = query
+    const offset = (page - 1) * limit
+
+    const { modules: modulesQuery } = db.query
+    
+    // In findMany, we can use 'where' and 'limit'/'offset'
+    // For simplicity, we'll use the 'findMany' syntax which is easier for basic filtering
+    
+    const whereConditions: any[] = []
+    
+    // We need to import 'or', 'like', 'and' from drizzle-orm if we use them
+    // But since I'm already inside the file, I'll check imports
+    
+    const results = await db.query.modules.findMany({
+      where: (modules, { or, like, and, eq }) => {
+        const conditions = []
+        if (search) {
+          conditions.push(or(like(modules.slug, `%${search}%`), like(modules.displayNameVi, `%${search}%`)))
+        }
+        if (typeof isActive !== 'undefined') {
+          conditions.push(eq(modules.enabled, isActive ? 1 : 0))
+        }
+        return conditions.length > 0 ? and(...conditions) : undefined
+      },
       orderBy: [asc(modules.navOrder)],
+      limit,
+      offset,
     })
+
+    const [{ count: total }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(modules)
+      .where((modules) => {
+        const conditions = []
+        if (search) {
+          conditions.push(or(like(modules.slug, `%${search}%`), like(modules.displayNameVi, `%${search}%`)))
+        }
+        if (typeof isActive !== 'undefined') {
+          conditions.push(eq(modules.enabled, isActive ? 1 : 0))
+        }
+        return conditions.length > 0 ? and(...conditions) : undefined
+      })
+
+    return {
+      data: results,
+      meta: {
+        total: Number(total),
+        page,
+        limit,
+        totalPages: Math.ceil(Number(total) / limit),
+      }
+    }
   }
 
   async getModuleBySlug(slug: string) {
@@ -23,7 +77,7 @@ export class ModuleService {
     })
   }
 
-  async createModule(data: CreateModuleInput) {
+  async createModule(data: CreateModuleInput, actor?: ServiceActor) {
     // Check for duplicate slug
     const existing = await this.getModuleBySlug(data.slug)
     if (existing) {
@@ -44,12 +98,14 @@ export class ModuleService {
     await publishEvent({
       eventType: 'record.created',
       payload: newModule,
+      actor,
+      metadata: { table: 'modules' },
     })
 
     return newModule
   }
 
-  async updateModule(slug: string, data: UpdateModuleInput) {
+  async updateModule(slug: string, data: UpdateModuleInput, actor?: ServiceActor) {
     const existing = await this.getModuleBySlug(slug)
     if (!existing) {
       throw new Error('Không tìm thấy mô-đun')
@@ -71,12 +127,14 @@ export class ModuleService {
         before: existing,
         after: updatedModule,
       },
+      actor,
+      metadata: { table: 'modules' },
     })
 
     return updatedModule
   }
 
-  async deleteModule(slug: string) {
+  async deleteModule(slug: string, actor?: ServiceActor) {
     const existing = await this.getModuleBySlug(slug)
     if (!existing) {
       throw new Error('Không tìm thấy mô-đun')
@@ -87,6 +145,8 @@ export class ModuleService {
     await publishEvent({
       eventType: 'record.deleted',
       payload: existing,
+      actor,
+      metadata: { table: 'modules' },
     })
   }
 }

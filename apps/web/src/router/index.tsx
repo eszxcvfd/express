@@ -7,6 +7,9 @@ const Dashboard = lazy(() => import('../pages/Dashboard'))
 const ModuleNotAvailable = lazy(() => import('../pages/ModuleNotAvailable'))
 const UserManagement = lazy(() => import('../pages/UserManagementPage'))
 const AuditLog = lazy(() => import('../pages/AuditLogPage'))
+const PurchaseOrderList = lazy(() => import('../pages/PurchaseOrderListPage'))
+const ImportPlanList = lazy(() => import('../pages/ImportPlanListPage'))
+const ImportRequestList = lazy(() => import('../pages/ImportRequestListPage'))
 import LoginPage from '../pages/LoginPage'
 import PrivateRoute from '../components/PrivateRoute'
 
@@ -67,6 +70,36 @@ export const router: ReturnType<typeof createBrowserRouter> = createBrowserRoute
           <PrivateRoute requiredRoles={['system_administrator', 'hr_manager', 'warehouse_director']}>
             <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
               <AuditLog />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: 'import-plans',
+        element: (
+          <PrivateRoute requiredRoles={['quality_management_staff', 'accounting_staff', 'system_administrator']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <ImportPlanList />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: 'import-requests',
+        element: (
+          <PrivateRoute requiredRoles={['warehouse_director', 'system_administrator']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <ImportRequestList />
+            </Suspense>
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: 'purchase-orders',
+        element: (
+          <PrivateRoute requiredRoles={['accounting_staff', 'warehouse_director', 'system_administrator']}>
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-slate-50 rounded-xl" />}>
+              <PurchaseOrderList />
             </Suspense>
           </PrivateRoute>
         ),
