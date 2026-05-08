@@ -725,378 +725,91 @@ It does **not** replace exact text search — use `ripgrep` when you already kno
 
 ---
 
-## The Workflow: Outline First, Drill Down Second
+## srcwalk Commands
 
-**`srcwalk --map --scope <dir>` and `srcwalk <symbol> --scope <dir>` are your entry points.**
+### Read — structural outline by default
+- `srcwalk <file>` → structural outline (not raw content)
+- `srcwalk <file> --section <name|line|range>` → focused drill into symbol/section/line
+- `srcwalk <file> --full` → capped raw page only when explicitly requested
 
-Use this flow for every feature, bug, bead, or polish task:
+### Find — tree-sitter definitions first, then usages
+- `srcwalk <symbol> --scope <dir>` → definitions first, then usages
+- `srcwalk "<query>, <query>" --scope <dir>` → multi-symbol search
+- `srcwalk <symbol> --expand` → inline source + resolved callees for key hits
 
-```bash
-srcwalk --map --scope .                         # Start here: token-aware repo map
-srcwalk "<feature-or-symbol>" --scope src/      # Search definitions/usages
-srcwalk "<symbol>" --scope src/ --expand        # Inline source + callees for key hits
-srcwalk "<symbol>" --callers --scope src/       # Reverse call graph
-srcwalk "<symbol>" --callees --scope src/       # Forward call graph
-srcwalk path/to/file.ts --deps                  # File dependency blast radius
-```
+### Callers — reverse call graph
+- `srcwalk <symbol> --callers --scope <dir>` → single-hop callers
+- `srcwalk <symbol> --callers --depth <N> --scope <dir>` → multi-hop BFS (up to 5 hops)
+- `srcwalk <symbol> --callers --depth <N> --json` → JSON trace with stats
+- **Warnings:** hub guard (high-degree nodes flagged), collision warnings for ambiguous calls
 
-Recommended first pass:
+### Callees — forward call graph
+- `srcwalk <symbol> --callees --scope <dir>` → direct callees
+- `srcwalk <symbol> --callees --depth <N> --scope <dir>` → transitive callees with depth support
+- Shows both resolved and unresolved calls
 
-```bash
-srcwalk --map --scope src/
-srcwalk "auth, login, session, token" --scope src/
-srcwalk "createPurchaseOrder" --scope src/ --expand
-```
+### Deps — blast-radius
+- `srcwalk <file> --deps` → imports AND dependents of a file
+- Use before editing shared files, utilities, route handlers, domain services, or data access modules
 
----
-
-## Installation
-
-```bash
-# Rust / crates.io
-cargo install srcwalk
-
-# npm
-npm install -g srcwalk
-
-# one-off npm usage
-npx srcwalk
-
-# from source
-cargo install --git https://github.com/sting8k/srcwalk --locked
-```
-
-Linux prebuilt binary example:
-
-```bash
-curl -L https://github.com/sting8k/srcwalk/releases/latest/download/srcwalk-x86_64-unknown-linux-musl.tar.gz \
-  | tar xz -C ~/.local/bin
-```
-
-Agent skill:
-
-```bash
-npx skills add sting8k/srcwalk
-```
+### Map — token-annotated directory skeleton
+- `srcwalk --map --scope <dir>` → token-aware directory map
+- Respects `.gitignore`, `.ignore`, git excludes, and parent ignores
+- Use as entry point for repository overview
 
 ---
 
-## Command Reference
+## Workflow: Outline First, Drill Down Second
 
-### Repository Map
-
-| Command                      | Returns                        |
-| ---------------------------- | ------------------------------ |
-| `srcwalk --map --scope .`    | Token-aware directory skeleton |
-| `srcwalk --map --scope src/` | Map scoped to source directory |
-
-Examples:
-
-```bash
-srcwalk --map --scope .
-srcwalk --map --scope src/
 ```
-
-Use this before asking an agent to inspect the repository. It gives a cheap overview without dumping entire files.
-
----
-
-### File Reading and Drill-Down
-
-| Command                                    | Returns                                         |
-| ------------------------------------------ | ----------------------------------------------- |
-| `srcwalk src/auth.ts`                      | Full file if small, structural outline if large |
-| `srcwalk src/auth.ts:72`                   | Focused context around a line                   |
-| `srcwalk src/auth.ts --section handleAuth` | Drill into a symbol/section                     |
-| `srcwalk src/auth.ts --section 72`         | Focused section around a line                   |
-| `srcwalk src/auth.ts --section 44-89`      | Focused line range                              |
-
-Examples:
-
-```bash
-srcwalk src/auth.ts
-srcwalk src/auth.ts:72
-srcwalk src/auth.ts --section handleAuth
-srcwalk src/auth.ts --section 44-89
-```
-
-Use this instead of `cat` for large files. `srcwalk` gives outlines first and lets you drill into the specific function/class/range.
-
----
-
-### Symbol Search
-
-| Command                                                     | Returns                            |
-| ----------------------------------------------------------- | ---------------------------------- |
-| `srcwalk handleAuth --scope src/`                           | Definitions first, then usages     |
-| `srcwalk "foo, bar" --scope src/`                           | Multi-symbol search                |
-| `srcwalk handleAuth --scope src/ --expand`                  | Inline source and resolved callees |
-| `srcwalk Depends --filter 'path:param_functions' --scope .` | Filtered symbol search             |
-
-Examples:
-
-```bash
-srcwalk handleAuth --scope src/
-srcwalk "auth, login, session, token" --scope src/
-srcwalk createPurchaseOrder --scope src/ --expand
-srcwalk Depends --filter 'path:param_functions' --scope .
-```
-
-Use this when you know or suspect a symbol name, but still want definition/usages grouped with code context.
-
----
-
-### Callers — Reverse Call Graph
-
-| Command                                                       | Returns                |
-| ------------------------------------------------------------- | ---------------------- |
-| `srcwalk handleAuth --callers --scope src/`                   | Direct callers         |
-| `srcwalk handleAuth --callers --depth 2 --scope src/`         | Multi-hop caller graph |
-| `srcwalk handleAuth --callers --count-by caller --scope src/` | Caller-grouped counts  |
-| `srcwalk NewClient --callers --depth 3 --json`                | JSON caller trace      |
-
-Examples:
-
-```bash
-srcwalk handleAuth --callers --scope src/
-srcwalk createPurchaseOrder --callers --depth 2 --scope src/
-srcwalk NewClient --callers --depth 3 --json
-```
-
-Use callers before changing a function that might be reused by routes, services, tests, jobs, or CLI commands.
-
----
-
-### Callees — Forward Call Graph
-
-| Command                                               | Returns                                     |
-| ----------------------------------------------------- | ------------------------------------------- |
-| `srcwalk handleAuth --callees --scope src/`           | Direct callees                              |
-| `srcwalk handleAuth --callees --depth 2 --scope src/` | Transitive callees                          |
-| `srcwalk createPurchaseOrder --callees --scope src/`  | Forward call graph for a feature entrypoint |
-
-Examples:
-
-```bash
-srcwalk handleAuth --callees --scope src/
-srcwalk createPurchaseOrder --callees --depth 2 --scope src/
-```
-
-Use callees to understand what a function triggers downstream before editing it.
-
----
-
-### Dependency / Blast Radius
-
-| Command                                            | Returns                           |
-| -------------------------------------------------- | --------------------------------- |
-| `srcwalk src/auth.ts --deps`                       | Imports and dependents for a file |
-| `srcwalk src/orders/createPurchaseOrder.ts --deps` | File-level blast radius           |
-
-Examples:
-
-```bash
-srcwalk src/auth.ts --deps
-srcwalk src/orders/createPurchaseOrder.ts --deps
-```
-
-Use deps before editing shared files, utilities, route handlers, domain services, or data access modules.
-
----
-
-## Scoping & Filtering
-
-Always scope searches when possible:
-
-```bash
-srcwalk "login" --scope src/
-srcwalk "login" --scope packages/backend/src/
-srcwalk "Button" --scope apps/web/src/
-```
-
-Use multi-symbol searches to compensate for naming uncertainty:
-
-```bash
-srcwalk "inventory, stock, quantity, warehouse, movement" --scope src/
-srcwalk "auth, login, session, token, jwt" --scope src/
-srcwalk "purchase, order, supplier, inbound" --scope src/
-```
-
-Use filters when the repository has many noisy matches:
-
-```bash
-srcwalk Depends --filter 'path:param_functions' --scope .
+srcwalk --map --scope .                         # Start: token-aware repo map
+srcwalk "<feature-or-symbol>" --scope src/      # Find: definitions + usages
+srcwalk "<symbol>" --scope src/ --expand        # Expand: inline source + callees
+srcwalk "<symbol>" --callers --scope src/       # Trace: reverse call graph
+srcwalk "<symbol>" --callees --scope src/       # Trace: forward call graph
+srcwalk path/to/file.ts --deps                  # Blast: file dependencies
 ```
 
 ---
 
 ## When to Use What
 
-| Scenario                                  | Tool                            | Why                               |
-| ----------------------------------------- | ------------------------------- | --------------------------------- |
-| "Give me a cheap overview of the repo"    | `srcwalk --map`                 | Token-aware directory skeleton    |
-| "Read this large file safely"             | `srcwalk <file>`                | Outline first, full only if small |
-| "Drill into a function or line range"     | `srcwalk <file> --section ...`  | Focused context                   |
-| "Find definitions/usages of `handleAuth`" | `srcwalk <symbol> --scope src/` | Definitions first, then usages    |
-| "Show source and callees for this symbol" | `srcwalk <symbol> --expand`     | Inline context + calls            |
-| "Who calls this function?"                | `srcwalk <symbol> --callers`    | Reverse call graph                |
-| "What does this function call?"           | `srcwalk <symbol> --callees`    | Forward call graph                |
-| "What files depend on this file?"         | `srcwalk <file> --deps`         | Blast radius                      |
-| "Find exact `DATABASE_URL` string"        | `ripgrep`                       | Exact text search is faster       |
-| "Rewrite all `unwrap()` calls"            | `ast-grep`                      | Structural refactor               |
-
----
-
-## Required Agent Workflow
-
-Before implementation:
-
-1. Run a scoped repository map.
-2. Search likely symbols and domain terms.
-3. Expand the most relevant symbol results.
-4. Trace callers for functions you may modify.
-5. Trace callees for feature entrypoints.
-6. Check file deps for shared modules.
-7. Only then read full files or edit code.
-
-Example:
-
-```bash
-srcwalk --map --scope src/
-srcwalk "purchase, order, supplier, inbound" --scope src/
-srcwalk createPurchaseOrder --scope src/ --expand
-srcwalk createPurchaseOrder --callers --depth 2 --scope src/
-srcwalk createPurchaseOrder --callees --depth 2 --scope src/
-srcwalk src/orders/createPurchaseOrder.ts --deps
-```
-
-After implementation:
-
-```bash
-git diff --name-only
-srcwalk changed/file.ts --deps
-srcwalk changedFunction --callers --depth 2 --scope src/
-```
-
-Then run tests/checks.
-
----
-
-## Understanding Output
-
-### File Outline
-
-Large files are summarized structurally. Expect output like:
-
-```text
-# src/auth.ts (258 lines, ~3.4k tokens)
-[outline]
-[1-12] imports: express(2), jsonwebtoken, @/config
-[14-22] interface AuthConfig
-[24-42] fn validateToken(token: string): Claims | null
-[44-89] export fn handleAuth(req, res, next)
-[91-258] export class AuthManager
-```
-
-Use the line ranges or symbol names to drill down:
-
-```bash
-srcwalk src/auth.ts --section handleAuth
-srcwalk src/auth.ts --section 44-89
-```
-
-### Symbol Search
-
-Symbol search prioritizes definitions, then usages. With `--expand`, it can inline source and show resolved callees.
-
-```bash
-srcwalk handleAuth --scope src/ --expand
-```
-
-### Multi-Hop Caller Output
-
-For JSON caller traces:
-
-```bash
-srcwalk NewClient --callers --depth 3 --json
-```
-
-Useful fields:
-
-- `edges` — caller/callee relationships
-- `hop` — distance from the target symbol
-- `from` / `to` — call direction
-- `from_file` — file containing the caller
-- `call_text` — snippet that disambiguates the call
-- `stats` — edge counts and suspicious hops
-- `elided` — truncated/hub-promoted data
-
----
-
-## jq Quick Reference
-
-```bash
-srcwalk NewClient --callers --depth 3 --json | jq '.edges'
-srcwalk NewClient --callers --depth 3 --json | jq '.edges[] | {hop, from, from_file, to}'
-srcwalk NewClient --callers --depth 3 --json | jq '.stats'
-srcwalk NewClient --callers --depth 3 --json | jq '.elided'
-```
+| Scenario | Command | Why |
+|----------|---------|-----|
+| Cheap repo overview | `srcwalk --map --scope src/` | Token-aware skeleton, respects ignores |
+| Read large file safely | `srcwalk <file>` | Structural outline by default |
+| Drill into symbol/range | `srcwalk <file> --section <name>` | Focused context |
+| Get raw page explicitly | `srcwalk <file> --full` | Only when needed, capped |
+| Find definitions/usages | `srcwalk <symbol> --scope src/` | Tree-sitter definitions first |
+| Inline source + callees | `srcwalk <symbol> --expand` | Key hits with context |
+| Who calls this function? | `srcwalk <symbol> --callers` | BFS up to 5 hops, hub guard |
+| What does it call? | `srcwalk <symbol> --callees` | Forward graph, resolved + unresolved |
+| File blast radius | `srcwalk <file> --deps` | Imports AND dependents |
+| Exact text search | `ripgrep` | Faster when you know the string |
+| Structural refactor | `ast-grep` | Pattern-based codemods |
 
 ---
 
 ## Anti-Patterns
 
-- **Don't** use `cat` on large files before trying `srcwalk`.
-- **Don't** use `srcwalk` for exact string search when `rg` is enough.
-- **Don't** use `srcwalk` for codemods; use `ast-grep`.
-- **Don't** run global unscoped symbol searches if the repo is large; use `--scope`.
-- **Don't** trust a single match; check definitions, usages, callers, and deps.
-- **Don't** edit shared utilities without running `--deps` and `--callers`.
-- **Don't** assume call graphs are perfect across dynamic dispatch, reflection, runtime routing, or framework magic.
-
----
-
-## Pairing with ripgrep and ast-grep
-
-Use `srcwalk` for code intelligence, `rg` for exact search, and `ast-grep` for structural refactors.
-
-```bash
-# srcwalk: understand code
-srcwalk createPurchaseOrder --scope src/ --expand
-srcwalk createPurchaseOrder --callers --depth 2 --scope src/
-
-# rg: exact lookup
-rg -n "createPurchaseOrder" src
-rg -n "DATABASE_URL|JWT_SECRET|SMTP_HOST" .
-
-# ast-grep: structural pattern
-ast-grep -p 'console.log($$$ARGS)' -l ts src
-ast-grep -p '$X.unwrap()' -l rust src
-```
-
----
-
-## Reporting Requirement
-
-When reporting work, include:
-
-```text
-srcwalk commands used:
-Relevant files found:
-Symbols/functions/classes inspected:
-Callers/callees checked:
-Dependency/blast-radius findings:
-Files changed:
-Tests/checks run:
-Remaining uncertainty:
-```
+- **Don't** `cat` large files before `srcwalk`
+- **Don't** use `srcwalk` for exact strings when `ripgrep` suffices
+- **Don't** use `srcwalk` for codemods; use `ast-grep`
+- **Don't** run global unscoped searches in large repos; use `--scope`
+- **Don't** trust single match; check definitions, usages, callers, deps
+- **Don't** edit shared modules without `--deps` + `--callers`
 
 ---
 
 ## Minimal Agent Instruction
 
-```text
-Use srcwalk before reading code. Start with `srcwalk --map --scope <dir>`, then search symbols with `srcwalk <query> --scope <dir>`, drill with `--section` or `--expand`, trace impact with `--callers`, `--callees`, and `--deps`. Use ripgrep for exact text and ast-grep for structural refactors. Avoid full file reads until srcwalk narrows the target.
+```
+Use srcwalk: Read — outline (not raw), use --section or capped --full for raw pages.
+Find — tree-sitter definitions first, then usages.
+Callers — BFS up to 5 hops, hub guard warnings.
+Callees — forward graph, resolved + unresolved.
+Deps — imports AND dependents (blast-radius).
+Map — token-annotated, respects .gitignore and parent ignores.
 ```
 
 ---
